@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Ana Sayfa</string>
+    <string name="home_row_continue">İzlemeye devam et</string>
+    <string name="home_row_recent">Son kanallar</string>
+    <string name="home_row_on_now">Şimdi yayında</string>
+    <string name="home_row_coming_up">Sırada</string>
+    <string name="home_row_recordings">Kayıtlar</string>
+    <string name="home_row_favourites">Favori kanallar</string>
+    <string name="home_row_new_movies">Yeni eklenen filmler</string>
+    <string name="home_row_new_series">Yeni eklenen diziler</string>
+    <string name="home_row_addons">Eklenti katalogları</string>
+    <string name="home_row_sport">Şimdi spor</string>
+    <string name="home_remove_continue">İzlemeye devam et\'ten kaldır</string>
+    <string name="home_until">%1$s saatine kadar</string>
+    <string name="home_starts">%1$s\'de başlar</string>
+    <string name="home_left">%1$s kaldı</string>
+    <string name="home_next_episode">Sonraki bölüm</string>
+    <string name="home_reminder_set">Hatırlatıcı kuruldu</string>
+    <string name="home_reminder_title">Hatırlatıcı: %1$s, %2$s</string>
+    <string name="home_reminder_watch">İzle</string>
+    <string name="home_reminder_dismiss">Kapat</string>
+    <string name="set_h_group">Ana Sayfa</string>
+    <string name="set_h_start">Başlangıç ekranı</string>
+    <string name="set_h_start_expl">Uygulamanın açıldığı ekran</string>
+    <string name="set_h_start_home">Ana Sayfa</string>
+    <string name="set_h_start_guide">TV rehberi</string>
+    <string name="set_h_start_last">Son kullanılan</string>
+    <string name="set_h_rows">Satırlar (OK satırı gösterir veya gizler; Taşı yerini değiştirir)</string>
+    <string name="set_h_shown">Gösteriliyor (boşken gizli)</string>
+    <string name="set_h_hidden">Gizli</string>
+    <string name="set_h_move">Taşı</string>
+    <string name="set_h_reset">Ana Sayfa satırlarını sıfırla</string>
+    <string name="set_h_reset_expl">Tüm satırlar gösterilir, varsayılan sırada</string>
+    <string name="set_h_confirm">Onaylamak için tekrar OK\'a basın</string>
+    <string name="set_h_hero_image">Arka plan resmi</string>
+    <string name="set_h_hero_image_expl">Ana Sayfa\'nın üstündeki büyük resim. Yavaş cihazlarda kapatın</string>
+    <string name="set_h_items">Satır başına öğe</string>
+    <string name="set_h_items_expl">Ana Sayfa\'daki her satırdaki kartlar</string>
+    <string name="set_h_clear_continue">İzlemeye devam et\'i temizle</string>
+    <string name="set_h_clear_continue_expl">Her film ve bölümün nerede kaldığını unutur</string>
+    <string name="set_h_clear_recent">Son kanalları temizle</string>
+    <string name="set_h_clear_recent_expl">Rehberdeki Son izlenenler\'i de boşaltır</string>
+</resources>

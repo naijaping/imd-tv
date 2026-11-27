@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Start</string>
+    <string name="home_row_continue">Oglądaj dalej</string>
+    <string name="home_row_recent">Ostatnie kanały</string>
+    <string name="home_row_on_now">Teraz</string>
+    <string name="home_row_coming_up">Wkrótce</string>
+    <string name="home_row_recordings">Nagrania</string>
+    <string name="home_row_favourites">Ulubione kanały</string>
+    <string name="home_row_new_movies">Nowe filmy</string>
+    <string name="home_row_new_series">Nowe seriale</string>
+    <string name="home_row_addons">Katalogi dodatków</string>
+    <string name="home_row_sport">Sport teraz</string>
+    <string name="home_remove_continue">Usuń z Oglądaj dalej</string>
+    <string name="home_until">do %1$s</string>
+    <string name="home_starts">Początek o %1$s</string>
+    <string name="home_left">zostało %1$s</string>
+    <string name="home_next_episode">Następny odcinek</string>
+    <string name="home_reminder_set">Ustawiono przypomnienie</string>
+    <string name="home_reminder_title">Przypomnienie: %1$s o %2$s</string>
+    <string name="home_reminder_watch">Oglądaj</string>
+    <string name="home_reminder_dismiss">Odrzuć</string>
+    <string name="set_h_group">Start</string>
+    <string name="set_h_start">Ekran startowy</string>
+    <string name="set_h_start_expl">Co aplikacja otwiera na starcie</string>
+    <string name="set_h_start_home">Start</string>
+    <string name="set_h_start_guide">Przewodnik TV</string>
+    <string name="set_h_start_last">Ostatnio używany</string>
+    <string name="set_h_rows">Rzędy (OK pokazuje lub ukrywa rząd; Przenieś zmienia jego miejsce)</string>
+    <string name="set_h_shown">Widoczny (ukryty, gdy pusty)</string>
+    <string name="set_h_hidden">Ukryty</string>
+    <string name="set_h_move">Przenieś</string>
+    <string name="set_h_reset">Przywróć rzędy ekranu Start</string>
+    <string name="set_h_reset_expl">Wszystkie rzędy widoczne, w domyślnej kolejności</string>
+    <string name="set_h_confirm">Naciśnij OK ponownie, aby potwierdzić</string>
+    <string name="set_h_hero_image">Obraz tła</string>
+    <string name="set_h_hero_image_expl">Duży obraz u góry ekranu Start. Wyłącz na wolniejszych urządzeniach</string>
+    <string name="set_h_items">Pozycje w rzędzie</string>
+    <string name="set_h_items_expl">Karty w każdym rzędzie ekranu Start</string>
+    <string name="set_h_clear_continue">Wyczyść Oglądaj dalej</string>
+    <string name="set_h_clear_continue_expl">Zapomina, gdzie zatrzymano każdy film i odcinek</string>
+    <string name="set_h_clear_recent">Wyczyść ostatnie kanały</string>
+    <string name="set_h_clear_recent_expl">Czyści też Ostatnio oglądane w przewodniku</string>
+</resources>

@@ -54,12 +54,14 @@ fun keepOrFirst(current: org.imdtv.iptvtv.data.db.CategoryEntity?, list: List<or
     list.firstOrNull { it.id == current?.id } ?: list.firstOrNull { it.id == preferId } ?: list.firstOrNull()
 
 enum class Tab(val label: String, @androidx.annotation.DrawableRes val icon: Int, @androidx.annotation.StringRes val labelRes: Int) {
+    /** First by default (Settings › Top menu can move it); only the themes with this top menu (Glass, Liquid, Plus). */
+    HOME("Home", R.drawable.ic_tab_home, R.string.live_tab_home),
     SEARCH("Search", R.drawable.ic_tab_search, R.string.live_tab_search), LIVE("Live", R.drawable.ic_tab_live, R.string.live_tab_live), MOVIES("Movies", R.drawable.ic_tab_movies, R.string.live_tab_movies),
     SERIES("Series", R.drawable.ic_tab_series, R.string.live_tab_series), RECORDINGS("Recordings", R.drawable.ic_tab_recordings, R.string.live_tab_recordings), SETTINGS("Settings", R.drawable.ic_tab_settings, R.string.live_tab_settings),
 }
 
 /** The main menu's entries: Recordings only while recording is switched on. */
-fun visibleTabs(recordingOn: Boolean): List<Tab> = Tab.entries.filter { it != Tab.RECORDINGS || recordingOn }
+fun visibleTabs(recordingOn: Boolean): List<Tab> = Tab.entries.filter { it != Tab.HOME && (it != Tab.RECORDINGS || recordingOn) } // Xcube's blades: no Home
 
 /**
  * A panel the D-pad can't leave by moving (a category panel): Up on its first row, Down on its last and Left/Right past

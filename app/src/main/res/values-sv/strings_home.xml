@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Hem</string>
+    <string name="home_row_continue">Fortsätt titta</string>
+    <string name="home_row_recent">Senaste kanaler</string>
+    <string name="home_row_on_now">Just nu</string>
+    <string name="home_row_coming_up">Snart</string>
+    <string name="home_row_recordings">Inspelningar</string>
+    <string name="home_row_favourites">Favoritkanaler</string>
+    <string name="home_row_new_movies">Nya filmer</string>
+    <string name="home_row_new_series">Nya serier</string>
+    <string name="home_row_addons">Tilläggskataloger</string>
+    <string name="home_row_sport">Sport just nu</string>
+    <string name="home_remove_continue">Ta bort från Fortsätt titta</string>
+    <string name="home_until">till %1$s</string>
+    <string name="home_starts">Börjar %1$s</string>
+    <string name="home_left">%1$s kvar</string>
+    <string name="home_next_episode">Nästa avsnitt</string>
+    <string name="home_reminder_set">Påminnelse satt</string>
+    <string name="home_reminder_title">Påminnelse: %1$s kl. %2$s</string>
+    <string name="home_reminder_watch">Titta</string>
+    <string name="home_reminder_dismiss">Stäng</string>
+    <string name="set_h_group">Hem</string>
+    <string name="set_h_start">Startskärm</string>
+    <string name="set_h_start_expl">Vad appen öppnar med</string>
+    <string name="set_h_start_home">Hem</string>
+    <string name="set_h_start_guide">Tv-guide</string>
+    <string name="set_h_start_last">Senast använd</string>
+    <string name="set_h_rows">Rader (OK visar eller döljer en rad; Flytta ändrar dess plats)</string>
+    <string name="set_h_shown">Visas (dold så länge den är tom)</string>
+    <string name="set_h_hidden">Dold</string>
+    <string name="set_h_move">Flytta</string>
+    <string name="set_h_reset">Återställ hemrader</string>
+    <string name="set_h_reset_expl">Alla rader visas, i standardordning</string>
+    <string name="set_h_confirm">Tryck OK igen för att bekräfta</string>
+    <string name="set_h_hero_image">Bakgrundsbild</string>
+    <string name="set_h_hero_image_expl">Den stora bilden högst upp på Hem. Av för långsammare boxar</string>
+    <string name="set_h_items">Objekt per rad</string>
+    <string name="set_h_items_expl">Kort i varje rad på Hem</string>
+    <string name="set_h_clear_continue">Rensa Fortsätt titta</string>
+    <string name="set_h_clear_continue_expl">Glömmer var varje film och avsnitt slutade</string>
+    <string name="set_h_clear_recent">Rensa senaste kanaler</string>
+    <string name="set_h_clear_recent_expl">Tömmer även Senast sedda i tv-guiden</string>
+</resources>

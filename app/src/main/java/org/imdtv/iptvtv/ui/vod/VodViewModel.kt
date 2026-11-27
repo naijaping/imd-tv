@@ -245,6 +245,12 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     /** The item's own playlist (another one's, from Continue watching or Favourites). */
+    /** [item]'s details, loading them if needed (null if they can't be had within [timeoutMs]). */
+    suspend fun detailNow(item: VodItem, timeoutMs: Long = 15_000): VodDetail? {
+        loadDetail(item)
+        return kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { details.first { it.containsKey(item.id) }[item.id] }
+    }
+
     private suspend fun providerOf(item: VodItem): ProviderEntity? =
         provider.value?.takeIf { it.id == item.providerId } ?: c.db.providerDao().get(item.providerId)
 
@@ -416,7 +422,10 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
             subtitles = subtitles)
         learn?.cancel()
         if (item == null) return
-        p?.let { c.watchProgress.start(it.id, item.kind, item.id, episode, url) }
+        // Add-on titles have no playlist: their rows go under ADDONS_PROVIDER, with what Home needs to show them.
+        val label = if (episode.isEmpty()) null else details.value[item.id]?.episodes?.find { it.remoteId == episode }?.let { "S${it.season}:E${it.number}" }
+        val meta = org.imdtv.iptvtv.player.ProgressMeta(item.name, item.poster, label, item.remoteId)
+        (p?.id ?: ADDONS_PROVIDER.takeIf { item.isAddon })?.let { c.watchProgress.start(it, item.kind, item.id, episode, url, meta) }
         val key = heightKey(item)
         learn = viewModelScope.launch {
             // Only while this stream is still the one playing: a live channel tuned after a failed start mustn't count.

@@ -94,6 +94,19 @@ class MigrationTest {
         }
     }
 
+    /** Home: Continue watching shows a row without looking anything up; existing rows keep everything, the new columns empty. */
+    @Test fun v27ToV28AddsProgressTitlePosterLabelAndRemoteId() {
+        helper.createDatabase(DB, 27).use { db ->
+            db.execSQL("INSERT INTO progress (providerId,kind,itemId,positionMs,durationMs,updatedAt,completed,episode) VALUES (1,'SERIES',5,60000,1800000,100,0,'e9')")
+        }
+        helper.runMigrationsAndValidate(DB, 28, true).use { db ->
+            db.query("SELECT itemId, positionMs, episode, title, poster, label, remoteId FROM progress").use { c ->
+                c.moveToFirst(); assertEquals(5, c.getInt(0)); assertEquals(60000, c.getLong(1)); assertEquals("e9", c.getString(2))
+                assertTrue(c.isNull(3) && c.isNull(4) && c.isNull(5) && c.isNull(6))
+            }
+        }
+    }
+
     @Test fun v9ToV10AddsProgressEpisode() {
         helper.createDatabase(DB, 9).use { db ->
             db.execSQL("INSERT INTO progress (providerId,kind,itemId,positionMs,durationMs,updatedAt,completed) VALUES (1,'MOVIE',5,60000,7200000,100,0)")

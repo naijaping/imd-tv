@@ -74,6 +74,11 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun update(change: (AppSettings) -> AppSettings) { viewModelScope.launch { c.settings.update(change) } }
 
+    /** Settings › Home › Clear Continue watching: movies and episodes left part-way (finished ones still pick the next episode). */
+    fun clearContinueWatching() { viewModelScope.launch { c.db.progressDao().clearUnfinished() } }
+    /** Settings › Home › Clear recent channels (also the guide's Recently watched). */
+    fun clearRecentChannels() { viewModelScope.launch { c.db.recentDao().clearAll() } }
+
     // --- Recording (Settings › Playback › Recording) ---
     fun recordingOff() { viewModelScope.launch { c.settings.update { it.copy(recordingOn = false) }; c.recordings.turnOff() } }
     suspend fun recordingFreeBytes(s: AppSettings): Long? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.recordingStore(s)?.freeBytes() }

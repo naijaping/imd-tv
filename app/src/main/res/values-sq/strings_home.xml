@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Kreu</string>
+    <string name="home_row_continue">Vazhdo shikimin</string>
+    <string name="home_row_recent">Kanalet e fundit</string>
+    <string name="home_row_on_now">Tani</string>
+    <string name="home_row_coming_up">Në vazhdim</string>
+    <string name="home_row_recordings">Regjistrimet</string>
+    <string name="home_row_favourites">Kanalet e preferuara</string>
+    <string name="home_row_new_movies">Filma të shtuar së fundmi</string>
+    <string name="home_row_new_series">Seriale të shtuara së fundmi</string>
+    <string name="home_row_addons">Katalogët e shtojcave</string>
+    <string name="home_row_sport">Sport tani</string>
+    <string name="home_remove_continue">Hiq nga Vazhdo shikimin</string>
+    <string name="home_until">deri në %1$s</string>
+    <string name="home_starts">Fillon në %1$s</string>
+    <string name="home_left">mbeten %1$s</string>
+    <string name="home_next_episode">Episodi tjetër</string>
+    <string name="home_reminder_set">Kujtesa u vendos</string>
+    <string name="home_reminder_title">Kujtesë: %1$s në %2$s</string>
+    <string name="home_reminder_watch">Shiko</string>
+    <string name="home_reminder_dismiss">Mbyll</string>
+    <string name="set_h_group">Kreu</string>
+    <string name="set_h_start">Ekrani fillestar</string>
+    <string name="set_h_start_expl">Me çfarë hapet aplikacioni</string>
+    <string name="set_h_start_home">Kreu</string>
+    <string name="set_h_start_guide">Programi TV</string>
+    <string name="set_h_start_last">I fundit i përdorur</string>
+    <string name="set_h_rows">Rreshtat (OK shfaq ose fsheh një rresht; Zhvendos i ndryshon vendin)</string>
+    <string name="set_h_shown">I shfaqur (i fshehur sa kohë është bosh)</string>
+    <string name="set_h_hidden">I fshehur</string>
+    <string name="set_h_move">Zhvendos</string>
+    <string name="set_h_reset">Rivendos rreshtat e Kreut</string>
+    <string name="set_h_reset_expl">Të gjithë rreshtat të shfaqur, në rendin e paracaktuar</string>
+    <string name="set_h_confirm">Shtyp sërish OK për ta konfirmuar</string>
+    <string name="set_h_hero_image">Imazhi i sfondit</string>
+    <string name="set_h_hero_image_expl">Imazhi i madh në krye të Kreut. Fike për pajisjet më të ngadalta</string>
+    <string name="set_h_items">Elementë për rresht</string>
+    <string name="set_h_items_expl">Kartat në çdo rresht të Kreut</string>
+    <string name="set_h_clear_continue">Pastro Vazhdo shikimin</string>
+    <string name="set_h_clear_continue_expl">Harron ku mbeti çdo film dhe episod</string>
+    <string name="set_h_clear_recent">Pastro kanalet e fundit</string>
+    <string name="set_h_clear_recent_expl">Pastron edhe Të shikuara së fundmi në program</string>
+</resources>

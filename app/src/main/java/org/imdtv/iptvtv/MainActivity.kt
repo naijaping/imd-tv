@@ -83,6 +83,7 @@ class MainActivity : ComponentActivity() {
     private val app: AppViewModel by viewModels()
     private val live: LiveViewModel by viewModels()
     private val vod: VodViewModel by viewModels()
+    private val home: org.imdtv.iptvtv.ui.home.HomeViewModel by viewModels()
     private val settingsVm: SettingsViewModel by viewModels()
     private val searchVm: org.imdtv.iptvtv.ui.search.SearchViewModel by viewModels()
 
@@ -213,6 +214,8 @@ class MainActivity : ComponentActivity() {
                 val searchChannel = { ch: org.imdtv.iptvtv.data.db.ChannelEntity ->
                     live.startOn(ch); app.playFullScreen(ch.displayName(live.strip.value), live = true)
                 }
+                // A theme without Home (Retro, Xcube, Gamestation) picked while on it: the TV guide instead.
+                LaunchedEffect(themeId, tab) { if (tab == Tab.HOME && !org.imdtv.iptvtv.ui.hasHome(themeId)) selectTab(Tab.LIVE) }
                 // Recording switched off while its tab is open: back to Live.
                 LaunchedEffect(settings.recordingOn) { if (!settings.recordingOn && tab == Tab.RECORDINGS) selectTab(Tab.LIVE) }
                 val retroMenu = @androidx.compose.runtime.Composable { t: Tab ->
@@ -270,6 +273,10 @@ class MainActivity : ComponentActivity() {
                             themeId == ThemeId.CELESTIAL_RETRO -> retroMenu(Tab.SEARCH)
                             else -> org.imdtv.iptvtv.ui.search.SearchScreen(searchVm, nav, searchChannel, app::open, live = live)
                         }
+                        Screen.Home -> org.imdtv.iptvtv.ui.home.HomeScreen(home, vod, live, liveNav, pingMs, onOpen = app::open,
+                            onPlay = { url, item, episode, startMs, title -> vod.play(url, item, episode, startMs, title) { app.playFullScreen(title, live = false) } },
+                            // Tuned from Home: the channel plays full screen; the playlist in use and the guide's data stay as they are.
+                            onChannel = searchChannel, onRecording = app::playRecording)
                         Screen.Recordings -> when {
                             card != null -> org.imdtv.iptvtv.recording.RecordingsScreen(null, app::playRecording, Modifier.bladeCard(card))
                             themeId == ThemeId.CELESTIAL_RETRO -> retroMenu(Tab.RECORDINGS)
@@ -293,6 +300,7 @@ class MainActivity : ComponentActivity() {
                         if ((app.stack.value.last() as? Screen.Player)?.live == true) app.back()
                     }
                     org.imdtv.iptvtv.ui.live.NumberEntryBox(live)
+                    org.imdtv.iptvtv.ui.home.ReminderHost(onWatch = searchChannel)
                     org.imdtv.iptvtv.ui.settings.PairingPrompt((application as IptvApp).container.sync)
                     org.imdtv.iptvtv.ui.ParentalPrompt((application as IptvApp).container.parental, settings)
                     org.imdtv.iptvtv.data.update.UpdatePrompt((application as IptvApp).container.updater, (application as IptvApp).container.background)

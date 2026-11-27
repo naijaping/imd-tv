@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Home</string>
+    <string name="home_row_continue">Continue watching</string>
+    <string name="home_row_recent">Recent channels</string>
+    <string name="home_row_on_now">On now</string>
+    <string name="home_row_coming_up">Coming up</string>
+    <string name="home_row_recordings">Recordings</string>
+    <string name="home_row_favourites">Favourite channels</string>
+    <string name="home_row_new_movies">Recently added movies</string>
+    <string name="home_row_new_series">Recently added series</string>
+    <string name="home_row_addons">Add-on catalogs</string>
+    <string name="home_row_sport">Sport on now</string>
+    <string name="home_remove_continue">Remove from Continue watching</string>
+    <string name="home_until">until %1$s</string>
+    <string name="home_starts">Starts %1$s</string>
+    <string name="home_left">%1$s left</string>
+    <string name="home_next_episode">Next episode</string>
+    <string name="home_reminder_set">Reminder set</string>
+    <string name="home_reminder_title">Reminder: %1$s at %2$s</string>
+    <string name="home_reminder_watch">Watch</string>
+    <string name="home_reminder_dismiss">Dismiss</string>
+    <string name="set_h_group">Home</string>
+    <string name="set_h_start">Start screen</string>
+    <string name="set_h_start_expl">What the app opens on</string>
+    <string name="set_h_start_home">Home</string>
+    <string name="set_h_start_guide">TV guide</string>
+    <string name="set_h_start_last">Last used</string>
+    <string name="set_h_rows">Rows (OK shows or hides a row; Move changes its place)</string>
+    <string name="set_h_shown">Shown (hidden while empty)</string>
+    <string name="set_h_hidden">Hidden</string>
+    <string name="set_h_move">Move</string>
+    <string name="set_h_reset">Reset Home rows</string>
+    <string name="set_h_reset_expl">Every row shown, in the default order</string>
+    <string name="set_h_confirm">Press OK again to confirm</string>
+    <string name="set_h_hero_image">Background image</string>
+    <string name="set_h_hero_image_expl">The large picture behind the top of Home. Off for slower boxes</string>
+    <string name="set_h_items">Items per row</string>
+    <string name="set_h_items_expl">Cards in each Home row</string>
+    <string name="set_h_clear_continue">Clear Continue watching</string>
+    <string name="set_h_clear_continue_expl">Forget where every movie and episode was left</string>
+    <string name="set_h_clear_recent">Clear recent channels</string>
+    <string name="set_h_clear_recent_expl">Also empties the TV guide\'s Recently watched</string>
+</resources>

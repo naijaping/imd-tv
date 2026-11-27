@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Αρχική</string>
+    <string name="home_row_continue">Συνέχεια παρακολούθησης</string>
+    <string name="home_row_recent">Πρόσφατα κανάλια</string>
+    <string name="home_row_on_now">Τώρα</string>
+    <string name="home_row_coming_up">Ακολουθεί</string>
+    <string name="home_row_recordings">Εγγραφές</string>
+    <string name="home_row_favourites">Αγαπημένα κανάλια</string>
+    <string name="home_row_new_movies">Νέες ταινίες</string>
+    <string name="home_row_new_series">Νέες σειρές</string>
+    <string name="home_row_addons">Κατάλογοι πρόσθετων</string>
+    <string name="home_row_sport">Αθλητικά τώρα</string>
+    <string name="home_remove_continue">Αφαίρεση από τη Συνέχεια παρακολούθησης</string>
+    <string name="home_until">έως %1$s</string>
+    <string name="home_starts">Ξεκινά %1$s</string>
+    <string name="home_left">απομένουν %1$s</string>
+    <string name="home_next_episode">Επόμενο επεισόδιο</string>
+    <string name="home_reminder_set">Ορίστηκε υπενθύμιση</string>
+    <string name="home_reminder_title">Υπενθύμιση: %1$s στις %2$s</string>
+    <string name="home_reminder_watch">Παρακολούθηση</string>
+    <string name="home_reminder_dismiss">Απόρριψη</string>
+    <string name="set_h_group">Αρχική</string>
+    <string name="set_h_start">Οθόνη έναρξης</string>
+    <string name="set_h_start_expl">Με τι ανοίγει η εφαρμογή</string>
+    <string name="set_h_start_home">Αρχική</string>
+    <string name="set_h_start_guide">Οδηγός TV</string>
+    <string name="set_h_start_last">Τελευταία χρήση</string>
+    <string name="set_h_rows">Σειρές (το OK εμφανίζει ή κρύβει μια σειρά· η Μετακίνηση αλλάζει τη θέση της)</string>
+    <string name="set_h_shown">Εμφανίζεται (κρυφή όσο είναι κενή)</string>
+    <string name="set_h_hidden">Κρυφή</string>
+    <string name="set_h_move">Μετακίνηση</string>
+    <string name="set_h_reset">Επαναφορά σειρών Αρχικής</string>
+    <string name="set_h_reset_expl">Όλες οι σειρές, με την προεπιλεγμένη σειρά</string>
+    <string name="set_h_confirm">Πατήστε ξανά OK για επιβεβαίωση</string>
+    <string name="set_h_hero_image">Εικόνα φόντου</string>
+    <string name="set_h_hero_image_expl">Η μεγάλη εικόνα στο πάνω μέρος της Αρχικής. Απενεργοποιήστε για πιο αργές συσκευές</string>
+    <string name="set_h_items">Στοιχεία ανά σειρά</string>
+    <string name="set_h_items_expl">Κάρτες σε κάθε σειρά της Αρχικής</string>
+    <string name="set_h_clear_continue">Καθαρισμός Συνέχειας παρακολούθησης</string>
+    <string name="set_h_clear_continue_expl">Ξεχνά πού έμεινε κάθε ταινία και επεισόδιο</string>
+    <string name="set_h_clear_recent">Καθαρισμός πρόσφατων καναλιών</string>
+    <string name="set_h_clear_recent_expl">Αδειάζει και το Πρόσφατα του οδηγού</string>
+</resources>

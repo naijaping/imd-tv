@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Home</string>
+    <string name="home_row_continue">Continua a guardare</string>
+    <string name="home_row_recent">Canali recenti</string>
+    <string name="home_row_on_now">In onda ora</string>
+    <string name="home_row_coming_up">Prossimamente</string>
+    <string name="home_row_recordings">Registrazioni</string>
+    <string name="home_row_favourites">Canali preferiti</string>
+    <string name="home_row_new_movies">Film aggiunti di recente</string>
+    <string name="home_row_new_series">Serie aggiunte di recente</string>
+    <string name="home_row_addons">Cataloghi dei componenti aggiuntivi</string>
+    <string name="home_row_sport">Sport ora</string>
+    <string name="home_remove_continue">Rimuovi da Continua a guardare</string>
+    <string name="home_until">fino alle %1$s</string>
+    <string name="home_starts">Inizia alle %1$s</string>
+    <string name="home_left">mancano %1$s</string>
+    <string name="home_next_episode">Episodio successivo</string>
+    <string name="home_reminder_set">Promemoria impostato</string>
+    <string name="home_reminder_title">Promemoria: %1$s alle %2$s</string>
+    <string name="home_reminder_watch">Guarda</string>
+    <string name="home_reminder_dismiss">Ignora</string>
+    <string name="set_h_group">Home</string>
+    <string name="set_h_start">Schermata iniziale</string>
+    <string name="set_h_start_expl">Cosa apre l’app all’avvio</string>
+    <string name="set_h_start_home">Home</string>
+    <string name="set_h_start_guide">Guida TV</string>
+    <string name="set_h_start_last">L’ultima usata</string>
+    <string name="set_h_rows">Righe (OK mostra o nasconde una riga; Sposta ne cambia il posto)</string>
+    <string name="set_h_shown">Mostrata (nascosta finché è vuota)</string>
+    <string name="set_h_hidden">Nascosta</string>
+    <string name="set_h_move">Sposta</string>
+    <string name="set_h_reset">Ripristina righe della Home</string>
+    <string name="set_h_reset_expl">Tutte le righe mostrate, nell’ordine predefinito</string>
+    <string name="set_h_confirm">Premi di nuovo OK per confermare</string>
+    <string name="set_h_hero_image">Immagine di sfondo</string>
+    <string name="set_h_hero_image_expl">L’immagine grande in alto nella Home. Disattivala sui box più lenti</string>
+    <string name="set_h_items">Elementi per riga</string>
+    <string name="set_h_items_expl">Schede in ogni riga della Home</string>
+    <string name="set_h_clear_continue">Svuota Continua a guardare</string>
+    <string name="set_h_clear_continue_expl">Dimentica dove era rimasto ogni film ed episodio</string>
+    <string name="set_h_clear_recent">Svuota i canali recenti</string>
+    <string name="set_h_clear_recent_expl">Svuota anche Visti di recente nella guida</string>
+</resources>

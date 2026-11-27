@@ -324,6 +324,13 @@ data class ProgressEntity(
     val updatedAt: Long,
     val completed: Boolean,
     @ColumnInfo(defaultValue = "") val episode: String = "",
+    /** Home › Continue watching shows a row without looking anything up (an add-on title has no row anywhere else). */
+    val title: String? = null,
+    val poster: String? = null,
+    /** The episode as "S9:E8", null for a movie. */
+    val label: String? = null,
+    /** The title's id at its source (an add-on title is found again by it). */
+    val remoteId: String? = null,
 )
 
 @Entity(

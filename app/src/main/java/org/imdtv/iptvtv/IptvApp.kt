@@ -19,6 +19,7 @@ class IptvApp : Application(), coil.ImageLoaderFactory {
         container = AppContainer(this)
         // Once per old playlist: encrypt its login and take it out of saved links (no-op afterwards).
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            runCatching { container.settings.ensureStartScreen() } // first, before anything else saves a setting
             org.imdtv.iptvtv.data.support.LogCollector.start(this@IptvApp)
             container.sync.start()
             container.search // created here, not lazily on the main thread (it registers a Room observer)
@@ -30,7 +31,11 @@ class IptvApp : Application(), coil.ImageLoaderFactory {
     }
 
     /** Coil's loader with one change: Plex image links get their server's token back (saved with PASS_TOKEN, see PlexSource). */
-    override fun newImageLoader(): coil.ImageLoader = coil.ImageLoader.Builder(this).okHttpClient {
+    override fun newImageLoader(): coil.ImageLoader = coil.ImageLoader.Builder(this)
+        // Bounded caches (Home shows many images): 15% of the app's memory, 150 MB on disk (Coil's own folder, so nothing is lost).
+        .memoryCache { coil.memory.MemoryCache.Builder(this).maxSizePercent(0.15).build() }
+        .diskCache { coil.disk.DiskCache.Builder().directory(cacheDir.resolve("image_cache")).maxSizeBytes(150L * 1024 * 1024).build() }
+        .okHttpClient {
         okhttp3.OkHttpClient.Builder().addInterceptor { chain ->
             val r = chain.request()
             if (r.url.queryParameter("X-Plex-Token") != org.imdtv.iptvtv.data.security.PASS_TOKEN) return@addInterceptor chain.proceed(r)

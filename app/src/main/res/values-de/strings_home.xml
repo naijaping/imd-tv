@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Start</string>
+    <string name="home_row_continue">Weiterschauen</string>
+    <string name="home_row_recent">Letzte Sender</string>
+    <string name="home_row_on_now">Jetzt läuft</string>
+    <string name="home_row_coming_up">Demnächst</string>
+    <string name="home_row_recordings">Aufnahmen</string>
+    <string name="home_row_favourites">Lieblingssender</string>
+    <string name="home_row_new_movies">Neue Filme</string>
+    <string name="home_row_new_series">Neue Serien</string>
+    <string name="home_row_addons">Add-on-Kataloge</string>
+    <string name="home_row_sport">Sport live</string>
+    <string name="home_remove_continue">Aus „Weiterschauen“ entfernen</string>
+    <string name="home_until">bis %1$s</string>
+    <string name="home_starts">Beginnt %1$s</string>
+    <string name="home_left">noch %1$s</string>
+    <string name="home_next_episode">Nächste Folge</string>
+    <string name="home_reminder_set">Erinnerung gesetzt</string>
+    <string name="home_reminder_title">Erinnerung: %1$s um %2$s</string>
+    <string name="home_reminder_watch">Ansehen</string>
+    <string name="home_reminder_dismiss">Schließen</string>
+    <string name="set_h_group">Start</string>
+    <string name="set_h_start">Startbildschirm</string>
+    <string name="set_h_start_expl">Womit die App startet</string>
+    <string name="set_h_start_home">Start</string>
+    <string name="set_h_start_guide">TV-Guide</string>
+    <string name="set_h_start_last">Zuletzt verwendet</string>
+    <string name="set_h_rows">Zeilen (OK blendet eine Zeile ein oder aus; Verschieben ändert ihren Platz)</string>
+    <string name="set_h_shown">Angezeigt (ausgeblendet, solange leer)</string>
+    <string name="set_h_hidden">Ausgeblendet</string>
+    <string name="set_h_move">Verschieben</string>
+    <string name="set_h_reset">Start-Zeilen zurücksetzen</string>
+    <string name="set_h_reset_expl">Alle Zeilen angezeigt, in der Standardreihenfolge</string>
+    <string name="set_h_confirm">Zum Bestätigen erneut OK drücken</string>
+    <string name="set_h_hero_image">Hintergrundbild</string>
+    <string name="set_h_hero_image_expl">Das große Bild oben auf der Startseite. Aus für langsamere Boxen</string>
+    <string name="set_h_items">Einträge pro Zeile</string>
+    <string name="set_h_items_expl">Karten in jeder Zeile der Startseite</string>
+    <string name="set_h_clear_continue">„Weiterschauen“ leeren</string>
+    <string name="set_h_clear_continue_expl">Vergisst, wo jeder Film und jede Folge stand</string>
+    <string name="set_h_clear_recent">Letzte Sender leeren</string>
+    <string name="set_h_clear_recent_expl">Leert auch „Zuletzt gesehen“ im TV-Guide</string>
+</resources>

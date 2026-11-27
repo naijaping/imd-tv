@@ -118,6 +118,16 @@ data class SearchRow(val id: Long, val name: String, val customName: String?, va
 
 @Dao
 abstract class ChannelDao {
+    /** Home › Sport on now: channels of [providerId]'s visible, unlocked live categories named like "Sport". */
+    @Query("""SELECT ch.* FROM channel ch JOIN category c ON c.id = ch.categoryId
+              WHERE ch.providerId = :providerId AND c.kind = 'LIVE' AND c.hidden = 0 AND c.parentalLock = 0 AND lower(c.name) LIKE '%sport%'
+                AND ch.hidden = 0 AND ch.mergedInto IS NULL AND ch.parentalLock = 0
+              ORDER BY coalesce(ch.customNumber, ch.number) IS NULL, coalesce(ch.customNumber, ch.number) LIMIT :limit""")
+    abstract suspend fun sportChannels(providerId: Long, limit: Int): List<ChannelEntity>
+    /** Home: up to [limit] channels of a category, in its order (On now / Coming up without favourites). */
+    @Query("""SELECT * FROM channel WHERE categoryId = :categoryId AND hidden = 0 AND mergedInto IS NULL AND parentalLock = 0
+              ORDER BY sortOrder IS NULL, sortOrder, coalesce(customNumber, number) IS NULL, coalesce(customNumber, number) LIMIT :limit""")
+    abstract suspend fun firstInCategory(categoryId: Long, limit: Int): List<ChannelEntity>
     /** The playlist's channel ids, sorted: what a sync changed (guide updates on a playlist change compare them). */
     @Query("SELECT remoteId FROM channel WHERE providerId = :providerId ORDER BY remoteId") abstract suspend fun sortedRemoteIds(providerId: Long): List<String>
     @Query(
@@ -254,6 +264,11 @@ abstract class ChannelDao {
 
 @Dao
 abstract class MovieDao {
+    /** Home › Recently added Movies: newest first, out of hidden and locked categories. */
+    @Query("""SELECT m.* FROM movie m LEFT JOIN category c ON c.id = m.categoryId
+              WHERE m.providerId = :providerId AND (c.id IS NULL OR c.hidden = 0 AND c.parentalLock = 0)
+              ORDER BY m.addedAt DESC, m.id DESC LIMIT :limit""")
+    abstract fun observeNewest(providerId: Long, limit: Int): Flow<List<MovieEntity>>
     @Update(entity = MovieEntity::class) abstract suspend fun updateFromProvider(list: List<MovieFromProvider>)
     @Query("SELECT * FROM movie WHERE providerId = :providerId")
     abstract suspend fun byProvider(providerId: Long): List<MovieEntity>
@@ -296,6 +311,11 @@ abstract class MovieDao {
 
 @Dao
 abstract class SeriesDao {
+    /** Home › Recently added Series: newest first, out of hidden and locked categories. */
+    @Query("""SELECT s.* FROM series s LEFT JOIN category c ON c.id = s.categoryId
+              WHERE s.providerId = :providerId AND (c.id IS NULL OR c.hidden = 0 AND c.parentalLock = 0)
+              ORDER BY s.addedAt DESC, s.id DESC LIMIT :limit""")
+    abstract fun observeNewest(providerId: Long, limit: Int): Flow<List<SeriesEntity>>
     @Update(entity = SeriesEntity::class) abstract suspend fun updateFromProvider(list: List<SeriesFromProvider>)
     @Query("SELECT * FROM series WHERE providerId = :providerId")
     abstract suspend fun byProvider(providerId: Long): List<SeriesEntity>
@@ -463,6 +483,19 @@ abstract class ProgressDao {
     @Query("DELETE FROM progress WHERE providerId = :providerId AND kind = :kind AND itemId = :itemId AND episode = :episode")
     abstract suspend fun delete(providerId: Long, kind: Kind, itemId: Long, episode: String)
 
+    /** Home › Continue watching: every row of the playlists in use and of add-on titles ([addons]), newest first. */
+    @Query("""SELECT g.* FROM progress g LEFT JOIN provider p ON p.id = g.providerId
+              WHERE g.providerId = :addons OR g.providerId = :active OR p.enabled = 1 ORDER BY g.updatedAt DESC LIMIT :limit""")
+    abstract fun observeHome(active: Long, addons: Long, limit: Int): kotlinx.coroutines.flow.Flow<List<ProgressEntity>>
+    /** One movie's or series' rows (a series' episodes), newest first. */
+    @Query("SELECT * FROM progress WHERE providerId = :providerId AND kind = :kind AND itemId = :itemId ORDER BY updatedAt DESC")
+    abstract suspend fun forItem(providerId: Long, kind: Kind, itemId: Long): List<ProgressEntity>
+    /** Hold OK › Remove from Continue watching: every row of that movie or series. */
+    @Query("DELETE FROM progress WHERE providerId = :providerId AND kind = :kind AND itemId = :itemId")
+    abstract suspend fun deleteItem(providerId: Long, kind: Kind, itemId: Long)
+    /** Settings › Home › Clear Continue watching (finished episodes stay: they still pick the next one). */
+    @Query("DELETE FROM progress WHERE completed = 0") abstract suspend fun clearUnfinished()
+
     @Query("DELETE FROM progress WHERE providerId = :providerId AND kind = :kind AND itemId IN (:ids)")
     protected abstract suspend fun deleteIds(providerId: Long, kind: Kind, ids: List<Long>)
 
@@ -582,9 +615,21 @@ abstract class RecentDao {
            WHERE ch.providerId = :providerId AND ch.hidden = 0 AND ch.mergedInto IS NULL ORDER BY r.watchedAt DESC"""
     )
     abstract fun observe(providerId: Long): Flow<List<ChannelEntity>>
+
+    /** Settings › Home › Clear recent channels (the guide's Recently watched too: they're the same list). */
+    @Query("DELETE FROM recent_channel") abstract suspend fun clearAll()
 }
 
 data class ChannelFromProvider(val id: Long, val name: String, val logo: String?, val number: Int?, val tvgId: String?, val streamUrl: String, val categoryId: Long?,
                                val drmType: String? = null, val drmKey: String? = null, val archiveDays: Int? = null, val catchupSource: String? = null)
 data class MovieFromProvider(val id: Long, val name: String, val poster: String?, val year: Int?, val rating: Double?, val streamUrl: String?, val categoryId: Long?, val addedAt: Long)
 data class SeriesFromProvider(val id: Long, val name: String, val poster: String?, val year: Int?, val rating: Double?, val categoryId: Long?, val addedAt: Long)
+
+/** Programme reminders: a popup shortly before the start while the app is in front (ReminderHost). */
+@Dao
+abstract class ReminderDao {
+    @Query("SELECT * FROM reminder ORDER BY programmeStart") abstract fun observeAll(): Flow<List<ReminderEntity>>
+    @Insert abstract suspend fun insert(r: ReminderEntity)
+    @Query("DELETE FROM reminder WHERE channelId = :channelId AND programmeStart = :start") abstract suspend fun delete(channelId: Long, start: Long)
+    @Query("DELETE FROM reminder WHERE programmeStart < :before") abstract suspend fun deleteBefore(before: Long)
+}

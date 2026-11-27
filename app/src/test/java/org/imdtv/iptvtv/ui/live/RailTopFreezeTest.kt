@@ -52,6 +52,7 @@ class RailTopFreezeTest {
             c.db.channelDao().upsert((1..60).map { ChannelEntity(id = it.toLong(), providerId = p, categoryId = ((it - 1) % 12 + 1).toLong(), remoteId = "$it", name = "Channel $it",
                 logo = null, number = it, tvgId = null, streamUrl = "http://127.0.0.1:9/$it.ts") })
             c.providerRepository.setActive(p)
+            c.settings.update { it.copy(startScreen = org.imdtv.iptvtv.data.settings.StartScreen.GUIDE) } // this test is about the guide
         }
     }).around(rule)
 

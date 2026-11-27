@@ -138,6 +138,16 @@ data class AppSettings(
     val topMenu: List<TopMenuEntry> = emptyList(),
     /** TV guide header: the programme's progress bar under its details. */
     val heroProgress: Boolean = true,
+    /** What the app opens on. A new install gets Home; an existing one is set to the TV guide once (ensureStartScreen). */
+    val startScreen: StartScreen = StartScreen.HOME,
+    /** Start screen › Last used: Home or the TV guide, whichever was opened last. */
+    val lastStartHome: Boolean = false,
+    /** Settings › Home: the rows' order and on/off; empty = the default (see HomeRows.normalized). */
+    val homeRows: List<HomeRowEntry> = emptyList(),
+    /** Settings › Home › Background image: the hero's large picture (off for slower boxes). */
+    val homeHeroImage: Boolean = true,
+    /** Settings › Home › Items per row: one of [HOME_ROW_ITEMS]. */
+    val homeRowItems: Int = 20,
     val showPing: Boolean = false,
     /** The "Recently watched" category in the TV guide. */
     val showRecent: Boolean = true,

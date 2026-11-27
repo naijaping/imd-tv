@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Start</string>
+    <string name="home_row_continue">Verder kijken</string>
+    <string name="home_row_recent">Recente zenders</string>
+    <string name="home_row_on_now">Nu op tv</string>
+    <string name="home_row_coming_up">Straks</string>
+    <string name="home_row_recordings">Opnames</string>
+    <string name="home_row_favourites">Favoriete zenders</string>
+    <string name="home_row_new_movies">Nieuwe films</string>
+    <string name="home_row_new_series">Nieuwe series</string>
+    <string name="home_row_addons">Add-on-catalogi</string>
+    <string name="home_row_sport">Sport nu</string>
+    <string name="home_remove_continue">Uit Verder kijken halen</string>
+    <string name="home_until">tot %1$s</string>
+    <string name="home_starts">Begint om %1$s</string>
+    <string name="home_left">nog %1$s</string>
+    <string name="home_next_episode">Volgende aflevering</string>
+    <string name="home_reminder_set">Herinnering ingesteld</string>
+    <string name="home_reminder_title">Herinnering: %1$s om %2$s</string>
+    <string name="home_reminder_watch">Kijken</string>
+    <string name="home_reminder_dismiss">Sluiten</string>
+    <string name="set_h_group">Start</string>
+    <string name="set_h_start">Startscherm</string>
+    <string name="set_h_start_expl">Waarmee de app opent</string>
+    <string name="set_h_start_home">Start</string>
+    <string name="set_h_start_guide">Tv-gids</string>
+    <string name="set_h_start_last">Laatst gebruikt</string>
+    <string name="set_h_rows">Rijen (OK toont of verbergt een rij; Verplaatsen wijzigt de plek)</string>
+    <string name="set_h_shown">Getoond (verborgen zolang leeg)</string>
+    <string name="set_h_hidden">Verborgen</string>
+    <string name="set_h_move">Verplaatsen</string>
+    <string name="set_h_reset">Startrijen herstellen</string>
+    <string name="set_h_reset_expl">Alle rijen getoond, in de standaardvolgorde</string>
+    <string name="set_h_confirm">Druk nogmaals op OK om te bevestigen</string>
+    <string name="set_h_hero_image">Achtergrondafbeelding</string>
+    <string name="set_h_hero_image_expl">De grote afbeelding boven aan Start. Uit voor tragere kastjes</string>
+    <string name="set_h_items">Items per rij</string>
+    <string name="set_h_items_expl">Kaarten in elke rij van Start</string>
+    <string name="set_h_clear_continue">Verder kijken wissen</string>
+    <string name="set_h_clear_continue_expl">Vergeet waar elke film en aflevering was gebleven</string>
+    <string name="set_h_clear_recent">Recente zenders wissen</string>
+    <string name="set_h_clear_recent_expl">Wist ook Recent bekeken in de gids</string>
+</resources>

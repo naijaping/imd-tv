@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Início</string>
+    <string name="home_row_continue">Continuar a ver</string>
+    <string name="home_row_recent">Canais recentes</string>
+    <string name="home_row_on_now">Agora</string>
+    <string name="home_row_coming_up">A seguir</string>
+    <string name="home_row_recordings">Gravações</string>
+    <string name="home_row_favourites">Canais favoritos</string>
+    <string name="home_row_new_movies">Filmes adicionados</string>
+    <string name="home_row_new_series">Séries adicionadas</string>
+    <string name="home_row_addons">Catálogos de extras</string>
+    <string name="home_row_sport">Desporto agora</string>
+    <string name="home_remove_continue">Remover de Continuar a ver</string>
+    <string name="home_until">até às %1$s</string>
+    <string name="home_starts">Começa às %1$s</string>
+    <string name="home_left">faltam %1$s</string>
+    <string name="home_next_episode">Episódio seguinte</string>
+    <string name="home_reminder_set">Lembrete definido</string>
+    <string name="home_reminder_title">Lembrete: %1$s às %2$s</string>
+    <string name="home_reminder_watch">Ver</string>
+    <string name="home_reminder_dismiss">Ignorar</string>
+    <string name="set_h_group">Início</string>
+    <string name="set_h_start">Ecrã inicial</string>
+    <string name="set_h_start_expl">Com o que a app abre</string>
+    <string name="set_h_start_home">Início</string>
+    <string name="set_h_start_guide">Guia TV</string>
+    <string name="set_h_start_last">O último usado</string>
+    <string name="set_h_rows">Filas (OK mostra ou esconde uma fila; Mover muda o seu lugar)</string>
+    <string name="set_h_shown">Visível (escondida enquanto vazia)</string>
+    <string name="set_h_hidden">Escondida</string>
+    <string name="set_h_move">Mover</string>
+    <string name="set_h_reset">Repor filas do Início</string>
+    <string name="set_h_reset_expl">Todas as filas visíveis, pela ordem predefinida</string>
+    <string name="set_h_confirm">Prima OK outra vez para confirmar</string>
+    <string name="set_h_hero_image">Imagem de fundo</string>
+    <string name="set_h_hero_image_expl">A imagem grande no topo do Início. Desligue em boxes mais lentas</string>
+    <string name="set_h_items">Itens por fila</string>
+    <string name="set_h_items_expl">Cartões em cada fila do Início</string>
+    <string name="set_h_clear_continue">Limpar Continuar a ver</string>
+    <string name="set_h_clear_continue_expl">Esquece onde ficou cada filme e episódio</string>
+    <string name="set_h_clear_recent">Limpar canais recentes</string>
+    <string name="set_h_clear_recent_expl">Também limpa Vistos recentemente do guia</string>
+</resources>

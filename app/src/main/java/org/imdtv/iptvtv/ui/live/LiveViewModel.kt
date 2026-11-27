@@ -428,11 +428,15 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** A channel started full screen (or zapped to): Recents and the last channel. Previews only set the last channel. */
     fun watched(ch: ChannelEntity) {
         history.played(ch)
-        viewModelScope.launch {
-            c.db.recentDao().record(ch.providerId, ch.id, System.currentTimeMillis())
-            c.settings.update { it.copy(lastLiveChannelId = ch.id) }
+        viewModelScope.launch { c.settings.update { it.copy(lastLiveChannelId = ch.id) } }
+        // Recents (the guide's Recently watched, Home's Recent channels) only after ~10 s on it: zapping past doesn't count.
+        recentJob?.cancel()
+        recentJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(RECENT_AFTER_MS)
+            if (previewed.value?.id == ch.id && player.playingUrl.value != null) c.db.recentDao().record(ch.providerId, ch.id, System.currentTimeMillis())
         }
     }
+    private var recentJob: kotlinx.coroutines.Job? = null
 
     /** Now and next for the overlay's Recents cards, which may be outside the selected category. */
     val recentProgrammes: StateFlow<Map<Long, List<GuideProgramme>>> =
@@ -775,6 +779,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        /** Seconds on a channel before it counts as watched (Recents). */
+        const val RECENT_AFTER_MS = 10_000L
         /** Category lists kept for the panel's instant preview: about 3 MB of channel rows at most. */
         const val LISTING_CACHE_ROWS = 6_000
         const val HALF_HOUR = 30 * 60_000L

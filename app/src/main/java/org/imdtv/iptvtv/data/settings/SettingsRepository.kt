@@ -35,6 +35,11 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val menuDim = stringPreferencesKey("menu_dim")
     private val heroProgress = booleanPreferencesKey("hero_progress")
     private val topMenu = stringPreferencesKey("top_menu")
+    private val startScreen = stringPreferencesKey("start_screen")
+    private val lastStartHome = booleanPreferencesKey("last_start_home")
+    private val homeRows = stringPreferencesKey("home_rows")
+    private val homeHeroImage = booleanPreferencesKey("home_hero_image")
+    private val homeRowItems = androidx.datastore.preferences.core.intPreferencesKey("home_row_items")
     private val themeLooks = stringPreferencesKey("theme_looks")
     private val guidesOff = androidx.datastore.preferences.core.stringSetPreferencesKey("guides_off")
     private val liveSubtitlesOn = booleanPreferencesKey("live_subtitles_on")
@@ -108,6 +113,14 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
 
     val settings: Flow<AppSettings> = prefs.data.map { it.toSettings() }.distinctUntilChanged()
 
+    /**
+     * Once per install, before the first screen: Start screen for a box that has none saved yet. A new install (nothing
+     * saved at all) opens on Home; one updated from a version without Home keeps opening on the TV guide.
+     */
+    suspend fun ensureStartScreen() {
+        prefs.edit { p -> if (p[startScreen] == null) p[startScreen] = (if (p.asMap().isEmpty()) StartScreen.HOME else StartScreen.GUIDE).name }
+    }
+
     suspend fun update(change: (AppSettings) -> AppSettings) {
         prefs.edit { p -> p.write(change(p.toSettings()).clamped()) }
     }
@@ -136,6 +149,12 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             menuDim = MenuDim.entries.find { it.name == this[menuDim] } ?: d.menuDim,
             heroProgress = this[heroProgress] ?: d.heroProgress,
             topMenu = TopMenu.decode(this[topMenu]),
+            // Not saved yet: nothing saved at all is a new install (Home); anything else is a box updated from before Home (TV guide).
+            startScreen = StartScreen.entries.find { it.name == this[startScreen] } ?: if (asMap().isEmpty()) StartScreen.HOME else StartScreen.GUIDE,
+            lastStartHome = this[lastStartHome] ?: d.lastStartHome,
+            homeRows = HomeRows.decode(this[homeRows]),
+            homeHeroImage = this[homeHeroImage] ?: d.homeHeroImage,
+            homeRowItems = this[homeRowItems]?.takeIf { it in HOME_ROW_ITEMS } ?: d.homeRowItems,
             guidesOff = this[guidesOff].orEmpty(),
             themeLooks = this[themeLooks]?.split('|')?.mapNotNull { e -> e.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }?.toMap().orEmpty(),
             liveSubtitlesOn = this[liveSubtitlesOn] ?: d.liveSubtitlesOn,
@@ -224,6 +243,11 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[menuDim] = s.menuDim.name
         this[heroProgress] = s.heroProgress
         if (s.topMenu.isEmpty()) remove(topMenu) else this[topMenu] = TopMenu.encode(s.topMenu)
+        this[startScreen] = s.startScreen.name
+        this[lastStartHome] = s.lastStartHome
+        if (s.homeRows.isEmpty()) remove(homeRows) else this[homeRows] = HomeRows.encode(s.homeRows)
+        this[homeHeroImage] = s.homeHeroImage
+        this[homeRowItems] = s.homeRowItems
         this[guidesOff] = s.guidesOff
         this[themeLooks] = s.themeLooks.entries.joinToString("|") { "${it.key}=${it.value}" }
         this[liveSubtitlesOn] = s.liveSubtitlesOn

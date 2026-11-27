@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Acasă</string>
+    <string name="home_row_continue">Continuă vizionarea</string>
+    <string name="home_row_recent">Canale recente</string>
+    <string name="home_row_on_now">Acum</string>
+    <string name="home_row_coming_up">Urmează</string>
+    <string name="home_row_recordings">Înregistrări</string>
+    <string name="home_row_favourites">Canale preferate</string>
+    <string name="home_row_new_movies">Filme adăugate recent</string>
+    <string name="home_row_new_series">Seriale adăugate recent</string>
+    <string name="home_row_addons">Cataloage de suplimente</string>
+    <string name="home_row_sport">Sport acum</string>
+    <string name="home_remove_continue">Elimină din Continuă vizionarea</string>
+    <string name="home_until">până la %1$s</string>
+    <string name="home_starts">Începe la %1$s</string>
+    <string name="home_left">au rămas %1$s</string>
+    <string name="home_next_episode">Episodul următor</string>
+    <string name="home_reminder_set">Memento setat</string>
+    <string name="home_reminder_title">Memento: %1$s la %2$s</string>
+    <string name="home_reminder_watch">Vizionează</string>
+    <string name="home_reminder_dismiss">Închide</string>
+    <string name="set_h_group">Acasă</string>
+    <string name="set_h_start">Ecran de pornire</string>
+    <string name="set_h_start_expl">Cu ce se deschide aplicația</string>
+    <string name="set_h_start_home">Acasă</string>
+    <string name="set_h_start_guide">Ghid TV</string>
+    <string name="set_h_start_last">Ultimul folosit</string>
+    <string name="set_h_rows">Rânduri (OK afișează sau ascunde un rând; Mută îi schimbă locul)</string>
+    <string name="set_h_shown">Afișat (ascuns cât timp e gol)</string>
+    <string name="set_h_hidden">Ascuns</string>
+    <string name="set_h_move">Mută</string>
+    <string name="set_h_reset">Resetează rândurile Acasă</string>
+    <string name="set_h_reset_expl">Toate rândurile afișate, în ordinea implicită</string>
+    <string name="set_h_confirm">Apasă din nou OK pentru a confirma</string>
+    <string name="set_h_hero_image">Imagine de fundal</string>
+    <string name="set_h_hero_image_expl">Imaginea mare din partea de sus a ecranului Acasă. Oprită pe boxele mai lente</string>
+    <string name="set_h_items">Elemente pe rând</string>
+    <string name="set_h_items_expl">Carduri în fiecare rând Acasă</string>
+    <string name="set_h_clear_continue">Golește Continuă vizionarea</string>
+    <string name="set_h_clear_continue_expl">Uită unde a rămas fiecare film și episod</string>
+    <string name="set_h_clear_recent">Golește canalele recente</string>
+    <string name="set_h_clear_recent_expl">Golește și Vizionate recent din ghid</string>
+</resources>

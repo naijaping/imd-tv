@@ -16,6 +16,8 @@ object TopMenu {
     const val MAX_NAME = 16
     /** Can be renamed and restyled but never removed: always in the menu. */
     const val SETTINGS_ID = "SETTINGS"
+    /** The Home tab: first in every menu that doesn't have it yet. */
+    const val HOME_ID = "HOME"
 
     private val json = Json { ignoreUnknownKeys = true }
     private val ser = ListSerializer(TopMenuEntry.serializer())
@@ -26,7 +28,10 @@ object TopMenu {
      */
     fun normalized(saved: List<TopMenuEntry>, ids: List<String>): List<TopMenuEntry> {
         val kept = saved.filter { it.id in ids }.distinctBy { it.id }
-        return kept + ids.filter { id -> kept.none { it.id == id } }.map { TopMenuEntry(it) }
+        val added = ids.filter { id -> kept.none { it.id == id } }.map { TopMenuEntry(it) }
+        // Home is new in an existing menu: it goes first, as in a new install's (the others new to the app go last).
+        val (lead, rest) = added.partition { it.id == HOME_ID && kept.isNotEmpty() }
+        return lead + kept + rest
     }
 
     /** A typed name: trimmed, at most [MAX_NAME] characters; blank = back to the default (null). */

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tab_home">Accueil</string>
+    <string name="home_row_continue">Reprendre la lecture</string>
+    <string name="home_row_recent">Chaînes récentes</string>
+    <string name="home_row_on_now">En ce moment</string>
+    <string name="home_row_coming_up">À venir</string>
+    <string name="home_row_recordings">Enregistrements</string>
+    <string name="home_row_favourites">Chaînes favorites</string>
+    <string name="home_row_new_movies">Films ajoutés récemment</string>
+    <string name="home_row_new_series">Séries ajoutées récemment</string>
+    <string name="home_row_addons">Catalogues des extensions</string>
+    <string name="home_row_sport">Sport en direct</string>
+    <string name="home_remove_continue">Retirer de Reprendre la lecture</string>
+    <string name="home_until">jusqu’à %1$s</string>
+    <string name="home_starts">Commence à %1$s</string>
+    <string name="home_left">%1$s restantes</string>
+    <string name="home_next_episode">Épisode suivant</string>
+    <string name="home_reminder_set">Rappel programmé</string>
+    <string name="home_reminder_title">Rappel : %1$s à %2$s</string>
+    <string name="home_reminder_watch">Regarder</string>
+    <string name="home_reminder_dismiss">Ignorer</string>
+    <string name="set_h_group">Accueil</string>
+    <string name="set_h_start">Écran de démarrage</string>
+    <string name="set_h_start_expl">Ce qui s’ouvre au lancement</string>
+    <string name="set_h_start_home">Accueil</string>
+    <string name="set_h_start_guide">Guide TV</string>
+    <string name="set_h_start_last">Le dernier utilisé</string>
+    <string name="set_h_rows">Rangées (OK affiche ou masque une rangée ; Déplacer change sa place)</string>
+    <string name="set_h_shown">Affichée (masquée tant qu’elle est vide)</string>
+    <string name="set_h_hidden">Masquée</string>
+    <string name="set_h_move">Déplacer</string>
+    <string name="set_h_reset">Réinitialiser les rangées</string>
+    <string name="set_h_reset_expl">Toutes les rangées affichées, dans l’ordre par défaut</string>
+    <string name="set_h_confirm">Appuyez de nouveau sur OK pour confirmer</string>
+    <string name="set_h_hero_image">Image de fond</string>
+    <string name="set_h_hero_image_expl">La grande image en haut de l’Accueil. À désactiver sur les box lentes</string>
+    <string name="set_h_items">Éléments par rangée</string>
+    <string name="set_h_items_expl">Cartes dans chaque rangée de l’Accueil</string>
+    <string name="set_h_clear_continue">Vider Reprendre la lecture</string>
+    <string name="set_h_clear_continue_expl">Oublie où chaque film et épisode s’est arrêté</string>
+    <string name="set_h_clear_recent">Vider les chaînes récentes</string>
+    <string name="set_h_clear_recent_expl">Vide aussi Récemment regardées du guide</string>
+</resources>

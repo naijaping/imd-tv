@@ -105,7 +105,8 @@ class BackupTest {
             },
             db.providerDao().get(p)!!.nameStrip,
             db.providerDao().get(p)!!.categoryStrip,
-            settings.settings.first().copy(lastLiveChannelId = null),
+            // Start screen is per box, not in backups or sync (yet): a restored box has a new install's.
+            settings.settings.first().copy(lastLiveChannelId = null, startScreen = org.imdtv.iptvtv.data.settings.StartScreen.HOME, lastStartHome = false),
         )
     }
 

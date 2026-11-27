@@ -22,6 +22,12 @@ fun isWatched(positionMs: Long, durationMs: Long) =
 /** Where a movie with [row] starts: where it was left, or the start if never played or watched. */
 fun resumeAt(row: ProgressEntity?): Long = row?.takeIf { !it.completed }?.positionMs ?: 0
 
+/** How often the position is saved while playing (and on pause, stop, Back and Home). */
+const val SAVE_EVERY_MS = 15_000L
+
+/** What Home › Continue watching shows for a row: the title, its poster, the episode as "S9:E8" (null for a movie). */
+data class ProgressMeta(val title: String, val poster: String?, val label: String?, val remoteId: String? = null)
+
 /** The episode a series' main button plays: [resume] true = carry on from [startMs]. */
 data class NextEpisode(val episode: Episode, val startMs: Long, val resume: Boolean)
 
@@ -45,18 +51,31 @@ fun nextEpisode(episodes: List<Episode>, rows: List<ProgressEntity>): NextEpisod
  */
 class WatchProgress(private val player: PlayerManager, private val dao: ProgressDao, private val scope: CoroutineScope,
                     /** Also tells a media server (after the row is saved). */ private val report: suspend (ProgressEntity) -> Unit = {}) {
-    private data class Watching(val providerId: Long, val kind: Kind, val itemId: Long, val episode: String, val url: String)
+    private data class Watching(val providerId: Long, val kind: Kind, val itemId: Long, val episode: String, val url: String, val meta: ProgressMeta?)
     private var watching: Watching? = null
     private var ticker: Job? = null
 
-    init { player.beforeStop = ::save }
-
-    /** Call right after starting [url] (main thread). [episode]: the episode's remoteId, "" for a movie. */
-    fun start(providerId: Long, kind: Kind, itemId: Long, episode: String, url: String) {
-        watching = Watching(providerId, kind, itemId, episode, url)
-        ticker?.cancel()
-        ticker = scope.launch(Dispatchers.Main) { while (true) { delay(30_000); save() } }
+    init {
+        player.beforeStop = ::save
+        // Pausing saves too: a pause is often the end of a session (the box then sleeps without a Back).
+        // The 15 s saves run only while it plays (no wake-ups while paused, stopped or in the background).
+        player.player.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                ticker?.cancel(); ticker = null
+                if (watching == null) return
+                if (isPlaying) tick() else save()
+            }
+        })
     }
+
+    /** Call right after starting [url] (main thread). [episode]: the episode's remoteId, "" for a movie. [meta]: for Home. */
+    fun start(providerId: Long, kind: Kind, itemId: Long, episode: String, url: String, meta: ProgressMeta? = null) {
+        watching = Watching(providerId, kind, itemId, episode, url, meta)
+        ticker?.cancel(); ticker = null
+        if (player.player.isPlaying) tick()
+    }
+
+    private fun tick() { ticker = scope.launch(Dispatchers.Main) { while (watching != null) { delay(SAVE_EVERY_MS); save() } } }
 
     /** Main thread (reads the player). */
     fun save() {
@@ -68,7 +87,8 @@ class WatchProgress(private val player: PlayerManager, private val dao: Progress
         val dur = p.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: 0
         val done = p.playbackState == Player.STATE_ENDED || isWatched(pos, dur)
         if (!done && pos < MIN_PROGRESS_MS) return
-        val row = ProgressEntity(w.providerId, w.kind, w.itemId, if (done) 0 else pos, dur, System.currentTimeMillis(), done, w.episode)
+        val row = ProgressEntity(w.providerId, w.kind, w.itemId, if (done) 0 else pos, dur, System.currentTimeMillis(), done, w.episode,
+            w.meta?.title, w.meta?.poster, w.meta?.label, w.meta?.remoteId)
         scope.launch { dao.upsert(row); report(row) }
     }
 }

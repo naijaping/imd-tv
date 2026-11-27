@@ -107,11 +107,12 @@ class TrimTransparent(private val maxW: Int, private val maxH: Int) : Transforma
  * is there at once); [fallback] (the channel's name, in the same place) when it has none or every link fails.
  */
 @Composable
-fun ListLogo(ch: ChannelEntity, source: List<LogoKind>, boxW: Dp, boxH: Dp, modifier: Modifier, fallback: @Composable () -> Unit) {
+fun ListLogo(ch: ChannelEntity, source: List<LogoKind>, boxW: Dp, boxH: Dp, modifier: Modifier, alignment: Alignment = Alignment.CenterStart,
+             fallback: @Composable () -> Unit) {
     val urls = shownLogos(ch, source)
     var tried by remember(urls) { mutableIntStateOf(0) } // failed loads so far: e.g. tv-logos unreachable → playlist logo
     val url = urls.getOrNull(tried)
-    Box(modifier, contentAlignment = Alignment.CenterStart) {
+    Box(modifier, contentAlignment = alignment) {
         if (url == null) { fallback(); return@Box }
         val density = LocalDensity.current
         val wPx = with(density) { boxW.roundToPx() }.coerceAtLeast(1)
@@ -127,7 +128,7 @@ fun ListLogo(ch: ChannelEntity, source: List<LogoKind>, boxW: Dp, boxH: Dp, modi
                 val d = st.result.drawable
                 val aspect = if (d.intrinsicHeight > 0) d.intrinsicWidth.toFloat() / d.intrinsicHeight else 1f
                 val (w, h) = ListLogoSize.fit(aspect, boxW.value, boxH.value)
-                Image(painter, null, Modifier.size(w.dp, h.dp).testTag("listLogo"), contentScale = ContentScale.Fit, alignment = Alignment.CenterStart)
+                Image(painter, null, Modifier.size(w.dp, h.dp).testTag("listLogo"), contentScale = ContentScale.Fit, alignment = alignment)
             }
             is AsyncImagePainter.State.Error -> fallback() // the last link failed (an earlier one moves on to the next)
             else -> {}

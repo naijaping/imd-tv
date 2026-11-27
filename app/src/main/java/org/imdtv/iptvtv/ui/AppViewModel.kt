@@ -38,6 +38,7 @@ sealed interface Screen {
     /** [recordingId]: a recording is playing; its position is saved on Back. */
     data class Player(val title: String, val live: Boolean, val recordingId: Long? = null) : Screen
     data object Recordings : Screen
+    data object Home : Screen
 }
 
 enum class RootBack { FOCUS_MENU, SHOW_HINT, EXIT }
@@ -47,24 +48,36 @@ enum class RootBack { FOCUS_MENU, SHOW_HINT, EXIT }
  * With [confirmExit] off, Back at a root exits at once.
  */
 fun rootBack(top: Screen, menuFocused: Boolean, hintShowing: Boolean, confirmExit: Boolean) = when {
-    !confirmExit || (top != Screen.Live && top != Screen.Vod && top != Screen.Search && top != Screen.Recordings) -> RootBack.EXIT
+    !confirmExit || (top != Screen.Live && top != Screen.Vod && top != Screen.Search && top != Screen.Recordings && top != Screen.Home) -> RootBack.EXIT
     !menuFocused -> RootBack.FOCUS_MENU
     !hintShowing -> RootBack.SHOW_HINT
     else -> RootBack.EXIT
 }
 
 /** The screen a top menu tab opens. */
-fun tabRoot(t: Tab): Screen = when (t) { Tab.LIVE -> Screen.Live; Tab.SEARCH -> Screen.Search; Tab.RECORDINGS -> Screen.Recordings; else -> Screen.Vod }
+fun tabRoot(t: Tab): Screen = when (t) { Tab.HOME -> Screen.Home; Tab.LIVE -> Screen.Live; Tab.SEARCH -> Screen.Search; Tab.RECORDINGS -> Screen.Recordings; else -> Screen.Vod }
 
 /** [t] is the tab showing, at its own screen with nothing over it: selecting it again changes nothing. */
 fun tabShowing(t: Tab, current: Tab, stack: List<Screen>): Boolean = t != Tab.SETTINGS && t == current && stack == listOf(tabRoot(t))
 
 /** The screens at launch; the Player's title is filled in once the channel has loaded. */
-fun startStack(hasProvider: Boolean, s: AppSettings, lastChannelExists: Boolean): List<Screen> = when {
+fun startStack(hasProvider: Boolean, s: AppSettings, lastChannelExists: Boolean, homeAvailable: Boolean = true): List<Screen> = when {
     !hasProvider -> listOf(Screen.Setup())
     s.lastChannelOnStart && s.lastLiveChannelId != null && lastChannelExists -> listOf(Screen.Live, Screen.Player("", live = true))
+    homeAvailable && startsOnHome(s) -> listOf(Screen.Home)
     else -> listOf(Screen.Live)
 }
+
+/** Settings › General › Start screen: Home, the TV guide, or whichever of them was opened last. */
+fun startsOnHome(s: AppSettings) = when (s.startScreen) {
+    org.imdtv.iptvtv.data.settings.StartScreen.HOME -> true
+    org.imdtv.iptvtv.data.settings.StartScreen.GUIDE -> false
+    org.imdtv.iptvtv.data.settings.StartScreen.LAST -> s.lastStartHome
+}
+
+/** The themes with the top menu that has Home (Glass, Liquid, Plus); the others have their own menus. */
+fun hasHome(theme: org.imdtv.iptvtv.data.settings.ThemeId) = theme != org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_RETRO &&
+    theme != org.imdtv.iptvtv.data.settings.ThemeId.XCUBE_180 && theme != org.imdtv.iptvtv.data.settings.ThemeId.GAMESTATION
 
 data class FormState(val busy: Boolean = false, val error: String? = null, val result: String? = null, val progress: String? = null)
 
@@ -105,7 +118,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val s = c.settings.settings.first()
             // Must belong to the active playlist: the id may be left over from one since switched or deleted.
             val last = s.lastLiveChannelId?.let { c.db.channelDao().get(it) }?.takeIf { it.providerId == active }
-            val start = startStack(hasProvider, s, last != null)
+            val start = startStack(hasProvider, s, last != null, homeAvailable = hasHome(s.theme))
+            if (start == listOf(Screen.Home)) tab.value = Tab.HOME
             if (start.last() is Screen.Player && last != null) {
                 startChannel.value = last
                 stack.value = listOf(Screen.Live, Screen.Player(last.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(last.providerId)?.nameStrip, s.removeNameSymbols)), live = true))
@@ -124,6 +138,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (t != Tab.LIVE) player.stop() // the live preview shouldn't keep playing behind Movies/Series
         tab.value = t
         stack.value = listOf(tabRoot(t))
+        // Start screen › Last used: Home or the TV guide, whichever was opened last.
+        if ((t == Tab.HOME || t == Tab.LIVE) && settings.value.lastStartHome != (t == Tab.HOME)) viewModelScope.launch { c.settings.update { it.copy(lastStartHome = t == Tab.HOME) } }
     }
 
     fun addPlaylist() { form.value = FormState(); push(Screen.Setup()) }
@@ -259,8 +275,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             hasProvider = c.providerRepository.activeProviderId.first() != null
             if (wasActive) {
                 form.value = FormState() // first-run setup must not show the last add/edit result
-                tab.value = Tab.LIVE
-                stack.value = startStack(hasProvider, settings.value, lastChannelExists = false)
+                stack.value = startStack(hasProvider, settings.value, lastChannelExists = false, homeAvailable = hasHome(settings.value.theme))
+                tab.value = if (stack.value == listOf(Screen.Home)) Tab.HOME else Tab.LIVE
             }
         }
     }
