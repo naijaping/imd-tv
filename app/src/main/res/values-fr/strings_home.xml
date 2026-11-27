@@ -41,4 +41,5 @@
     <string name="set_h_clear_continue_expl">Oublie où chaque film et épisode s’est arrêté</string>
     <string name="set_h_clear_recent">Vider les chaînes récentes</string>
     <string name="set_h_clear_recent_expl">Vide aussi Récemment regardées du guide</string>
+    <string name="home_empty">Commencez à regarder pour voir ici vos chaînes et vos programmes</string>
 </resources>

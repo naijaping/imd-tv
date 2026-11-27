@@ -48,21 +48,25 @@ fun HomeSettingsRows(vm: SettingsViewModel, first: Modifier) {
     var draft by remember { mutableStateOf<List<HomeRowEntry>?>(null) }
     val rows = draft ?: saved
     var before by remember { mutableStateOf<List<HomeRowEntry>>(emptyList()) }
-    val movingFocus = remember { FocusRequester() }
+    // Each row's focus: Move hands focus to its row before the Move buttons go (a focused button removed from the
+    // screen left focus nowhere, and the next key put it on the Settings menu: the bug where Move did nothing).
+    val rowFocus = remember { HashMap<String, FocusRequester>() }
+    fun focusOf(id: String) = rowFocus.getOrPut(id) { FocusRequester() }
     var confirm by remember { mutableStateOf<String?>(null) } // "reset", "continue" or "recent": OK again to do it
     BackHandler(enabled = moving != null) { save(before); moving = null; draft = null }
-    LaunchedEffect(moving, rows.indexOfFirst { it.id == moving }) { if (moving != null) { withFrameNanos { }; runCatching { movingFocus.requestFocus() } } }
+    // The moved row keeps focus as it changes place.
+    LaunchedEffect(moving, rows.indexOfFirst { it.id == moving }) { moving?.let { id -> withFrameNanos { }; runCatching { focusOf(id).requestFocus() } } }
 
     ChoiceRow(stringResource(R.string.set_h_start), stringResource(R.string.set_h_start_expl), StartScreen.entries, s.startScreen, { stringResource(it.labelRes) }, first) { v ->
         vm.update { it.copy(startScreen = v) }
     }
     Text(stringResource(R.string.set_h_rows), fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
-    rows.forEach { e ->
+    rows.forEach { e -> androidx.compose.runtime.key(e.id) { // by row, not place: focus follows a row as it moves or goes back
         val row = HomeRow.entries.first { it.name == e.id }
         val isMoving = moving == e.id
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             SettingRow(stringResource(row.labelRes), stringResource(if (isMoving) R.string.set_e_moving else if (e.on) R.string.set_h_shown else R.string.set_h_hidden),
-                null, Modifier.weight(1f).then(if (isMoving) Modifier.focusRequester(movingFocus) else Modifier).onPreviewKeyEvent { k ->
+                null, Modifier.weight(1f).focusRequester(focusOf(e.id)).onPreviewKeyEvent { k ->
                     if (!isMoving || k.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     when (k.key) {
                         Key.DirectionUp -> { val n = HomeRows.move(rows, e.id, -1); draft = n; save(n); true }
@@ -76,9 +80,12 @@ fun HomeSettingsRows(vm: SettingsViewModel, first: Modifier) {
                     moving == null -> save(rows.map { if (it.id == e.id) it.copy(on = !it.on) else it })
                 }
             }
-            if (moving == null) PillButton(stringResource(R.string.set_h_move)) { before = rows; draft = rows; moving = e.id; confirm = null }
+            if (moving == null) PillButton(stringResource(R.string.set_h_move)) {
+                runCatching { focusOf(e.id).requestFocus() } // first: this button is about to go
+                before = rows; draft = rows; moving = e.id; confirm = null
+            }
         }
-    }
+    } }
     SettingRow(stringResource(R.string.set_h_reset), stringResource(if (confirm == "reset") R.string.set_h_confirm else R.string.set_h_reset_expl), null) {
         if (confirm == "reset") { save(emptyList()); confirm = null; moving = null } else confirm = "reset"
     }

@@ -41,4 +41,5 @@
     <string name="set_h_clear_continue_expl">Dimentica dove era rimasto ogni film ed episodio</string>
     <string name="set_h_clear_recent">Svuota i canali recenti</string>
     <string name="set_h_clear_recent_expl">Svuota anche Visti di recente nella guida</string>
+    <string name="home_empty">Inizia a guardare per vedere qui i tuoi canali e programmi</string>
 </resources>

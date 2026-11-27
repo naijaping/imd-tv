@@ -41,4 +41,5 @@
     <string name="set_h_clear_continue_expl">Forget where every movie and episode was left</string>
     <string name="set_h_clear_recent">Clear recent channels</string>
     <string name="set_h_clear_recent_expl">Also empties the TV guide\'s Recently watched</string>
+    <string name="home_empty">Start watching to see your channels and shows here</string>
 </resources>

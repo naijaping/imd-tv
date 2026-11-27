@@ -89,12 +89,12 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
                 else Modifier.size((300.dp - shift) * 53 / 30, 300.dp - shift)))
         TopBar(settings.brandLogoPath, settings.brandLogoScale, nav, {
             org.imdtv.iptvtv.ui.TopClock(settings.showDateTime, settings.showDate && settings.datePlace == org.imdtv.iptvtv.data.settings.DatePlace.UNDER_TIME, pingMs)
-        }, Modifier.padding(start = 24.dp, top = 22.dp, end = 24.dp))
+        }, Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 22.dp, end = org.imdtv.iptvtv.ui.screenStartPadding))
         // Medium/Small: the hero runs up to the preview, so the description fits beside the title.
         val previewW = if (boxed) boxH * 16 / 9 + 30.dp else (300.dp - shift) * 53 / 30
         // Celestial Glass with the faded preview: Sky Glass style, text across ~60% of the screen over the faded video.
         val sky = backdrop == null && !boxed
-        GuideHero(vm, Modifier.padding(start = 24.dp, top = 80.dp)
+        GuideHero(vm, Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 80.dp)
             .then(if (sky) Modifier.width(575.dp) else if (settings.headerSize == HeaderSize.LARGE) Modifier.width(450.dp) else Modifier.padding(end = previewW + 24.dp).fillMaxWidth())
             // Liquid Glass: a fixed-size panel, so moving focus doesn't re-rasterise it for each description length.
             .then(if (backdrop != null) Modifier.height(232.dp - shift) else Modifier).glass().padding(inset), settings.headerSize,
@@ -104,9 +104,9 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
 
         if (rail?.isEmpty() == true) {
             Text(stringResource(R.string.live_all_hidden), fontSize = 16.sp,
-                color = Color.White, modifier = Modifier.padding(start = 24.dp, top = 380.dp))
+                color = Color.White, modifier = Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 380.dp))
         }
-        Row(Modifier.padding(start = 24.dp, top = gridTop - 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = gridTop - 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "◀ ${entry?.titleText().orEmpty()}", fontSize = 11.sp, color = Color.White, maxLines = 1,
                 modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(colors.cellDim).padding(horizontal = 7.dp, vertical = 2.dp),
@@ -121,7 +121,7 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
         // Glass and Liquid: the grid runs off the right edge and stops 12dp above the bottom, so the last row's border shows; GuideGrid splits it into 5–9 whole rows.
         val grid = (if (backdrop != null) LIQUID_GRID else GLASS_GRID).copy(gap = if (rows > 5) 2.dp else 4.dp)
         GuideGrid(vm, state, grid, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = rows,
-            modifier = Modifier.padding(start = 24.dp, top = gridTop, bottom = 12.dp).fillMaxSize().glass(blur = false).padding(inset)) // no backdrop patch on the grid: the performance gate (ledger)
+            modifier = Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = gridTop, bottom = 12.dp).fillMaxSize().glass(blur = false).padding(inset)) // no backdrop patch on the grid: the performance gate (ledger)
         if (state.railOpen) CategoryRail(vm, state)
         GuideMenus(vm, state)
     }

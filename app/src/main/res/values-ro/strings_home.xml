@@ -41,4 +41,5 @@
     <string name="set_h_clear_continue_expl">Uită unde a rămas fiecare film și episod</string>
     <string name="set_h_clear_recent">Golește canalele recente</string>
     <string name="set_h_clear_recent_expl">Golește și Vizionate recent din ghid</string>
+    <string name="home_empty">Începe să urmărești ca să vezi aici canalele și emisiunile tale</string>
 </resources>

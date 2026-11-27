@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
+import androidx.datastore.preferences.core.edit
 import org.imdtv.iptvtv.IptvApp
 import org.imdtv.iptvtv.MainActivity
 import org.imdtv.iptvtv.data.db.CategoryEntity
@@ -60,6 +61,8 @@ class HomeScreenTest {
             androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
             runCatching { androidx.work.WorkManager.initialize(app, androidx.work.Configuration.Builder().build()) }
             val c = app.container
+            // The settings store is shared by the tests in this process: start from a new install's (no last category, channel…).
+            c.prefs.edit { it.clear() }
             val p = c.db.providerDao().insert(ProviderEntity(name = "Test", type = ProviderType.M3U, url = "http://127.0.0.1:9/x.m3u", username = null, password = null,
                 userAgent = null, streamFormat = StreamFormat.TS, epgOverrideUrls = emptyList(), lastSync = now))
             c.db.categoryDao().upsert(listOf(CategoryEntity(id = 1, providerId = p, kind = Kind.LIVE, remoteId = "1", name = "UK Entertainment"),
@@ -67,7 +70,7 @@ class HomeScreenTest {
                 CategoryEntity(id = 3, providerId = p, kind = Kind.MOVIE, remoteId = "3", name = "Films")))
             c.db.channelDao().upsert((1..12).map { ChannelEntity(id = it.toLong(), providerId = p, categoryId = if (it > 8) 2 else 1, remoteId = "$it",
                 name = if (it > 8) "Sport $it" else "Channel $it", logo = null, number = it, tvgId = null, streamUrl = "http://127.0.0.1:9/$it.ts") })
-            (1..5).forEach { c.db.favouriteDao().add(FavouriteEntity(p, Kind.LIVE, it.toLong(), now - it)) }
+            (1..8).forEach { c.db.favouriteDao().add(FavouriteEntity(p, Kind.LIVE, it.toLong(), now - it)) }
             listOf(3L, 4L).forEach { c.db.recentDao().record(p, it, now - it * 1000) }
             // A guide: half-hour programmes around now for every channel.
             val s = c.db.epgDao().insertSource(EpgSourceEntity(providerId = p, url = "http://127.0.0.1:9/g.xml", priority = 0))
@@ -82,7 +85,7 @@ class HomeScreenTest {
                 100 * 60_000L, now - 5000, false, title = "Addon Film", remoteId = "tt1"))
             c.providerRepository.setActive(p)
             // Seeded before the first start, so it reads as an existing install (TV guide): Home picked as in Settings.
-            c.settings.update { it.copy(startScreen = org.imdtv.iptvtv.data.settings.StartScreen.HOME) }
+            c.settings.update { it.copy(lastLiveChannelId = null, startScreen = org.imdtv.iptvtv.data.settings.StartScreen.HOME) }
         }
     }).around(rule)
 
@@ -110,8 +113,26 @@ class HomeScreenTest {
     private fun tagLeft(tag: String) = rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.TestTag, tag), true).fetchSemanticsNodes().first().let {
         rule.onNode(SemanticsMatcher("id") { n -> n.id == it.id }, true).getUnclippedBoundsInRoot().left }
 
+    private fun bounds(tag: String) = rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.TestTag, tag), true).fetchSemanticsNodes().first().let {
+        rule.onNode(SemanticsMatcher("id") { n -> n.id == it.id }, true).getUnclippedBoundsInRoot() }
+
     @Test fun homeRowsAndFocus() {
+        // Open Home (not left to the start screen: the app-level tests share one process, and with it the settings store).
+        val appVm0 = androidx.lifecycle.ViewModelProvider(rule.activity)[org.imdtv.iptvtv.ui.AppViewModel::class.java]
+        val t0 = System.currentTimeMillis()
+        while (System.currentTimeMillis() - t0 < 60_000 && appVm0.stack.value.firstOrNull() is org.imdtv.iptvtv.ui.Screen.Loading) { runCatching { rule.waitUntil(250) { false } }; Thread.sleep(20) }
+        rule.runOnUiThread { appVm0.selectTab(org.imdtv.iptvtv.ui.Tab.HOME) }
         waitFor(90_000) { has("Continue watching") }
+        // First visit: focus on the first card and the hero filled, with no key pressed.
+        waitFor(20_000) { focused().contains("card_cw/") }
+        waitFor(20_000) { has("Film 2") && runCatching { bounds("homeHeroTitle") }.isSuccess }
+        // One start line: the branding logo's left edge = the hero's, the row titles' and each row's first card's.
+        val start = bounds("topLogo").left
+        for (tag in listOf("homeHeroTitle", "rowTitle_CONTINUE", "rowTitle_RECENT_CHANNELS")) assertEquals(tag, start.value, bounds(tag).left.value, .6f)
+        assertEquals(start.value, bounds("card_cw/1/MOVIE/2").left.value, .6f)
+        waitFor(20_000) { loaded("rc/") }
+        assertEquals(start.value, bounds("card_rc/3").left.value, .6f)
+        assertEquals(24f, start.value, .6f)
         // Home is the first top menu item.
         assertTrue(tagLeft("menu_HOME") < tagLeft("menu_SEARCH"))
         waitFor(30_000) { has("Recent channels") }
@@ -127,6 +148,11 @@ class HomeScreenTest {
         downTo("rc/")
         // Rows below load as they come into view (On now), in the default order; empty ones are hidden (no recordings).
         downTo("on/")
+        // Along a row (On now: 8 cards), the focused card comes to rest on the start line.
+        press(Key.DirectionRight, 2)
+        waitFor(20_000) { focused().contains("card_on/4") }
+        waitFor(20_000) { kotlin.math.abs(bounds("card_on/4").left.value - 24f) < 1f }
+        Thread.sleep(1500); rule.waitForIdle() // the hero settles and the row's scroll ends
         screenshot("home-rows")
         downTo("up/") // Coming up
         assertTrue(!has("Recordings"))
@@ -136,7 +162,7 @@ class HomeScreenTest {
         waitFor(20_000) { focused().contains("card_rc/") }
         // Back: back to the top row's first card; again: the top menu (the app's usual Back).
         back()
-        waitFor(20_000) { focused().contains("card_cw/") }
+        waitFor(20_000) { focused().contains("card_cw/1/MOVIE/2") }
         // Up from the top row: the Home tab. OK on it while on Home changes nothing.
         press(Key.DirectionUp)
         waitFor(20_000) { focused().contains("menu_HOME") }
@@ -145,9 +171,27 @@ class HomeScreenTest {
         press(Key.DirectionCenter)
         assertTrue("Home reloaded", stack === app.stack.value)
         assertEquals(listOf(org.imdtv.iptvtv.ui.Screen.Home), app.stack.value)
-        // Down from the menu: back into the rows.
+        // Down from the menu: back into the rows, on the top row's first card.
         press(Key.DirectionDown)
-        waitFor(20_000) { focused().contains("card_") }
+        waitFor(20_000) { focused().contains("card_cw/1/MOVIE/2") }
+        // Along a row, the focused card rests on the start line.
+        press(Key.DirectionRight)
+        waitFor(20_000) { focused().contains("Addon Film") }
+        // To the TV guide and back through the menu: focus stays on the menu, the hero shows the card left; Down goes to it.
+        press(Key.DirectionUp); press(Key.DirectionRight, 2) // Home → Search → Live
+        waitFor(20_000) { focused().contains("menu_LIVE") }
+        press(Key.DirectionCenter)
+        waitFor(20_000) { app.stack.value == listOf(org.imdtv.iptvtv.ui.Screen.Live) }
+        press(Key.DirectionUp)
+        waitFor(20_000) { focused().contains("menu_") }
+        while (!focused().contains("menu_HOME")) press(Key.DirectionLeft)
+        press(Key.DirectionCenter)
+        waitFor(20_000) { app.stack.value == listOf(org.imdtv.iptvtv.ui.Screen.Home) && has("Addon Film") }
+        Thread.sleep(500); rule.waitForIdle()
+        assertTrue(focused(), focused().contains("menu_HOME"))
+        waitFor(20_000) { runCatching { bounds("homeHeroTitle") }.isSuccess }
+        press(Key.DirectionDown)
+        waitFor(20_000) { focused().contains("Addon Film") }
     }
 
     /** Back as the remote's (test key input doesn't reach the activity's Back handling). */

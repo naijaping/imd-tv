@@ -1,0 +1,112 @@
+package org.imdtv.iptvtv.ui.settings
+
+import android.content.ComponentName
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.pressKey
+import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import androidx.datastore.preferences.core.edit
+import org.imdtv.iptvtv.IptvApp
+import org.imdtv.iptvtv.data.settings.HomeRow
+import org.imdtv.iptvtv.data.settings.HomeRows
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
+import org.robolectric.annotation.Config
+
+/**
+ * Settings › Home › Move, on the real Settings screen: Move picks the row up (focus stays on it, never back to the
+ * Settings menu), Up/Down move it and save, OK drops it, Back puts it back; a long OK on Move doesn't leave the rows.
+ */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w960dp-h540dp-land-xhdpi")
+class HomeRowsMoveTest {
+    val rule = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val chain: RuleChain = RuleChain.outerRule(object : ExternalResource() {
+        override fun before() {
+            val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+            Shadows.shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false) // a TV isn't in touch mode
+            runCatching { androidx.work.WorkManager.initialize(app, androidx.work.Configuration.Builder().build()) }
+            // The settings store is shared by the tests in this process: the default rows, as a new install.
+            runBlocking { (app as IptvApp).container.prefs.edit { it.clear() } }
+        }
+    }).around(rule)
+
+    private val app get() = ApplicationProvider.getApplicationContext<IptvApp>()
+    private fun order() = runBlocking { HomeRows.normalized(app.container.settings.settings.first().homeRows).map { it.id } }
+    private fun focused(): String = rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Focused, true)).fetchSemanticsNodes()
+        .joinToString { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } ?: "" }
+    private fun press(k: Key, n: Int = 1) = repeat(n) { rule.onRoot().performKeyInput { pressKey(k) }; rule.waitForIdle(); Thread.sleep(30); rule.waitForIdle() }
+    private fun settle() { repeat(5) { Thread.sleep(40); rule.waitForIdle() } }
+
+    @Test fun moveUpDownDropAndCancel() {
+        val vm = SettingsViewModel(app)
+        rule.setContent { SettingsScreen(vm, {}, {}, {}, {}, initialGroup = SettingsGroup.HOME) }
+        settle()
+        val recent = rule.activity.getString(HomeRow.RECENT_CHANNELS.labelRes)
+        // Move on the second row (Recent channels).
+        rule.onAllNodesWithText(rule.activity.getString(org.imdtv.iptvtv.R.string.set_h_move))[1].performSemanticsAction(SemanticsActions.RequestFocus)
+        settle()
+        press(Key.DirectionCenter); settle()
+        assertTrue("focus: ${focused()}", focused().contains(recent))
+        // Up: it moves first, saved at once; focus stays on it.
+        press(Key.DirectionUp); settle()
+        assertEquals("RECENT_CHANNELS", order().first())
+        assertTrue("focus: ${focused()}", focused().contains(recent))
+        press(Key.DirectionUp); settle() // already first: stays
+        assertEquals("RECENT_CHANNELS", order().first())
+        press(Key.DirectionDown, 2); settle()
+        assertEquals(listOf("CONTINUE", "ON_NOW", "RECENT_CHANNELS"), order().take(3))
+        // OK drops it where it is.
+        press(Key.DirectionCenter); settle()
+        assertEquals(listOf("CONTINUE", "ON_NOW", "RECENT_CHANNELS"), order().take(3))
+        assertTrue("focus: ${focused()}", focused().contains(recent))
+        // Pick it up again and move it, then Back: back where it was.
+        press(Key.DirectionRight); settle() // its Move
+        press(Key.DirectionCenter); settle()
+        press(Key.DirectionUp, 2); settle()
+        assertEquals("RECENT_CHANNELS", order().first())
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }; settle()
+        assertEquals(listOf("CONTINUE", "ON_NOW", "RECENT_CHANNELS"), order().take(3))
+        assertTrue("focus: ${focused()}", focused().contains(recent))
+    }
+
+    @Test fun longOkOnMoveStaysInTheRows() {
+        val vm = SettingsViewModel(app)
+        rule.setContent { SettingsScreen(vm, {}, {}, {}, {}, initialGroup = SettingsGroup.HOME) }
+        settle()
+        rule.onAllNodesWithText(rule.activity.getString(org.imdtv.iptvtv.R.string.set_h_move))[0].performSemanticsAction(SemanticsActions.RequestFocus)
+        settle()
+        // A held OK: down, repeats, up.
+        rule.runOnUiThread {
+            val t = android.os.SystemClock.uptimeMillis(); val c = android.view.KeyEvent.KEYCODE_DPAD_CENTER
+            for (r in 0..4) rule.activity.dispatchKeyEvent(android.view.KeyEvent(t, t + r * 50, android.view.KeyEvent.ACTION_DOWN, c, r))
+            rule.activity.dispatchKeyEvent(android.view.KeyEvent(t, t + 300, android.view.KeyEvent.ACTION_UP, c, 0))
+        }
+        settle()
+        val cont = rule.activity.getString(HomeRow.CONTINUE.labelRes)
+        assertTrue("focus left the rows: ${focused()}", focused().contains(cont))
+        press(Key.DirectionDown); settle()
+        assertEquals(listOf("RECENT_CHANNELS", "CONTINUE"), order().take(2))
+    }
+}

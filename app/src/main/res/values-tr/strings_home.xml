@@ -41,4 +41,5 @@
     <string name="set_h_clear_continue_expl">Her film ve bölümün nerede kaldığını unutur</string>
     <string name="set_h_clear_recent">Son kanalları temizle</string>
     <string name="set_h_clear_recent_expl">Rehberdeki Son izlenenler\'i de boşaltır</string>
+    <string name="home_empty">Kanallarınızı ve programlarınızı burada görmek için izlemeye başlayın</string>
 </resources>

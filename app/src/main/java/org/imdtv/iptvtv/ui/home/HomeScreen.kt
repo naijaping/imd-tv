@@ -44,7 +44,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -73,9 +72,12 @@ import org.imdtv.iptvtv.data.catalogue.displayName
 import org.imdtv.iptvtv.data.model.Kind
 import org.imdtv.iptvtv.data.settings.HomeRow
 import org.imdtv.iptvtv.recording.RecordingEntity
-import org.imdtv.iptvtv.ui.ChannelLogo
 import org.imdtv.iptvtv.ui.ContextMenu
 import org.imdtv.iptvtv.ui.FocusBox
+import org.imdtv.iptvtv.ui.cardCornerRadius
+import org.imdtv.iptvtv.ui.screenStartPadding
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
 import org.imdtv.iptvtv.ui.ListLogo
 import org.imdtv.iptvtv.ui.clockTime
 import org.imdtv.iptvtv.ui.live.LiveViewModel
@@ -97,7 +99,8 @@ const val HERO_SETTLE_MS = 275L
 
 /** Where Home's rows start: the hero takes the ~45% above. */
 private val ROWS_TOP = 268.dp
-private val SIDE = 48.dp
+/** Home's cards (and their focus border, progress bar and placeholders) share [cardCornerRadius]. */
+private val CardShape = RoundedCornerShape(cardCornerRadius)
 /** Landscape cards: about 4½ across the 864dp between the margins, so a row plainly goes on. */
 private val CARD_W = 176.dp
 private val CARD_H = CARD_W * 9 / 16
@@ -119,6 +122,8 @@ fun HomeScreen(
     /** Plays [url] of [item] full screen from [startMs] ([episode]: the episode's remoteId, "" for a movie). */
     onPlay: (url: String, item: VodItem, episode: String, startMs: Long, title: String) -> Unit,
     onChannel: (ChannelEntity) -> Unit, onRecording: (RecordingEntity) -> Unit,
+    /** Home was opened from the top menu (read once per opening): focus goes back to the menu, not to a card. */
+    openedFromMenu: () -> Boolean = { false }, focusMenu: () -> Unit = {},
 ) {
     val settings by live.settings.collectAsState()
     val specs by home.rows.collectAsState()
@@ -128,37 +133,58 @@ fun HomeScreen(
     // Each row's scroll position, kept in the view model so it survives full screen and back.
     val rowStates = remember { HashMap<String, LazyListState>() }
     fun rowState(key: String) = rowStates.getOrPut(key) { home.rowPos[key].let { LazyListState(it?.first ?: 0, it?.second ?: 0) } }
+    // Each row's last focused card: Up/Down back into a row comes to it (kept in the view model across full screen and back).
+    val rowMemory = remember { androidx.compose.runtime.mutableStateMapOf<String, String>().apply { putAll(home.rowFocus) } }
     androidx.compose.runtime.DisposableEffect(Unit) {
         onDispose {
             home.columnPos = list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset
             rowStates.forEach { (k, s) -> home.rowPos[k] = s.firstVisibleItemIndex to s.firstVisibleItemScrollOffset }
+            home.rowFocus.clear(); home.rowFocus.putAll(rowMemory)
         }
     }
 
-    // The hero: the card focused, once the highlight rests; before that, the first card of the top row.
+    // The hero: the card focused, once the highlight rests; before that, the card focus goes to (below).
     var focusedCard by remember { mutableStateOf<HomeCard?>(null) }
     var heroCard by remember { mutableStateOf<HomeCard?>(null) }
     LaunchedEffect(focusedCard) { val f = focusedCard ?: return@LaunchedEffect; delay(HERO_SETTLE_MS); heroCard = f }
-    // What each shown row holds (index in [specs]): null loading, else its first card or EMPTY. Decides which row takes focus first.
-    val firstCards = remember { mutableStateMapOf<String, HomeCard?>() }
-    val loaded = remember { mutableStateMapOf<String, Boolean>() } // key -> has cards
-    val target = specs.firstOrNull { loaded[it.key] != false }?.takeIf { loaded[it.key] == true }
-    val shownHero = heroCard ?: target?.let { firstCards[it.key] }
+    val lead by home.lead.collectAsState()
+    val leadCard = (lead as? HomeLead.Card)?.card
+    // Where focus goes into the rows (opening Home, Down from the top menu, Back to the top): the card left last if it's
+    // still there, else the first card of the first row that has any.
+    var entryKey by remember { mutableStateOf(home.lastFocusKey?.takeIf { home.cardByKey(it) != null }) }
+    val entry = entryKey ?: leadCard?.key
+    val entryFocus = remember { FocusRequester() }
+    // The entry card on screen (its requester attached): by key, as one card's leaving may come after the next one's arriving.
+    var placedKey by remember { mutableStateOf<String?>(null) }
+    val entryPlaced = entry != null && placedKey == entry
+    val shownHero = heroCard ?: home.cardByKey(entry) ?: leadCard
     var focusedRow by remember { mutableStateOf(-1) }
     var rowsHaveFocus by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<VodCard?>(null) }
+    val leadRow = specs.indexOfFirst { s -> leadCard != null && home.cards(s).value?.any { it.key == leadCard.key } == true }
 
-    // Back: first back to the top row (then Back does what it always does: the top menu, the exit prompt).
-    BackHandler(enabled = rowsHaveFocus && focusedRow > specs.indexOf(target)) {
+    // Opening Home puts focus on that card once it's there, unless focus is in the top menu (it stays there; Down comes here).
+    val fromMenu = remember { openedFromMenu() }
+    LaunchedEffect(Unit) { if (fromMenu) { withFrameNanos { }; focusMenu() } }
+    var claimed by remember { mutableStateOf(fromMenu) }
+    LaunchedEffect(entry, entryPlaced) {
+        if (claimed || entry == null || !entryPlaced) return@LaunchedEffect
+        claimed = true
+        requestWhenPlaced(entryFocus)
+    }
+
+    // Back: first back to the top row's first card (then Back does what it always does: the top menu, the exit prompt).
+    BackHandler(enabled = rowsHaveFocus && focusedRow > leadRow) {
         scope.launch {
-            list.scrollToItem(0); home.lastFocusKey = null
-            home.backToTop.value++
+            home.lastFocusKey = null; entryKey = null
+            leadCard?.let { c -> specs.getOrNull(leadRow)?.let { rowMemory[it.key] = c.key } } // the top row's memory: its first card
+            list.scrollToItem(0)
+            specs.getOrNull(leadRow)?.let { rowState(it.key).scrollToItem(0) }
+            requestWhenPlaced(entryFocus)
         }
     }
 
     val strip by live.strip.collectAsState()
-    // Each screen entry puts focus back on the card left (or the first of the top row) once its row has loaded.
-    LaunchedEffect(Unit) { home.claimFocus = true }
     CompositionLocalProvider(LocalStrip provides strip) {
     Box(Modifier.fillMaxSize().themeBackground(colors.vodBg)) {
         // Hero picture: right side, one at a time at screen size, fading into the theme colour left and below.
@@ -166,28 +192,30 @@ fun HomeScreen(
         if (image != null) HeroPicture(image, colors.vodBg)
         org.imdtv.iptvtv.ui.live.TopBar(settings.brandLogoPath, settings.brandLogoScale, nav, {
             org.imdtv.iptvtv.ui.TopClock(settings.showDateTime, settings.showDate && settings.datePlace == org.imdtv.iptvtv.data.settings.DatePlace.UNDER_TIME, pingMs)
-        }, Modifier.padding(start = 24.dp, top = 22.dp, end = 24.dp))
-        shownHero?.let { HomeHero(it, vod, live, settings.heroTitleScale, settings.heroLogoScale, Modifier.padding(start = SIDE, top = 84.dp).width(470.dp)) }
+        }, Modifier.padding(start = screenStartPadding, top = 22.dp, end = screenStartPadding))
+        val heroModifier = Modifier.padding(start = screenStartPadding, top = 84.dp).width(500.dp)
+        if (shownHero != null) HomeHero(shownHero, vod, live, settings.heroTitleScale, settings.heroLogoScale, heroModifier)
+        else if (lead == HomeLead.Empty) Text(stringResource(R.string.home_empty), fontSize = 20.sp, color = Color.White, modifier = heroModifier.padding(top = 40.dp).testTag("homeEmpty"))
 
-        val defaultSpec = LocalBringIntoViewSpec.current
-        // The focused row sits at the same place under the hero: its title at the top of the rows' area.
-        // The card's top sits under its row's title (title, gap and the row's focus padding), at the top of the rows' area.
-        val titlePx = with(LocalDensity.current) { ROW_TITLE_SPACE.toPx() }
+        // The focused row sits at the same place under the hero: the card's top under its row's title at the top of the rows' area.
+        val density = LocalDensity.current
+        val titlePx = with(density) { ROW_TITLE_SPACE.toPx() }
         val rowToTop = remember(titlePx) { object : BringIntoViewSpec { override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = offset - titlePx } }
+        // Rows scroll by themselves (the focused card to the start line, HomeRowView), not by the rows' vertical rule.
+        val defaultSpec = LocalBringIntoViewSpec.current
         CompositionLocalProvider(LocalBringIntoViewSpec provides rowToTop) {
             LazyColumn(state = list, contentPadding = PaddingValues(bottom = 200.dp),
-                modifier = Modifier.padding(top = ROWS_TOP).fillMaxSize().onFocusChanged { rowsHaveFocus = it.hasFocus }.testTag("homeRows")) {
+                modifier = Modifier.padding(top = ROWS_TOP).fillMaxSize()
+                    .onFocusChanged { rowsHaveFocus = it.hasFocus; if (!it.hasFocus) entryKey = home.lastFocusKey }
+                    // Down from the top menu comes to the entry card, not to whichever card is nearest the menu item.
+                    .focusProperties { enter = { if (entryPlaced) entryFocus else FocusRequester.Default } }.focusGroup()
+                    .testTag("homeRows")) {
                 itemsIndexed(specs, key = { _, s -> s.key }) { i, spec ->
                     val cards by home.cards(spec).collectAsState()
-                    LaunchedEffect(cards) {
-                        cards?.let { loaded[spec.key] = it.isNotEmpty(); firstCards[spec.key] = it.firstOrNull() }
-                    }
-                    val claim = spec == target && !rowsHaveFocus && home.claimFocus
                     CompositionLocalProvider(LocalBringIntoViewSpec provides defaultSpec) {
-                        HomeRowView(spec, cards, rowState(spec.key), settings.logoOrder,
-                            focusKey = if (claim) home.lastFocusKey?.takeIf { k -> cards?.any { it.key == k } == true } ?: cards?.firstOrNull()?.key else null,
-                            backToTop = home.backToTop.collectAsState().value.takeIf { spec == target },
-                            onFocused = { card -> focusedCard = card; focusedRow = i; home.lastFocusKey = card.key; home.claimFocus = false },
+                        HomeRowView(spec, cards, rowState(spec.key), settings.logoOrder, entry, entryFocus, { key, on -> if (on) placedKey = key else if (placedKey == key) placedKey = null },
+                            rowMemory[spec.key],
+                            onFocused = { card -> focusedCard = card; focusedRow = i; home.lastFocusKey = card.key; rowMemory[spec.key] = card.key },
                             onClick = { card ->
                                 when (card) {
                                     is VodCard -> if (!card.continueRow) onOpen(card.item) else if (card.item.kind == Kind.MOVIE) {
@@ -256,10 +284,11 @@ private fun HomeHero(card: HomeCard, vod: VodViewModel, live: LiveViewModel, tit
     }
     Column(modifier) {
         val ch = when (card) { is ChannelCard -> card.ch; is ProgrammeCard -> card.ch; else -> null }
-        if (ch != null) Box(Modifier.size(64.dp * logoScale, 40.dp * logoScale).padding(bottom = 6.dp)) {
-            ChannelLogo(ch, live.logoSource.collectAsState().value, Modifier.fillMaxSize(), fallback = {})
-        }
-        Text(title, fontSize = 28.sp * titleScale, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // The channel's logo trimmed and left-aligned (as the guide's Logo only), so its left edge is the screen's start line.
+        if (ch != null) ListLogo(ch, live.logoSource.collectAsState().value, 72.dp * logoScale, 40.dp * logoScale,
+            Modifier.padding(bottom = 6.dp).size(72.dp * logoScale, 40.dp * logoScale)) {}
+        Text(title, fontSize = 28.sp * titleScale, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("homeHeroTitle"))
         if (!desc.isNullOrBlank()) Text(desc, fontSize = 14.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .92f), maxLines = 2,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -316,35 +345,45 @@ private fun rowTitle(spec: RowSpec): String = spec.addon?.title ?: stringResourc
 @Composable
 private fun HomeRowView(
     spec: RowSpec, cards: List<HomeCard>?, state: LazyListState, logoOrder: List<org.imdtv.iptvtv.data.settings.LogoKind>,
-    focusKey: String?, backToTop: Int?, onFocused: (HomeCard) -> Unit, onClick: (HomeCard) -> Unit, onLong: (HomeCard) -> Unit,
+    /** The card focus enters the rows by, and its requester (attached to it if it's on this row). */
+    entryKey: String?, entryFocus: FocusRequester, onEntryPlaced: (key: String, on: Boolean) -> Unit,
+    /** This row's last focused card: coming back into the row (Up/Down, or a focus request on another of its cards) goes to it. */
+    memoryKey: String?,
+    onFocused: (HomeCard) -> Unit, onClick: (HomeCard) -> Unit, onLong: (HomeCard) -> Unit,
 ) {
     if (cards != null && cards.isEmpty()) { Spacer(Modifier.height(0.dp)); return } // an empty row hides (still watched for content)
     val poster = spec.row == HomeRow.NEW_MOVIES || spec.row == HomeRow.NEW_SERIES || spec.row == HomeRow.ADDON_CATALOGS
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(focusKey, cards?.size) {
-        val k = focusKey ?: return@LaunchedEffect
-        val i = cards?.indexOfFirst { it.key == k }?.takeIf { it >= 0 } ?: return@LaunchedEffect
-        if (i !in state.layoutInfo.visibleItemsInfo.map { it.index }) state.scrollToItem(i)
-        requestWhenPlaced(focus)
-    }
-    // Back on Home: the top row goes back to its start.
-    LaunchedEffect(backToTop) { if (backToTop != null && backToTop > 0) { state.scrollToItem(0); requestWhenPlaced(focus) } }
+    val entryIndex = cards?.indexOfFirst { it.key == entryKey } ?: -1
+    // The entry card scrolled into view, so it's there to take focus.
+    LaunchedEffect(entryIndex) { if (entryIndex >= 0 && entryIndex !in state.layoutInfo.visibleItemsInfo.map { it.index }) state.scrollToItem(entryIndex) }
     Column(Modifier.padding(bottom = 18.dp)) {
-        Text(rowTitle(spec), fontSize = 17.sp, fontWeight = FontWeight.Medium, color = Color.White, modifier = Modifier.padding(start = SIDE, bottom = 8.dp))
+        Text(rowTitle(spec), fontSize = 17.sp, fontWeight = FontWeight.Medium, color = Color.White, modifier = Modifier.padding(start = screenStartPadding, bottom = 8.dp)
+            .testTag("rowTitle_${spec.key}"))
         if (cards == null) {
             // Placeholders while the row loads (not focusable: nothing to open yet).
-            Row(Modifier.padding(start = SIDE), horizontalArrangement = Arrangement.spacedBy(CARD_GAP)) {
-                repeat(5) { Box(Modifier.size(if (poster) POSTER_W else CARD_W, if (poster) POSTER_H else CARD_H).clip(RoundedCornerShape(8.dp)).background(Color(0x14FFFFFF))) }
+            Row(Modifier.padding(start = screenStartPadding, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(CARD_GAP)) {
+                repeat(5) { Box(Modifier.size(if (poster) POSTER_W else CARD_W, if (poster) POSTER_H else CARD_H).clip(CardShape).background(Color(0x14FFFFFF))) }
             }
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(46.dp))
             return@Column
         }
-        LazyRow(state = state, contentPadding = PaddingValues(horizontal = SIDE, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(CARD_GAP),
-            modifier = Modifier.focusRestorer().testTag("row_${spec.key}")) {
-            items(cards, key = { it.key }) { card ->
-                val wanted = card.key == (focusKey ?: cards.first().key)
-                CardView(card, poster, logoOrder, Modifier.then(if (wanted) Modifier.focusRequester(focus) else Modifier),
-                    onFocused = { onFocused(card) }, onClick = { onClick(card) }, onLong = { onLong(card) })
+        // The row's own memory (not focusRestorer(), which also redirected a request for one of its cards to the one it
+        // remembered, so Back couldn't go to the first card): entering the row goes to [memoryKey] if it's on screen.
+        val memoryFocus = remember { FocusRequester() }
+        val rowScope = rememberCoroutineScope()
+        var memoryPlaced by remember { mutableStateOf<String?>(null) }
+        LazyRow(state = state, contentPadding = PaddingValues(horizontal = screenStartPadding, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(CARD_GAP),
+            modifier = Modifier.focusProperties { enter = { if (memoryKey != null && memoryPlaced == memoryKey) memoryFocus else FocusRequester.Default } }
+                .focusGroup().testTag("row_${spec.key}")) {
+            itemsIndexed(cards, key = { _, c -> c.key }) { index, card ->
+                val isEntry = card.key == entryKey
+                val isMemory = card.key == memoryKey
+                if (isEntry) androidx.compose.runtime.DisposableEffect(card.key) { onEntryPlaced(card.key, true); onDispose { onEntryPlaced(card.key, false) } }
+                if (isMemory) androidx.compose.runtime.DisposableEffect(card.key) { memoryPlaced = card.key; onDispose { if (memoryPlaced == card.key) memoryPlaced = null } }
+                CardView(card, poster, logoOrder, Modifier.then(if (isEntry) Modifier.focusRequester(entryFocus) else Modifier)
+                    .then(if (isMemory) Modifier.focusRequester(memoryFocus) else Modifier),
+                    // The focused card rests on the screen's start line, under the branding logo (the row's last ones as far as it goes).
+                    onFocused = { onFocused(card); rowScope.launch { state.animateScrollToItem(index) } }, onClick = { onClick(card) }, onLong = { onLong(card) })
             }
         }
     }
@@ -367,18 +406,20 @@ private fun CardView(card: HomeCard, poster: Boolean, logoOrder: List<org.imdtv.
     FocusBox(onClick = onClick, onFocused = onFocused, modifier = modifier.onLongOk(onLong).testTag("card_${card.key}")) { f ->
         Column(Modifier.width(w)) {
             Box(
+                // The card's edge is its own (no outer padding): it lines up with the screen's start line. The focus border
+                // is drawn on top, inside the same rounded shape, so it follows the corners exactly.
                 Modifier.graphicsLayer { val s = if (f) 1.05f else 1f; scaleX = s; scaleY = s }
-                    .border(2.dp, if (f) colors.focus else Color.Transparent, RoundedCornerShape(10.dp)).padding(2.dp)
-                    .size(w, h).clip(RoundedCornerShape(8.dp)).background(colors.vodCard),
+                    .size(w, h).clip(CardShape).background(colors.vodCard),
                 contentAlignment = Alignment.Center,
             ) {
                 CardPicture(card, poster, logoOrder, w, h)
                 cardProgress(card)?.let { ProgressBar(it, Modifier.align(Alignment.BottomCenter)) }
+                if (f) Box(Modifier.fillMaxSize().border(2.dp, colors.focus, CardShape))
             }
             if (!poster) {
-                Text(cardTitle(card), fontSize = 14.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp, top = 7.dp))
-                cardInfo(card)?.let { Text(it, fontSize = 12.sp, color = colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp, top = 1.dp)) }
-            } else Text(cardTitle(card), fontSize = 12.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 3.dp, top = 6.dp))
+                Text(cardTitle(card), fontSize = 14.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 7.dp))
+                cardInfo(card)?.let { Text(it, fontSize = 12.sp, color = colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp)) }
+            } else Text(cardTitle(card), fontSize = 12.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }

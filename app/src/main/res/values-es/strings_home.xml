@@ -41,4 +41,5 @@
     <string name="set_h_clear_continue_expl">Olvida dónde se dejó cada película y episodio</string>
     <string name="set_h_clear_recent">Vaciar canales recientes</string>
     <string name="set_h_clear_recent_expl">También vacía Vistos recientemente de la guía</string>
+    <string name="home_empty">Empieza a ver algo para tener aquí tus canales y programas</string>
 </resources>

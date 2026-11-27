@@ -74,7 +74,7 @@ fun TopMenuRows(vm: SettingsViewModel, first: Modifier) {
     SettingRow(stringResource(R.string.set_e_all_named), stringResource(R.string.set_e_all_named_expl), null, first) { save(items.map { it.copy(iconOnly = false) }) }
     SettingRow(stringResource(R.string.set_e_all_icons), stringResource(R.string.set_e_all_icons_expl), null) { save(items.map { it.copy(iconOnly = true) }) }
     Text(stringResource(R.string.set_e_items), fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
-    items.forEachIndexed { i, e ->
+    items.forEachIndexed { i, e -> androidx.compose.runtime.key(e.id) { // by item, not place: focus follows it as it moves or goes back
         val tab = Tab.entries.first { it.name == e.id }
         val default = stringResource(tab.labelRes)
         val name = e.name ?: default
@@ -123,7 +123,7 @@ fun TopMenuRows(vm: SettingsViewModel, first: Modifier) {
             val n = TopMenu.cleanName(typed)?.takeIf { it != default }
             save(items.map { if (it.id == e.id) it.copy(name = n) else it }); renaming = null
         }) { renaming = null }
-    }
+    } }
     SettingRow(stringResource(R.string.set_e_reset), if (confirmReset) stringResource(R.string.set_e_reset_confirm) else stringResource(R.string.set_e_reset_expl), null) {
         if (confirmReset) { save(emptyList()); confirmReset = false; moving = null; renaming = null } else confirmReset = true
     }

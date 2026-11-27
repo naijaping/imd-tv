@@ -7,8 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -59,6 +57,13 @@ data class ProgrammeCard(override val key: String, val ch: ChannelEntity, val p:
 
 data class RecordingCard(override val key: String, val r: RecordingEntity) : HomeCard
 
+/** [HomeViewModel.lead]: the rows still loading, the first card, or every row empty. */
+sealed interface HomeLead {
+    data object Loading : HomeLead
+    data class Card(val card: HomeCard) : HomeLead
+    data object Empty : HomeLead
+}
+
 /** One row as laid out: [key] unique; [addon] for an add-on catalog row ("Cinemeta – Popular"). */
 data class RowSpec(val key: String, val row: HomeRow, val addon: VodViewModel.AddonRow? = null)
 
@@ -97,14 +102,24 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     private val cache = HashMap<String, StateFlow<List<HomeCard>?>>()
 
+    /**
+     * The first card of the first row that has any: the hero's card while nothing on Home is focused, and where focus
+     * goes when Home opens. Rows are walked in order, each loaded only until one has cards (no row below starts loading).
+     */
+    val lead: StateFlow<HomeLead> = rows.flatMapLatest { leadOf(it, 0) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeLead.Loading)
+
+    private fun leadOf(specs: List<RowSpec>, i: Int): Flow<HomeLead> = if (i >= specs.size) flowOf(HomeLead.Empty)
+        else cards(specs[i]).flatMapLatest { l -> when { l == null -> flowOf(HomeLead.Loading); l.isNotEmpty() -> flowOf(HomeLead.Card(l.first())); else -> leadOf(specs, i + 1) } }
+
+    /** A card on a row loaded so far (focus goes back to the card left only if it's still there). */
+    fun cardByKey(key: String?): HomeCard? = key?.let { k -> cache.values.firstNotNullOfOrNull { f -> f.value?.firstOrNull { it.key == k } } }
+
     // Where Home was left (kept across full screen and back): the rows' scroll, each row's, the card focused.
     var columnPos: Pair<Int, Int> = 0 to 0
     val rowPos = HashMap<String, Pair<Int, Int>>()
     var lastFocusKey: String? = null
-    /** Set on each entry to Home: the card left (or the top row's first) takes focus once its row has loaded. */
-    var claimFocus by androidx.compose.runtime.mutableStateOf(true)
-    /** Back on Home: bumped to send the top row back to its start. */
-    val backToTop = kotlinx.coroutines.flow.MutableStateFlow(0)
+    /** Each row's last focused card (row key → card key). */
+    val rowFocus = HashMap<String, String>()
 
     /** [spec]'s cards: null while loading. Shared and kept per row key. */
     fun cards(spec: RowSpec): StateFlow<List<HomeCard>?> = cache.getOrPut(spec.key) {

@@ -71,6 +71,15 @@ fun visibleTabs(recordingOn: Boolean): List<Tab> = Tab.entries.filter { it != Ta
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun Modifier.keepsFocus(): Modifier = focusProperties { exit = { FocusRequester.Cancel } }.focusGroup()
 
+/**
+ * The screen's start line: the branding logo's left edge. Home (hero, row titles, first cards, where a focused card
+ * rests) and the TV guide (header, grid) line up on it.
+ */
+val screenStartPadding = 24.dp
+
+/** Home's cards: corner radius of the card, its focus border, its progress bar's clipping and the loading placeholders. */
+val cardCornerRadius = 5.dp
+
 /** A D-pad focusable, OK-clickable box that tells its content whether it has focus. */
 @Composable
 fun FocusBox(

@@ -41,4 +41,5 @@
     <string name="set_h_clear_continue_expl">Zapomina, gdzie zatrzymano każdy film i odcinek</string>
     <string name="set_h_clear_recent">Wyczyść ostatnie kanały</string>
     <string name="set_h_clear_recent_expl">Czyści też Ostatnio oglądane w przewodniku</string>
+    <string name="home_empty">Zacznij oglądać, a tutaj pojawią się Twoje kanały i programy</string>
 </resources>

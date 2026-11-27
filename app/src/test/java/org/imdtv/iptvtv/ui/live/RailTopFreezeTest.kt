@@ -12,6 +12,8 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
+import androidx.datastore.preferences.core.edit
 import org.imdtv.iptvtv.IptvApp
 import org.imdtv.iptvtv.MainActivity
 import org.imdtv.iptvtv.data.db.CategoryEntity
@@ -46,13 +48,16 @@ class RailTopFreezeTest {
             val app = ApplicationProvider.getApplicationContext<IptvApp>()
             runCatching { androidx.work.WorkManager.initialize(app, androidx.work.Configuration.Builder().build()) }
             val c = app.container
+            // The settings store is shared by the tests in this process: start from a new install's (no last category, channel…).
+            c.prefs.edit { it.clear() }
             val p = c.db.providerDao().insert(ProviderEntity(name = "Test", type = ProviderType.M3U, url = "http://127.0.0.1:9/x.m3u", username = null, password = null,
                 userAgent = null, streamFormat = StreamFormat.TS, epgOverrideUrls = emptyList(), lastSync = System.currentTimeMillis()))
             c.db.categoryDao().upsert((1..12).map { CategoryEntity(id = it.toLong(), providerId = p, kind = Kind.LIVE, remoteId = "$it", name = "Category $it", sortOrder = it) })
             c.db.channelDao().upsert((1..60).map { ChannelEntity(id = it.toLong(), providerId = p, categoryId = ((it - 1) % 12 + 1).toLong(), remoteId = "$it", name = "Channel $it",
                 logo = null, number = it, tvgId = null, streamUrl = "http://127.0.0.1:9/$it.ts") })
             c.providerRepository.setActive(p)
-            c.settings.update { it.copy(startScreen = org.imdtv.iptvtv.data.settings.StartScreen.GUIDE) } // this test is about the guide
+            // This test is about the guide: it opens there, not on a last channel a test before left (the settings store is per process).
+            c.settings.update { it.copy(startScreen = org.imdtv.iptvtv.data.settings.StartScreen.GUIDE, lastLiveChannelId = null) }
         }
     }).around(rule)
 
@@ -89,7 +94,23 @@ class RailTopFreezeTest {
     }
 
     private fun start() {
-        waitFor(90_000) { rule.onAllNodes(SemanticsMatcher("row") { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Channel 1" } == true }, true).fetchSemanticsNodes().isNotEmpty() }
+        // Open the guide (not left to the start screen: the app-level tests share one process, and with it the settings store).
+        val appVm = androidx.lifecycle.ViewModelProvider(rule.activity)[org.imdtv.iptvtv.ui.AppViewModel::class.java]
+        // Asks for the guide until it shows (under load the app's own start can come late and put its start screen up).
+        runCatching { waitFor(150_000) {
+            if (appVm.stack.value != listOf(org.imdtv.iptvtv.ui.Screen.Live)) rule.runOnUiThread { appVm.selectTab(org.imdtv.iptvtv.ui.Tab.LIVE) }
+            rule.onAllNodes(SemanticsMatcher("row") { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Channel 1" } == true }, true).fetchSemanticsNodes().isNotEmpty()
+        } }.onFailure { e ->
+            val c = ApplicationProvider.getApplicationContext<IptvApp>().container
+            val live = androidx.lifecycle.ViewModelProvider(rule.activity)[LiveViewModel::class.java]
+            val act = rule.activity.application as IptvApp
+            System.err.println("DBGRAIL2 sameApp=${act === ApplicationProvider.getApplicationContext<IptvApp>()} sameDb=${act.container.db === c.db} cats=${runBlocking { c.db.categoryDao().allKinds(1).map { it.name + ":" + it.hidden } }} " +
+                "appCats=${runBlocking { act.container.db.categoryDao().allKinds(1).size }} s=${runBlocking { c.settings.settings.first().let { "recent=" + it.showRecent + " guidesOff=" + it.guidesOff } }}")
+            System.err.println("DBGRAIL stack=${appVm.stack.value} tab=${appVm.tab.value} providers=${runBlocking { c.db.providerDao().ids() }} entry=${live.entry.value?.key} " +
+                "listing=${live.listing.value.first}/${live.listing.value.second.size} rail=${live.rail.value?.map { it.entry.key }} texts=" +
+                rule.onAllNodes(SemanticsMatcher("a") { true }, true).fetchSemanticsNodes().mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString { t -> t.text } }.take(25))
+            throw e
+        }
         press(Key.DirectionLeft) // Left on now (no catch-up): opens the panel on the category showing, the first
         assertTrue(focused(), focused().startsWith("Category 1,"))
     }

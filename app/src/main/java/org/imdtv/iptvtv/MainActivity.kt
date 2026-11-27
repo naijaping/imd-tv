@@ -188,7 +188,10 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                // Home opened from the top menu keeps focus on the menu (each screen has its own menu, so it's handed back).
+                val openedFromMenu = remember { booleanArrayOf(false) }
                 val selectTab = { t: Tab ->
+                    openedFromMenu[0] = menuFocused && t == Tab.HOME
                     // The tab already showing: no side effects (the Movies/Series grid isn't reset either).
                     if (!org.imdtv.iptvtv.ui.tabShowing(t, app.tab.value, app.stack.value)) {
                         if (t == Tab.MOVIES) vod.setKind(Kind.MOVIE)
@@ -276,7 +279,8 @@ class MainActivity : ComponentActivity() {
                         Screen.Home -> org.imdtv.iptvtv.ui.home.HomeScreen(home, vod, live, liveNav, pingMs, onOpen = app::open,
                             onPlay = { url, item, episode, startMs, title -> vod.play(url, item, episode, startMs, title) { app.playFullScreen(title, live = false) } },
                             // Tuned from Home: the channel plays full screen; the playlist in use and the guide's data stay as they are.
-                            onChannel = searchChannel, onRecording = app::playRecording)
+                            onChannel = searchChannel, onRecording = app::playRecording,
+                            openedFromMenu = { openedFromMenu[0].also { openedFromMenu[0] = false } }, focusMenu = { runCatching { menuFocus.requestFocus() } })
                         Screen.Recordings -> when {
                             card != null -> org.imdtv.iptvtv.recording.RecordingsScreen(null, app::playRecording, Modifier.bladeCard(card))
                             themeId == ThemeId.CELESTIAL_RETRO -> retroMenu(Tab.RECORDINGS)

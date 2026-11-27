@@ -48,9 +48,7 @@ class AppContainer(context: Context) {
     /** The installed add-ons as one VOD source (details, streams, subtitles); never a playlist, so never the one in use. */
     val addonSource by lazy { org.imdtv.iptvtv.data.source.StremioSource(null, emptySet(), addonClient) { addons.enabledNow() } }
     val dispatcharr by lazy { org.imdtv.iptvtv.data.source.DispatcharrAuth(http, json) }
-    val prefs: DataStore<Preferences> by lazy {
-        PreferenceDataStoreFactory.create { appContext.preferencesDataStoreFile("settings") }
-    }
+    val prefs: DataStore<Preferences> by lazy { settingsStore(appContext) }
 
     /** A fresh source per call: M3U caches its parse per instance, i.e. per sync. */
     fun sourceFor(p: ProviderEntity): PlaylistSource = when (p.type) {
@@ -200,4 +198,14 @@ class AppContainer(context: Context) {
 
     fun smbSettings(s: org.imdtv.iptvtv.data.settings.AppSettings) =
         org.imdtv.iptvtv.recording.SmbSettings(s.smbServer.trim(), s.smbShare.trim(), s.smbFolder.trim(), s.smbUser.trim(), s.smbPassword)
+}
+
+/**
+ * One settings store per file in the process. The app has a single container, but tests start an app per test in one
+ * process: two live stores on one file disagree (a test's write wasn't what the app read).
+ */
+private val stores = HashMap<String, DataStore<Preferences>>()
+private fun settingsStore(context: android.content.Context): DataStore<Preferences> = synchronized(stores) {
+    val file = context.preferencesDataStoreFile("settings")
+    stores.getOrPut(file.absolutePath) { PreferenceDataStoreFactory.create { file } }
 }
