@@ -323,4 +323,8 @@
     <string name="set_a_update_playlists_every">Actualizează playlisturile la fiecare</string>
     <string name="set_a_update_playlists_every_expl">Cât de des este descărcat din nou în fundal fiecare playlist, inclusiv serverele Plex și Jellyfin</string>
     <string name="set_a_deleting">Se șterge…</string>
+    <string name="set_a_corners">Colțurile cardurilor</string>
+    <string name="set_a_corners_expl">Colțurile celulelor de canale și programe din ghidul TV</string>
+    <string name="set_a_corners_subtle">Discrete</string>
+    <string name="set_a_corners_rounded">Rotunjite</string>
 </resources>

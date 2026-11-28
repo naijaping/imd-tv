@@ -312,4 +312,8 @@
     <string name="set_a_update_playlists_every">Aggiorna le playlist ogni</string>
     <string name="set_a_update_playlists_every_expl">Con quale frequenza ogni playlist, inclusi i server Plex e Jellyfin, viene scaricata di nuovo in background</string>
     <string name="set_a_deleting">Eliminazione…</string>
+    <string name="set_a_corners">Angoli delle schede</string>
+    <string name="set_a_corners_expl">Angoli delle celle di canali e programmi della guida TV</string>
+    <string name="set_a_corners_subtle">Sottili</string>
+    <string name="set_a_corners_rounded">Arrotondati</string>
 </resources>

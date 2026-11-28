@@ -6,7 +6,7 @@ import org.imdtv.iptvtv.R
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import org.imdtv.iptvtv.ui.theme.LocalTheme
-import org.imdtv.iptvtv.ui.screenBackground
+import org.imdtv.iptvtv.ui.guideBackground
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -69,10 +69,10 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
     // (16:9, same corner) to overlap the grid by no more than Home's overlaps its rows, all within its faded bottom.
     val windowH = minOf(org.imdtv.iptvtv.ui.heroWindowHeight, gridTop + 54.dp)
     val previewingId by vm.previewingId.collectAsState()
-    Box(Modifier.fillMaxSize().screenBackground()) { // Home's background (one shared look)
+    Box(Modifier.fillMaxSize().guideBackground()) { // the guide's own background (not Home's)
         org.imdtv.iptvtv.ui.HeroMediaWindow(guideArt(vm), vm.logoSource.collectAsState().value, vm.player, video = state.previewing && previewingId != null,
             modifier = Modifier.align(Alignment.TopEnd), width = windowH * 16 / 9, height = windowH, settleMs = ART_DEBOUNCE_MS,
-            liveBadge = settings.showLiveIndicator)
+            liveBadge = settings.showLiveIndicator, fadeInto = org.imdtv.iptvtv.ui.ScreenBackground.GUIDE)
         TopBar(settings.brandLogoPath, settings.brandLogoScale, nav, {
             org.imdtv.iptvtv.ui.TopClock(settings.showDateTime, settings.showDate && settings.datePlace == org.imdtv.iptvtv.data.settings.DatePlace.UNDER_TIME, pingMs)
         }, Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 22.dp, end = org.imdtv.iptvtv.ui.screenStartPadding))

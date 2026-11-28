@@ -312,4 +312,8 @@
     <string name="set_a_update_playlists_every">Afspeellijsten bijwerken elke</string>
     <string name="set_a_update_playlists_every_expl">Hoe vaak elke afspeellijst, inclusief Plex- en Jellyfin-servers, op de achtergrond opnieuw wordt gedownload</string>
     <string name="set_a_deleting">Verwijderen…</string>
+    <string name="set_a_corners">Kaarthoeken</string>
+    <string name="set_a_corners_expl">Hoeken van de zender- en programmacellen in de tv-gids</string>
+    <string name="set_a_corners_subtle">Subtiel</string>
+    <string name="set_a_corners_rounded">Afgerond</string>
 </resources>

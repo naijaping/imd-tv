@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui
 
+import androidx.compose.ui.layout.findRootCoordinates
 import android.os.Build
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
@@ -87,6 +88,8 @@ fun HeroMediaWindow(
     art: HeroArt?, logoSource: List<LogoKind>, player: PlayerManager, video: Boolean, modifier: Modifier = Modifier,
     width: Dp = heroWindowWidth, height: Dp = heroWindowHeight, settleMs: Long = 0, showArt: Boolean = true,
     nowPlaying: String? = null, liveBadge: Boolean = false,
+    /** The background the window sits on, which its left and bottom edges fade into (no seam on either screen). */
+    fadeInto: ScreenBackground = ScreenBackground.HOME,
 ) {
     Box(modifier.size(width, height)) {
         if (video) AndroidView(
@@ -108,7 +111,7 @@ fun HeroMediaWindow(
         if (showArt && artAlpha > 0f) Crossfade(shown, Modifier.fillMaxSize().graphicsLayer { alpha = artAlpha }, animationSpec = tween(350), label = "heroArtTarget") { a ->
             if (a != null) HeroArtView(a, logoSource)
         }
-        HeroFade(Modifier.fillMaxSize())
+        HeroFade(Modifier.fillMaxSize(), fadeInto)
         if (liveBadge && video) Row(
             Modifier.align(Alignment.TopEnd).padding(top = 86.dp, end = screenStartPadding).clip(RoundedCornerShape(10.dp))
                 .background(Color(0x59000000)).padding(horizontal = 7.dp, vertical = 3.dp),
@@ -127,10 +130,34 @@ fun HeroMediaWindow(
  * The window's left and bottom edges fading into the screen's background ([screenBackground]), the theme colour.
  */
 @Composable
-private fun HeroFade(modifier: Modifier) {
-    val bg = LocalTheme.current.colors.vodBg
-    Box(modifier.background(Brush.horizontalGradient(0f to bg, .25f to bg.copy(alpha = .8f), .6f to bg.copy(alpha = .15f), 1f to Color.Transparent)))
-    Box(modifier.background(Brush.verticalGradient(.45f to Color.Transparent, .8f to bg.copy(alpha = .7f), 1f to bg)))
+private fun HeroFade(modifier: Modifier, into: ScreenBackground) {
+    val colors = LocalTheme.current.colors
+    if (into == ScreenBackground.HOME) {
+        val bg = colors.vodBg
+        Box(modifier.background(Brush.horizontalGradient(0f to bg, .25f to bg.copy(alpha = .8f), .6f to bg.copy(alpha = .15f), 1f to Color.Transparent)))
+        Box(modifier.background(Brush.verticalGradient(.45f to Color.Transparent, .8f to bg.copy(alpha = .7f), 1f to bg)))
+        return
+    }
+    // The guide's gradient: the patch of it behind the window, faded in with Home's stops (so the two windows fade alike).
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    var screen by remember { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
+    Box(modifier.onGloballyPositioned {
+        origin = it.positionInRoot()
+        val r = it.findRootCoordinates().size
+        screen = androidx.compose.ui.geometry.Size(r.width.toFloat(), r.height.toFloat())
+    }.drawWithCache {
+        val bg = org.imdtv.iptvtv.ui.live.backgroundBitmap(colors, this, size, origin, screen)
+        fun masked(mask: Brush) = ImageBitmap(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)).also { img ->
+            CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(img), size) {
+                drawImage(bg)
+                drawRect(mask, blendMode = BlendMode.DstIn)
+            }
+        }
+        val black = Color.Black
+        val left = masked(Brush.horizontalGradient(0f to black, .25f to black.copy(alpha = .8f), .6f to black.copy(alpha = .15f), 1f to Color.Transparent))
+        val bottom = masked(Brush.verticalGradient(.45f to Color.Transparent, .8f to black.copy(alpha = .7f), 1f to black))
+        onDrawBehind { drawImage(left); drawImage(bottom) }
+    })
 }
 
 /** Where the art's own content sits: right of centre and a little high, the window's clearest part. */
@@ -174,5 +201,20 @@ private fun Names(name: String, title: String?, modifier: Modifier, nameSp: Int,
     }
 }
 
-/** The page background of Home and the TV guide (one look): the theme colour. */
+/** Which screen background a hero window sits on (and fades into). */
+enum class ScreenBackground { HOME, GUIDE }
+
+/** Home's page background: the theme colour. */
 fun Modifier.screenBackground(): Modifier = composed { themeBackground(LocalTheme.current.colors.vodBg) }
+
+/**
+ * The TV guide's page background, on purpose not Home's (easier on the eyes for the guide): the theme's gradient with a
+ * soft glow at the top right, rasterised once per size (the Chromecast GPU is the bottleneck: then it's just blitted).
+ */
+fun Modifier.guideBackground(): Modifier = composed {
+    val colors = LocalTheme.current.colors
+    drawWithCache {
+        val img = org.imdtv.iptvtv.ui.live.backgroundBitmap(colors, this, size, Offset.Zero, size)
+        onDrawBehind { drawImage(img) }
+    }
+}

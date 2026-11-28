@@ -90,6 +90,15 @@ enum class TitleSize(val label: String, @StringRes val labelRes: Int, val scale:
     LARGE("Large", R.string.set_a_size_large, 1f), MEDIUM("Medium", R.string.set_a_size_medium, .85f), SMALL("Small", R.string.set_a_size_small, .72f)
 }
 
+/**
+ * Appearance › Live TV › Card corners: the TV guide cells' corners. Subtle (default): barely rounded, as the Sky-style
+ * reference. Rounded: the corners they had before (commit 69cd989): channel cells 5dp, programme cells 4dp.
+ * Boxed cells (Plus, Retro) keep 2dp either way, as they always had.
+ */
+enum class CardCorners(@StringRes val labelRes: Int, val channel: Float, val programme: Float) {
+    SUBTLE(R.string.set_a_corners_subtle, 2f, 2f), ROUNDED(R.string.set_a_corners_rounded, 5f, 4f)
+}
+
 /** Scales all TV guide text, on top of Title size (Appearance › Live TV › Text size); short rows still cap it to fit. */
 enum class EpgTextSize(@StringRes val labelRes: Int, val scale: Float) {
     XLARGE(R.string.set_a_size_xlarge, 1.2f), LARGE(R.string.set_a_size_large, 1.1f), MEDIUM(R.string.set_a_size_medium, 1f), SMALL(R.string.set_a_size_small, .88f)
@@ -199,6 +208,7 @@ data class AppSettings(
     val titleSize: TitleSize = TitleSize.LARGE,
     val vodTitleSize: TitleSize = TitleSize.LARGE,
     val epgTextSize: EpgTextSize = EpgTextSize.MEDIUM,
+    val cardCorners: CardCorners = CardCorners.SUBTLE,
     val guideDisplay: GuideChannelDisplay = GuideChannelDisplay.NAME,
     val vodSort: VodSort = VodSort.PLAYLIST,
     /** Parental controls (App behaviour); [parentalPin] and [parentalWord] are hashes (Pin.hash), never the PIN itself. */
@@ -261,7 +271,7 @@ data class AppSettings(
         copy(theme = d.theme, themeColour = d.themeColour, themeDark = d.themeDark, guideRows = d.guideRows, headerSize = d.headerSize,
             previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, showDateTime = d.showDateTime,
             showDate = d.showDate, datePlace = d.datePlace, clockFollowsDevice = d.clockFollowsDevice, dimTopMenu = d.dimTopMenu, menuDim = d.menuDim,
-            heroProgress = d.heroProgress, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize,
+            heroProgress = d.heroProgress, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, cardCorners = d.cardCorners,
             showLiveIndicator = d.showLiveIndicator, heroLogoScale = d.heroLogoScale, heroTitleScale = d.heroTitleScale, brandLogoScale = d.brandLogoScale)
     }
 

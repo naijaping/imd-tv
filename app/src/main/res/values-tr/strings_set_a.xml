@@ -312,4 +312,8 @@
     <string name="set_a_update_playlists_every">Oynatma listelerini şu sıklıkla güncelle</string>
     <string name="set_a_update_playlists_every_expl">Plex ve Jellyfin sunucuları dahil her oynatma listesinin arka planda ne sıklıkla yeniden indirileceği</string>
     <string name="set_a_deleting">Siliniyor…</string>
+    <string name="set_a_corners">Kart köşeleri</string>
+    <string name="set_a_corners_expl">TV rehberindeki kanal ve program hücrelerinin köşeleri</string>
+    <string name="set_a_corners_subtle">İnce</string>
+    <string name="set_a_corners_rounded">Yuvarlak</string>
 </resources>

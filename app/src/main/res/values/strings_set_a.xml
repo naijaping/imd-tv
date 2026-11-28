@@ -343,4 +343,8 @@
     <string name="set_a_brand_logo_size_expl">Size of the logo at the top left of the TV guide, default or custom; it keeps its shape</string>
     <string name="set_a_brand_logo_size_reset">Reset logo size</string>
     <string name="set_a_brand_logo_size_reset_expl">Branding logo size back to 1×</string>
+    <string name="set_a_corners">Card corners</string>
+    <string name="set_a_corners_expl">Corners of the TV guide\'s channel and programme cells</string>
+    <string name="set_a_corners_subtle">Subtle</string>
+    <string name="set_a_corners_rounded">Rounded</string>
 </resources>

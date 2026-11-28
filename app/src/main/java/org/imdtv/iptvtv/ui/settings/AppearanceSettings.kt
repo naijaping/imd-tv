@@ -103,6 +103,7 @@ fun AppearanceLiveRows(vm: SettingsViewModel, first: FocusRequester) {
     SwitchRow(stringResource(R.string.set_a_multi_line), stringResource(R.string.set_a_multi_line_expl), s.multiLineGuide) { on -> vm.update { it.copy(multiLineGuide = on) } }
     ChoiceRow(stringResource(R.string.set_a_title_size), stringResource(R.string.set_a_title_size_live_expl), TitleSize.entries, s.titleSize, { stringResource(it.labelRes) }, default = AppSettings().titleSize, onPick = { v -> vm.update { it.copy(titleSize = v) } })
     ChoiceRow(stringResource(R.string.set_a_epg_text_size), stringResource(R.string.set_a_epg_text_size_expl), org.imdtv.iptvtv.data.settings.EpgTextSize.entries, s.epgTextSize, { stringResource(it.labelRes) }, default = AppSettings().epgTextSize, onPick = { v -> vm.update { it.copy(epgTextSize = v) } })
+    ChoiceRow(stringResource(R.string.set_a_corners), stringResource(R.string.set_a_corners_expl), org.imdtv.iptvtv.data.settings.CardCorners.entries, s.cardCorners, { stringResource(it.labelRes) }, default = AppSettings().cardCorners, onPick = { v -> vm.update { it.copy(cardCorners = v) } })
     }
 }
 

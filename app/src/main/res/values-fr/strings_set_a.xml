@@ -312,4 +312,8 @@
     <string name="set_a_update_playlists_every">Actualiser les listes toutes les</string>
     <string name="set_a_update_playlists_every_expl">Fréquence de téléchargement en arrière-plan de chaque liste, serveurs Plex et Jellyfin compris</string>
     <string name="set_a_deleting">Suppression…</string>
+    <string name="set_a_corners">Coins des cartes</string>
+    <string name="set_a_corners_expl">Coins des cases des chaînes et des programmes du guide TV</string>
+    <string name="set_a_corners_subtle">Discrets</string>
+    <string name="set_a_corners_rounded">Arrondis</string>
 </resources>

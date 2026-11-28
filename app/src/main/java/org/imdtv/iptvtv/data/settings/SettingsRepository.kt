@@ -49,6 +49,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val mergeBy = stringPreferencesKey("merge_by")
     private val vodTwoRows = booleanPreferencesKey("vod_two_rows")
     private val titleSize = stringPreferencesKey("title_size")
+    private val cardCorners = stringPreferencesKey("card_corners")
     private val vodTitleSize = stringPreferencesKey("vod_title_size")
     private val epgTextSize = stringPreferencesKey("epg_text_size")
     private val guideLogos = booleanPreferencesKey("guide_logos") // read-only: the pre-"Channel display" switch
@@ -164,6 +165,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             mergeBy = MergeBy.entries.find { it.name == this[mergeBy] } ?: d.mergeBy,
             vodTwoRows = this[vodTwoRows] ?: d.vodTwoRows,
             titleSize = TitleSize.entries.find { it.name == this[titleSize] } ?: d.titleSize,
+            cardCorners = CardCorners.entries.find { it.name == this[cardCorners] } ?: d.cardCorners,
             vodTitleSize = TitleSize.entries.find { it.name == this[vodTitleSize] } ?: d.vodTitleSize,
             epgTextSize = EpgTextSize.entries.find { it.name == this[epgTextSize] } ?: d.epgTextSize,
             guideDisplay = GuideChannelDisplay.entries.find { it.name == this[guideDisplay] } ?: if (this[guideLogos] == true) GuideChannelDisplay.LOGO else d.guideDisplay,
@@ -257,6 +259,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[mergeBy] = s.mergeBy.name
         this[vodTwoRows] = s.vodTwoRows
         this[titleSize] = s.titleSize.name
+        this[cardCorners] = s.cardCorners.name
         this[vodTitleSize] = s.vodTitleSize.name
         this[epgTextSize] = s.epgTextSize.name
         this[guideDisplay] = s.guideDisplay.name

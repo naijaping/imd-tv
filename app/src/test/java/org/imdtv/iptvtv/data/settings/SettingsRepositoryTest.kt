@@ -36,6 +36,16 @@ class SettingsRepositoryTest {
         assertEquals(s, repo.settings.first())
     }
 
+    @Test fun cardCornersDefaultSubtleAndPersist() = runTest {
+        assertEquals(CardCorners.SUBTLE, repo.settings.first().cardCorners)
+        repo.update { it.copy(cardCorners = CardCorners.ROUNDED) }
+        // A new repository on the same file: what the app reads after a restart.
+        assertEquals(CardCorners.ROUNDED, SettingsRepository(prefs).settings.first().cardCorners)
+        assertEquals(CardCorners.SUBTLE, repo.settings.first().resetAppearance().cardCorners)
+        assertEquals(2f to 2f, CardCorners.SUBTLE.channel to CardCorners.SUBTLE.programme)
+        assertEquals(5f to 4f, CardCorners.ROUNDED.channel to CardCorners.ROUNDED.programme) // as before commit a6e4214
+    }
+
     @Test fun oldPlayerClockOnReadsUniversal() = runTest {
         prefs.edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("player_clock")] = true }
         assertEquals(PlayerClock.ALL, repo.settings.first().playerClock)

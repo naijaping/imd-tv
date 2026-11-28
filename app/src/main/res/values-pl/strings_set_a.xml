@@ -334,4 +334,8 @@
     <string name="set_a_update_playlists_every">Aktualizuj playlisty co</string>
     <string name="set_a_update_playlists_every_expl">Jak często każda playlista, w tym serwery Plex i Jellyfin, jest ponownie pobierana w tle</string>
     <string name="set_a_deleting">Usuwanie…</string>
+    <string name="set_a_corners">Narożniki kart</string>
+    <string name="set_a_corners_expl">Narożniki komórek kanałów i programów w przewodniku TV</string>
+    <string name="set_a_corners_subtle">Subtelne</string>
+    <string name="set_a_corners_rounded">Zaokrąglone</string>
 </resources>

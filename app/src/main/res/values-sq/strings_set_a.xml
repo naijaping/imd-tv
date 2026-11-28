@@ -313,4 +313,8 @@
     <string name="set_a_update_playlists_every">Përditëso listat çdo</string>
     <string name="set_a_update_playlists_every_expl">Sa shpesh shkarkohet sërish në sfond çdo listë, përfshirë serverat Plex dhe Jellyfin</string>
     <string name="set_a_deleting">Po fshihet…</string>
+    <string name="set_a_corners">Qoshet e kartave</string>
+    <string name="set_a_corners_expl">Qoshet e qelizave të kanaleve dhe programeve në udhëzuesin TV</string>
+    <string name="set_a_corners_subtle">Të lehta</string>
+    <string name="set_a_corners_rounded">Të rrumbullakosura</string>
 </resources>

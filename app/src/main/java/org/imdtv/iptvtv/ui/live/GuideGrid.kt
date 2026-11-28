@@ -123,14 +123,22 @@ val PLUS_GRID = GridStyle(30.dp, 215.dp, 7.75.dp, 90, 3.dp, FontWeight.SemiBold,
 val RETRO_GRID = GridStyle(27.dp, 180.dp, 7.5.dp, 90, 3.dp, FontWeight.Bold, focusedProgramme = Color(0xFFFFCC33),
     focusedProgrammeText = Color(0xFF15257A), boxed = true, numberFirst = true, overflowArrows = true, headerColor = Color(0xFF15257A))
 
-/** The guide's cells: barely rounded, as the Sky-style reference (channel cells, programme cells, their focus border). */
+/** The guide's cells' corners (Appearance › Live TV › Card corners); provided at the app's root, so a change shows at once. */
+val LocalCardCorners = androidx.compose.runtime.staticCompositionLocalOf { org.imdtv.iptvtv.data.settings.CardCorners.SUBTLE }
+/** Subtle's radius: barely rounded, as the Sky-style reference. */
 val guideCellCornerRadius = 2.dp
-private val PILL = RoundedCornerShape(guideCellCornerRadius)
+private val SUBTLE_PILL = RoundedCornerShape(org.imdtv.iptvtv.data.settings.CardCorners.SUBTLE.channel.dp)
+private val ROUNDED_PILL = RoundedCornerShape(org.imdtv.iptvtv.data.settings.CardCorners.ROUNDED.channel.dp)
+private val SUBTLE_CELL = RoundedCornerShape(org.imdtv.iptvtv.data.settings.CardCorners.SUBTLE.programme.dp)
+private val ROUNDED_CELL = RoundedCornerShape(org.imdtv.iptvtv.data.settings.CardCorners.ROUNDED.programme.dp)
+/** Channel cell (its fill, focus border and glow share it). */
+private val PILL @Composable get() = if (LocalCardCorners.current == org.imdtv.iptvtv.data.settings.CardCorners.ROUNDED) ROUNDED_PILL else SUBTLE_PILL
+/** Programme cell (fill, faint edge, focus border, empty cell). */
+private val CELL @Composable get() = if (LocalCardCorners.current == org.imdtv.iptvtv.data.settings.CardCorners.ROUNDED) ROUNDED_CELL else SUBTLE_CELL
 /** A long channel name scrolls this many times, then stops: scrolling forever redrew the whole screen ~40 times a second
  *  while the guide sat still, which on a 4K stream made the Thomson 140G's UI crawl (25-50 ms a frame). */
 private const val MARQUEE_TIMES = 3
 private val BOX = RoundedCornerShape(guideCellCornerRadius)
-private val CELL = RoundedCornerShape(guideCellCornerRadius)
 private val SEPARATOR = Color(0x40FFFFFF)
 private val FOCUS_BORDER = Color(0xCCFFFFFF)
 

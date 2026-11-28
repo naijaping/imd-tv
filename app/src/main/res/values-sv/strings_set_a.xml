@@ -312,4 +312,8 @@
     <string name="set_a_update_playlists_every">Uppdatera spellistor var</string>
     <string name="set_a_update_playlists_every_expl">Hur ofta varje spellista, inklusive Plex- och Jellyfin-servrar, laddas ned igen i bakgrunden</string>
     <string name="set_a_deleting">Tar bort…</string>
+    <string name="set_a_corners">Korthörn</string>
+    <string name="set_a_corners_expl">Hörnen på kanal- och programcellerna i tv-guiden</string>
+    <string name="set_a_corners_subtle">Diskreta</string>
+    <string name="set_a_corners_rounded">Rundade</string>
 </resources>

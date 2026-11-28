@@ -312,4 +312,8 @@
     <string name="set_a_update_playlists_every">Playlists aktualisieren alle</string>
     <string name="set_a_update_playlists_every_expl">Wie oft jede Playlist, auch Plex- und Jellyfin-Server, im Hintergrund neu heruntergeladen wird</string>
     <string name="set_a_deleting">Wird gelöscht…</string>
+    <string name="set_a_corners">Kartenecken</string>
+    <string name="set_a_corners_expl">Ecken der Sender- und Sendungszellen im TV-Guide</string>
+    <string name="set_a_corners_subtle">Dezent</string>
+    <string name="set_a_corners_rounded">Abgerundet</string>
 </resources>

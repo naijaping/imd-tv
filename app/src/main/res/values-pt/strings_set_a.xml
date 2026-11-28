@@ -312,4 +312,8 @@
     <string name="set_a_update_playlists_every">Atualizar listas a cada</string>
     <string name="set_a_update_playlists_every_expl">Com que frequência cada lista, incluindo servidores Plex e Jellyfin, é transferida novamente em segundo plano</string>
     <string name="set_a_deleting">A eliminar…</string>
+    <string name="set_a_corners">Cantos dos cartões</string>
+    <string name="set_a_corners_expl">Cantos das células de canais e programas do guia de TV</string>
+    <string name="set_a_corners_subtle">Subtis</string>
+    <string name="set_a_corners_rounded">Arredondados</string>
 </resources>
