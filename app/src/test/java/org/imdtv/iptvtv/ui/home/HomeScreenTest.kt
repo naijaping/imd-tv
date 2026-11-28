@@ -182,6 +182,10 @@ class HomeScreenTest {
         waitFor(20_000) { focused().contains("menu_LIVE") }
         press(Key.DirectionCenter)
         waitFor(20_000) { app.stack.value == listOf(org.imdtv.iptvtv.ui.Screen.Live) }
+        // The guide's hero window (Home's, shared) shows the highlighted channel's art once focus rests: here its names
+        // (no picture or logo in this playlist), so "Show 1.1" is there three times: header, grid cell and window.
+        waitFor(20_000) { rule.onAllNodes(SemanticsMatcher("t") { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Show 1.1" } == true }, true).fetchSemanticsNodes().size >= 3 }
+        screenshot("guide")
         press(Key.DirectionUp)
         waitFor(20_000) { focused().contains("menu_") }
         while (!focused().contains("menu_HOME")) press(Key.DirectionLeft)
@@ -198,9 +202,10 @@ class HomeScreenTest {
         val ch3 = runBlocking { ApplicationProvider.getApplicationContext<IptvApp>().container.db.channelDao().get(3)!! }
         rule.runOnUiThread { live.preview(ch3) }
         waitFor(20_000) { live.previewingId.value == 3L }
-        waitFor(20_000) { runCatching { bounds("homeNowPlaying") }.isSuccess && runCatching { bounds("homeVideo") }.isSuccess }
+        waitFor(20_000) { runCatching { bounds("heroNowPlaying") }.isSuccess && runCatching { bounds("heroVideo") }.isSuccess }
         assertTrue(has(rule.activity.getString(org.imdtv.iptvtv.R.string.home_now_playing, "Channel 3")))
         // Browsing rows leaves it playing; OK on its card (Recent channels) goes full screen on the same stream, no restart.
+        waitFor(20_000) { live.player.playingUrl.value != null }
         val url = live.player.playingUrl.value
         downTo("rc/")
         while (!focused().contains("card_rc/3")) press(Key.DirectionLeft)
@@ -209,11 +214,11 @@ class HomeScreenTest {
         assertEquals(url, live.player.playingUrl.value)
         // Back: Home again, the video still in the window.
         back()
-        waitFor(20_000) { app.stack.value == listOf(org.imdtv.iptvtv.ui.Screen.Home) && runCatching { bounds("homeVideo") }.isSuccess }
+        waitFor(20_000) { app.stack.value == listOf(org.imdtv.iptvtv.ui.Screen.Home) && runCatching { bounds("heroVideo") }.isSuccess }
         assertEquals(url, live.player.playingUrl.value)
         // Playback stops: the window goes back to the picture.
         rule.runOnUiThread { live.player.stop() }
-        waitFor(20_000) { runCatching { bounds("homeVideo") }.isFailure && runCatching { bounds("homeNowPlaying") }.isFailure }
+        waitFor(20_000) { runCatching { bounds("heroVideo") }.isFailure && runCatching { bounds("heroNowPlaying") }.isFailure }
     }
 
     /** Back as the remote's (test key input doesn't reach the activity's Back handling). */

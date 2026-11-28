@@ -84,7 +84,7 @@ import org.imdtv.iptvtv.ui.clockTime
 import org.imdtv.iptvtv.ui.live.LiveViewModel
 import org.imdtv.iptvtv.ui.onLongOk
 import org.imdtv.iptvtv.ui.theme.LocalTheme
-import org.imdtv.iptvtv.ui.theme.themeBackground
+import org.imdtv.iptvtv.ui.screenBackground
 import org.imdtv.iptvtv.ui.vod.VodItem
 import org.imdtv.iptvtv.ui.vod.VodViewModel
 
@@ -188,21 +188,16 @@ fun HomeScreen(
 
     val strip by live.strip.collectAsState()
     CompositionLocalProvider(LocalStrip provides strip) {
-    Box(Modifier.fillMaxSize().themeBackground(colors.vodBg)) {
+    Box(Modifier.fillMaxSize().screenBackground()) {
         // Hero picture: right side, one at a time at screen size, fading into the theme colour left and below.
         // A live channel playing (back from full screen, or carried over from the guide): its video in the picture's
         // place, on the one player (attached here as the guide's preview is). Movies and shows stop on Back, as in Movies.
         val playingId by live.previewingId.collectAsState()
         val playingCh = remember(playingId) { live.previewing }
-        val videoOn = playingCh != null
-        if (videoOn) HeroVideo(live, colors.vodBg)
-        // The picture fades out over the video as it starts, and back in when playback stops.
-        val pictureAlpha by androidx.compose.animation.core.animateFloatAsState(if (videoOn) 0f else 1f, androidx.compose.animation.core.tween(400), label = "heroPicture")
-        val image = shownHero?.takeIf { settings.homeHeroImage }?.let { heroImage(it, vod) }
-        if (image != null && pictureAlpha > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = pictureAlpha }) { HeroPicture(image, colors.vodBg) }
-        if (playingCh != null) Text(stringResource(R.string.home_now_playing, playingCh.shownName()), fontSize = 12.sp, color = Color.White, maxLines = 1,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.TopEnd).padding(top = 88.dp, end = screenStartPadding).widthIn(max = 300.dp)
-                .clip(RoundedCornerShape(10.dp)).background(Color(0x8C000000)).padding(horizontal = 9.dp, vertical = 3.dp).testTag("homeNowPlaying"))
+        // The shared hero window (as the TV guide's): the hero's picture, or the live channel playing on the one player.
+        val heroArt = shownHero?.let { heroArt(it, vod) }
+        org.imdtv.iptvtv.ui.HeroMediaWindow(heroArt, settings.logoOrder, live.player, video = playingCh != null,
+            modifier = Modifier.align(Alignment.TopEnd), showArt = settings.homeHeroImage, nowPlaying = playingCh?.shownName())
         org.imdtv.iptvtv.ui.live.TopBar(settings.brandLogoPath, settings.brandLogoScale, nav, {
             org.imdtv.iptvtv.ui.TopClock(settings.showDateTime, settings.showDate && settings.datePlace == org.imdtv.iptvtv.data.settings.DatePlace.UNDER_TIME, pingMs)
         }, Modifier.padding(start = screenStartPadding, top = 22.dp, end = screenStartPadding))
@@ -257,55 +252,19 @@ fun HomeScreen(
     }
 }
 
-/** The hero's large picture for [card]: a programme's image, a title's backdrop (loaded once the hero settles) or poster. */
+/** The hero window's art for [card]: a programme's picture (else its channel's logo), a title's backdrop (loaded once the
+ *  hero settles) or poster, a recording's channel logo. */
 @Composable
-private fun heroImage(card: HomeCard, vod: VodViewModel): String? = when (card) {
+private fun heroArt(card: HomeCard, vod: VodViewModel): org.imdtv.iptvtv.ui.HeroArt = when (card) {
     is VodCard -> {
         LaunchedEffect(card.item.id) { vod.loadDetail(card.item) }
         val d = vod.details.collectAsState().value[card.item.id]
-        d?.backdrop ?: card.item.poster
+        val image = d?.backdrop ?: card.item.poster
+        org.imdtv.iptvtv.ui.HeroArt("${card.key}/$image", image, null, null, null)
     }
-    is ChannelCard -> card.now?.icon
-    is ProgrammeCard -> card.p.icon
-    is RecordingCard -> null
-}
-
-/** The live channel playing, in the hero's picture place (same size, same fade into the theme colour on the left and bottom). */
-@Composable
-private fun HeroVideo(live: LiveViewModel, bg: Color) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
-        Box(Modifier.size(640.dp, 360.dp)) {
-            // SurfaceView (PlayerView's default): the video is a hardware overlay, so it doesn't redraw the UI. Attached to the
-            // one player while shown, detached when Home goes (the guide or full screen attach their own), as the guide's preview.
-            androidx.compose.ui.viewinterop.AndroidView(
-                factory = { ctx -> androidx.media3.ui.PlayerView(ctx).apply {
-                    useController = false
-                    resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
-                    setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
-                    live.player.attach(this)
-                } },
-                onRelease = { live.player.detach(it) },
-                modifier = Modifier.fillMaxSize().testTag("homeVideo"),
-            )
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to bg, .25f to bg.copy(alpha = .8f), .6f to bg.copy(alpha = .15f), 1f to Color.Transparent)))
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.45f to Color.Transparent, .8f to bg.copy(alpha = .7f), 1f to bg)))
-        }
-    }
-}
-
-@Composable
-private fun HeroPicture(url: String, bg: Color) {
-    val context = LocalContext.current
-    // One picture at a time, at the size it's drawn (no full-resolution bitmaps); Coil fades the new one in.
-    val (w, h) = with(LocalDensity.current) { 640.dp.roundToPx() to 360.dp.roundToPx() }
-    val request = remember(url) { ImageRequest.Builder(context).data(url).size(w, h).crossfade(300).build() }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
-        Box(Modifier.size(640.dp, 360.dp)) {
-            AsyncImage(request, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to bg, .25f to bg.copy(alpha = .8f), .6f to bg.copy(alpha = .15f), 1f to Color.Transparent)))
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.45f to Color.Transparent, .8f to bg.copy(alpha = .7f), 1f to bg)))
-        }
-    }
+    is ChannelCard -> org.imdtv.iptvtv.ui.HeroArt("${card.key}/${card.now?.start}", card.now?.icon, card.ch, card.ch.shownName(), card.now?.title)
+    is ProgrammeCard -> org.imdtv.iptvtv.ui.HeroArt(card.key, card.p.icon, card.ch, card.ch.shownName(), card.p.title)
+    is RecordingCard -> org.imdtv.iptvtv.ui.HeroArt(card.key, null, null, card.r.channelName, card.r.title) // a logo isn't a picture to crop
 }
 
 /** Logo → title → description (2 lines) → meta line with outlined badges, as the guide's header. */

@@ -8,6 +8,7 @@ import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import org.imdtv.iptvtv.ui.theme.LocalTheme
+import org.imdtv.iptvtv.ui.screenBackground
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -63,39 +64,25 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
     // Header size: everything below the nav moves up by [shift]; the grid gains rows of about the same height.
     val shift = org.imdtv.iptvtv.data.settings.headerShiftDp(settings.headerSize).dp
 
-    var screen by remember { mutableStateOf(Size.Zero) }
-    val colors = LocalTheme.current.colors // read here so a theme change re-rasterises the cached background
+    val colors = LocalTheme.current.colors
     val backdrop = LocalGlassBackdrop.current // Liquid Glass: same layout, glass panels over its backdrop
     val inset = if (backdrop != null) 12.dp else 0.dp
     // Liquid's fixed hero panel ends at 312dp - shift (plus its 6dp shadow): the "◀ category" line sits below that.
     val gridTop = (if (backdrop != null) 334.dp else 306.dp) - shift
     val rows = settings.guideRows // already counts the header size (AppSettings.withHeader)
-    // Liquid's framed preview, also Glass's when Preview fade is off: 16:9, as tall as the hero panel.
-    val boxed = backdrop != null || !settings.previewFade
-    val boxH = 232.dp - shift
-    Box(Modifier.fillMaxSize().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }.drawWithCache {
-        // The Chromecast GPU is the bottleneck: rasterise the full-screen gradients once, then just blit them.
-        val img = backdrop?.sharp ?: backgroundBitmap(colors, this, size, Offset.Zero, size)
-        onDrawBehind { drawImage(img) }
-    }) {
-        Preview(vm, visible = state.previewing, screen = screen,
-            edge = if (boxed) PreviewEdge.RIM else PreviewEdge.FADE, // rounded like the rest of the glass themes
-            // Fade: the preview reaches the top, under the time, date and ping block (to ~70dp): the badge goes below it.
-            badgeTop = if (boxed) 30.dp else 86.dp,
-            // Boxed: a smaller framed preview clear of the description panel; top and height match the hero panel,
-            // so the nav pill never overlaps it. Fade: full corner preview, shrunk with the header.
-            modifier = Modifier.align(Alignment.TopEnd).then(
-                if (boxed) Modifier.padding(top = 80.dp, end = 30.dp).size(boxH * 16 / 9, boxH)
-                else Modifier.size((300.dp - shift) * 53 / 30, 300.dp - shift)))
+    // The hero window (Home's, shared): Home's size with a Large header; smaller headers move the grid up, so it shrinks
+    // (16:9, same corner) to overlap the grid by no more than Home's overlaps its rows, all within its faded bottom.
+    val windowH = minOf(org.imdtv.iptvtv.ui.heroWindowHeight, gridTop + 54.dp)
+    val previewingId by vm.previewingId.collectAsState()
+    Box(Modifier.fillMaxSize().screenBackground()) { // Home's background (one shared look)
+        org.imdtv.iptvtv.ui.HeroMediaWindow(guideArt(vm), vm.logoSource.collectAsState().value, vm.player, video = state.previewing && previewingId != null,
+            modifier = Modifier.align(Alignment.TopEnd), width = windowH * 16 / 9, height = windowH, settleMs = ART_DEBOUNCE_MS,
+            liveBadge = settings.showLiveIndicator)
         TopBar(settings.brandLogoPath, settings.brandLogoScale, nav, {
             org.imdtv.iptvtv.ui.TopClock(settings.showDateTime, settings.showDate && settings.datePlace == org.imdtv.iptvtv.data.settings.DatePlace.UNDER_TIME, pingMs)
         }, Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 22.dp, end = org.imdtv.iptvtv.ui.screenStartPadding))
-        // Medium/Small: the hero runs up to the preview, so the description fits beside the title.
-        val previewW = if (boxed) boxH * 16 / 9 + 30.dp else (300.dp - shift) * 53 / 30
-        // Celestial Glass with the faded preview: Sky Glass style, text across ~60% of the screen over the faded video.
-        val sky = backdrop == null && !boxed
-        GuideHero(vm, Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 80.dp)
-            .then(if (sky) Modifier.width(575.dp) else if (settings.headerSize == HeaderSize.LARGE) Modifier.width(450.dp) else Modifier.padding(end = previewW + 24.dp).fillMaxWidth())
+        // Left, as on Home: on the screen's start line, as wide as Home's (Liquid: its frosted panel).
+        GuideHero(vm, Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 80.dp).width(if (backdrop != null) 450.dp else 500.dp)
             // Liquid Glass: a fixed-size panel, so moving focus doesn't re-rasterise it for each description length.
             .then(if (backdrop != null) Modifier.height(232.dp - shift) else Modifier).glass().padding(inset), settings.headerSize,
             // Room above the "◀ category" line (Liquid: its panel less the padding): larger header sizes shrink to fit it.

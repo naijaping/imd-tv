@@ -94,9 +94,7 @@ fun AppearanceLiveRows(vm: SettingsViewModel, first: FocusRequester) {
         val rowChoices = guideRowChoices(s.headerSize, s.theme == ThemeId.LIQUID_GLASS)
         ChoiceRow(stringResource(R.string.set_a_guide_rows), stringResource(R.string.set_a_guide_rows_expl), rowChoices, s.guideRows, { "$it" }, f, default = rowChoices.first()) { n -> vm.update { it.copy(guideRows = n) } }
         ChoiceRow(stringResource(R.string.set_a_header_size), stringResource(R.string.set_a_header_size_expl), HeaderSize.entries, s.headerSize, { stringResource(it.labelRes) }, default = AppSettings().headerSize) { h -> vm.update { it.withHeader(h) } }
-        if (s.theme == ThemeId.CELESTIAL_GLASS) {
-            SwitchRow(stringResource(R.string.set_a_preview_fade), stringResource(R.string.set_a_preview_fade_expl), s.previewFade) { on -> vm.update { it.copy(previewFade = on) } }
-        }
+        // (Preview fade is gone from here: the guide's window is Home's, always faded into the background.)
         HeroSizeRows(vm, s)
         BrandLogoRow(vm, s)
     }
