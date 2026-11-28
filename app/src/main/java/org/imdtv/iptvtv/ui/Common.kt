@@ -1,7 +1,5 @@
 package org.imdtv.iptvtv.ui
 
-import org.imdtv.iptvtv.ui.theme.glass
-import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 
 import androidx.compose.ui.focus.focusRequester
@@ -54,7 +52,7 @@ fun keepOrFirst(current: org.imdtv.iptvtv.data.db.CategoryEntity?, list: List<or
     list.firstOrNull { it.id == current?.id } ?: list.firstOrNull { it.id == preferId } ?: list.firstOrNull()
 
 enum class Tab(val label: String, @androidx.annotation.DrawableRes val icon: Int, @androidx.annotation.StringRes val labelRes: Int) {
-    /** First by default (Settings › Top menu can move it); only the themes with this top menu (Glass, Liquid, Plus). */
+    /** First by default (Settings › Top menu can move it); only the themes with this top menu (Glass, Plus). */
     HOME("Home", R.drawable.ic_tab_home, R.string.live_tab_home),
     SEARCH("Search", R.drawable.ic_tab_search, R.string.live_tab_search), LIVE("Live", R.drawable.ic_tab_live, R.string.live_tab_live), MOVIES("Movies", R.drawable.ic_tab_movies, R.string.live_tab_movies),
     SERIES("Series", R.drawable.ic_tab_series, R.string.live_tab_series), RECORDINGS("Recordings", R.drawable.ic_tab_recordings, R.string.live_tab_recordings), SETTINGS("Settings", R.drawable.ic_tab_settings, R.string.live_tab_settings),
@@ -107,7 +105,6 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
     // Dim top menu: fades in when focus comes up into the menu (~180 ms) and out when it leaves; nothing runs in between.
     var hasFocus by remember { mutableStateOf(false) }
     val dim by androidx.compose.animation.core.animateFloatAsState(if (hasFocus) 1f else idleAlpha, androidx.compose.animation.core.tween(180), label = "menuDim")
-    val liquid = LocalGlassBackdrop.current != null
     // Names share what width there is: each ends in "…" before the menu could reach the time or the logo.
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
     val named = list.count { !it.iconOnly }.coerceAtLeast(1)
@@ -116,10 +113,8 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
     // Entering the menu from below lands on the current tab, not the nearest one.
     Row(
         Modifier.onFocusChanged { hasFocus = it.hasFocus }.focusProperties { enter = { selectedFocus ?: FocusRequester.Default } }.focusGroup()
-            // A rounded see-through pill (Liquid Glass: its glass pill instead). Not clipped: a focused icon-only item's
-            // name label hangs below it.
-            .then(if (liquid) Modifier.glass(RoundedCornerShape(22.dp)).padding(5.dp)
-                else Modifier.background(Color(0x1AFFFFFF), RoundedCornerShape(22.dp)).padding(horizontal = 5.dp, vertical = 4.dp)),
+            // A rounded see-through pill. Not clipped: a focused icon-only item's name label hangs below it.
+            .background(Color(0x1AFFFFFF), RoundedCornerShape(22.dp)).padding(horizontal = 5.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

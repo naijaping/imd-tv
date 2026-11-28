@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vod_nav_search">Zoeken</string>
-    <string name="vod_nav_live">Live TV</string>
-    <string name="vod_nav_movies">Films</string>
-    <string name="vod_nav_series">Series</string>
-    <string name="vod_nav_recordings">Opnames</string>
-    <string name="vod_nav_settings">Instellingen</string>
     <string name="vod_retro_tab_search">ZOEKEN</string>
     <string name="vod_retro_tab_guide">TV-GIDS</string>
     <string name="vod_retro_tab_movies">FILMS</string>
@@ -17,15 +11,6 @@
     <string name="vod_retro_press">"Druk op "</string>
     <string name="vod_retro_select">SELECT</string>
     <string name="vod_retro_to_view">" om te bekijken"</string>
-    <string name="vod_xcube_blade_search">zoeken</string>
-    <string name="vod_xcube_blade_live">live tv</string>
-    <string name="vod_xcube_blade_movies">films</string>
-    <string name="vod_xcube_blade_series">series</string>
-    <string name="vod_xcube_blade_recordings">opnames</string>
-    <string name="vod_xcube_blade_settings">instellingen</string>
-    <string name="vod_xcube_back">↩ Terug</string>
-    <string name="vod_xcube_select_ok">Kies OK</string>
-    <string name="vod_xcube_blades">◀ panelen ▶</string>
     <string name="vod_uncategorised">Zonder categorie</string>
     <string name="vod_live_categories_hidden">Alle live-categorieën zijn verborgen. Toon ze weer via Instellingen › Zenders &amp; categorieën.</string>
     <string name="vod_all">Alles</string>
@@ -33,11 +18,6 @@
     <string name="vod_all_series">Alle series</string>
     <string name="vod_search_in">Zoeken in %1$s…</string>
     <string name="vod_no_matches">Geen resultaten</string>
-    <string name="vod_nothing_here">Hier staat niets</string>
-    <string name="vod_no_channels">Geen zenders</string>
-    <string name="vod_no_guide_info">Geen gidsinformatie</string>
-    <string name="vod_next_programme">Hierna: %1$s %2$s</string>
-    <string name="vod_now_programme">Nu: %1$s %2$s–%3$s</string>
     <string name="vod_cancel">Annuleren</string>
     <string name="vod_ok">OK</string>
     <string name="vod_minutes_short">%1$d min</string>
@@ -54,10 +34,6 @@
     <string name="vod_search_none_found">Niets gevonden</string>
     <string name="vod_search_count_of">%1$d van %2$d</string>
     <string name="vod_search_heading">"%1$s  %2$s"</string>
-    <string name="vod_xmb_search">Zoeken…</string>
-    <string name="vod_xmb_search_query">Zoeken: %1$s</string>
-    <string name="vod_xmb_search_section">%1$s (%2$s)</string>
-    <string name="vod_xmb_no_recordings">Nog geen opnames. Houd OK ingedrukt op een zender in Live TV om op te nemen.</string>
     <string name="vod_continue_watching">Verder kijken</string>
     <string name="vod_updating_movies">Films bijwerken…</string>
     <string name="vod_updating_series">Series bijwerken…</string>

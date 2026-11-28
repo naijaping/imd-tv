@@ -3,8 +3,6 @@ package org.imdtv.iptvtv.ui.live
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
-import org.imdtv.iptvtv.ui.theme.glass
-import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import org.imdtv.iptvtv.ui.theme.LocalTheme
@@ -65,10 +63,7 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
     val shift = org.imdtv.iptvtv.data.settings.headerShiftDp(settings.headerSize).dp
 
     val colors = LocalTheme.current.colors
-    val backdrop = LocalGlassBackdrop.current // Liquid Glass: same layout, glass panels over its backdrop
-    val inset = if (backdrop != null) 12.dp else 0.dp
-    // Liquid's fixed hero panel ends at 312dp - shift (plus its 6dp shadow): the "◀ category" line sits below that.
-    val gridTop = (if (backdrop != null) 334.dp else 306.dp) - shift
+    val gridTop = 306.dp - shift
     val rows = settings.guideRows // already counts the header size (AppSettings.withHeader)
     // The hero window (Home's, shared): Home's size with a Large header; smaller headers move the grid up, so it shrinks
     // (16:9, same corner) to overlap the grid by no more than Home's overlaps its rows, all within its faded bottom.
@@ -81,12 +76,10 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
         TopBar(settings.brandLogoPath, settings.brandLogoScale, nav, {
             org.imdtv.iptvtv.ui.TopClock(settings.showDateTime, settings.showDate && settings.datePlace == org.imdtv.iptvtv.data.settings.DatePlace.UNDER_TIME, pingMs)
         }, Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 22.dp, end = org.imdtv.iptvtv.ui.screenStartPadding))
-        // Left, as on Home: on the screen's start line, as wide as Home's (Liquid: its frosted panel).
-        GuideHero(vm, Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 80.dp).width(if (backdrop != null) 450.dp else 500.dp)
-            // Liquid Glass: a fixed-size panel, so moving focus doesn't re-rasterise it for each description length.
-            .then(if (backdrop != null) Modifier.height(232.dp - shift) else Modifier).glass().padding(inset), settings.headerSize,
-            // Room above the "◀ category" line (Liquid: its panel less the padding): larger header sizes shrink to fit it.
-            maxHeight = if (backdrop != null) 232.dp - shift - inset * 2 else gridTop - 18.dp - 80.dp - 4.dp,
+        // Left, as on Home: on the screen's start line, as wide as Home's.
+        GuideHero(vm, Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 80.dp).width(500.dp), settings.headerSize,
+            // Room above the "◀ category" line: larger header sizes shrink to fit it.
+            maxHeight = gridTop - 18.dp - 80.dp - 4.dp,
             logoScale = settings.heroLogoScale, titleScale = settings.heroTitleScale, showProgress = settings.heroProgress)
 
         if (rail?.isEmpty() == true) {
@@ -105,10 +98,10 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
             }
         }
 
-        // Glass and Liquid: the grid runs off the right edge and stops 12dp above the bottom, so the last row's border shows; GuideGrid splits it into 5–9 whole rows.
-        val grid = (if (backdrop != null) LIQUID_GRID else GLASS_GRID).copy(gap = if (rows > 5) 2.dp else 4.dp)
+        // The grid runs off the right edge and stops 12dp above the bottom, so the last row's border shows; GuideGrid splits it into 5–9 whole rows.
+        val grid = GLASS_GRID.copy(gap = if (rows > 5) 2.dp else 4.dp)
         GuideGrid(vm, state, grid, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = rows,
-            modifier = Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = gridTop, bottom = 12.dp).fillMaxSize().glass(blur = false).padding(inset)) // no backdrop patch on the grid: the performance gate (ledger)
+            modifier = Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = gridTop, bottom = 12.dp).fillMaxSize()) // no backdrop patch on the grid: the performance gate (ledger)
         if (state.railOpen) CategoryRail(vm, state)
         GuideMenus(vm, state)
     }

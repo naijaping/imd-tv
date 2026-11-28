@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Etiquetas de navegación (XMB, Xcube) -->
-    <string name="vod_nav_search">Buscar</string>
-    <string name="vod_nav_live">TV en directo</string>
-    <string name="vod_nav_movies">Películas</string>
-    <string name="vod_nav_series">Series</string>
-    <string name="vod_nav_recordings">Grabaciones</string>
-    <string name="vod_nav_settings">Ajustes</string>
 
     <!-- Retro -->
     <string name="vod_retro_tab_search">BUSCAR</string>
@@ -21,16 +14,6 @@
     <string name="vod_retro_select">SELECT</string>
     <string name="vod_retro_to_view">" para ver"</string>
 
-    <!-- Xcube -->
-    <string name="vod_xcube_blade_search">buscar</string>
-    <string name="vod_xcube_blade_live">tv en directo</string>
-    <string name="vod_xcube_blade_movies">películas</string>
-    <string name="vod_xcube_blade_series">series</string>
-    <string name="vod_xcube_blade_recordings">grabaciones</string>
-    <string name="vod_xcube_blade_settings">ajustes</string>
-    <string name="vod_xcube_back">↩ Atrás</string>
-    <string name="vod_xcube_select_ok">Seleccionar OK</string>
-    <string name="vod_xcube_blades">◀ paneles ▶</string>
 
     <!-- Común -->
     <string name="vod_uncategorised">Sin categoría</string>
@@ -40,11 +23,6 @@
     <string name="vod_all_series">Todas las series</string>
     <string name="vod_search_in">Buscar en %1$s…</string>
     <string name="vod_no_matches">Sin coincidencias</string>
-    <string name="vod_nothing_here">No hay nada aquí</string>
-    <string name="vod_no_channels">Sin canales</string>
-    <string name="vod_no_guide_info">Sin información de guía</string>
-    <string name="vod_next_programme">Siguiente: %1$s %2$s</string>
-    <string name="vod_now_programme">Ahora: %1$s %2$s–%3$s</string>
     <string name="vod_cancel">Cancelar</string>
     <string name="vod_ok">OK</string>
     <string name="vod_minutes_short">%1$d min</string>
@@ -63,10 +41,6 @@
     <string name="vod_search_none_found">No se encontró nada</string>
     <string name="vod_search_count_of">%1$d de %2$d</string>
     <string name="vod_search_heading">"%1$s  %2$s"</string>
-    <string name="vod_xmb_search">Buscar…</string>
-    <string name="vod_xmb_search_query">Búsqueda: %1$s</string>
-    <string name="vod_xmb_search_section">%1$s (%2$s)</string>
-    <string name="vod_xmb_no_recordings">Aún no hay grabaciones. Mantén OK sobre un canal en TV en directo para grabarlo.</string>
 
     <!-- Películas y series -->
     <string name="vod_continue_watching">Seguir viendo</string>

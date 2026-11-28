@@ -4,7 +4,6 @@ import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
 import androidx.compose.ui.graphics.drawscope.clipPath
-import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import org.imdtv.iptvtv.ui.theme.LocalTheme
@@ -76,11 +75,9 @@ internal fun backgroundBitmap(colors: ThemeColors, density: androidx.compose.ui.
     return img
 }
 
-/** FADE blends the picture into the background (Glass); NONE is a plain box (Plus); RIM a glass edge (Liquid Glass). */
-enum class PreviewEdge { FADE, NONE, RIM }
 
 @Composable
-fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifier, edge: PreviewEdge = PreviewEdge.FADE,
+fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifier,
             /** The LIVE badge's distance from the top (Glass's full-corner preview moves it below the nav). */ badgeTop: androidx.compose.ui.unit.Dp = 30.dp) {
     var origin by remember { mutableStateOf(Offset.Zero) }
     val showBadge = vm.settings.collectAsState().value.showLiveIndicator
@@ -103,37 +100,6 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
         // Under the fade/rim below, so the header text beside it stays readable.
         val playing = visible && vm.previewingId.collectAsState().value != null
         if (!playing) PreviewArt(vm, Modifier.fillMaxSize())
-        // Fade the picture into the background (mockup: left and bottom edges) by drawing the matching patch of
-        // background over it with a transparency gradient. Static, so it's rasterised once.
-        // RIM: the video surface can't be clipped, so the backdrop is painted over the four corners outside the
-        // rounded frame (one cached bitmap), then the glass edge. Celestial Glass (no backdrop) paints its gradient there.
-        val backdrop = LocalGlassBackdrop.current
-        if (edge == PreviewEdge.RIM) Box(Modifier.fillMaxSize().drawWithCache {
-            val bg = if (backdrop == null) backgroundBitmap(colors, this, size, origin, screen) else null
-            val r = 16.dp.toPx()
-            val frame = androidx.compose.ui.graphics.Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, r, r)) }
-            val corners = ImageBitmap(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
-            CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(corners), size) {
-                clipPath(frame, androidx.compose.ui.graphics.ClipOp.Difference) {
-                    if (bg != null) drawImage(bg) else translate(-origin.x, -origin.y) { drawImage(backdrop!!.sharp) }
-                }
-            }
-            onDrawBehind { drawImage(corners) }
-        }.border(1.dp, Brush.linearGradient(listOf(Color(0xB3FFFFFF), Color(0x26FFFFFF))), RoundedCornerShape(16.dp)))
-        if (edge == PreviewEdge.FADE) Box(Modifier.fillMaxSize().drawWithCache {
-            val bg = backgroundBitmap(colors, this, size, origin, screen)
-            val left = ImageBitmap(size.width.toInt(), size.height.toInt())
-            CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(left), size) {
-                drawImage(bg)
-                drawRect(Brush.horizontalGradient(0f to Color.Black, .45f to Color.Transparent), blendMode = BlendMode.DstIn)
-            }
-            val bottom = ImageBitmap(size.width.toInt(), size.height.toInt())
-            CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(bottom), size) {
-                drawImage(bg)
-                drawRect(Brush.verticalGradient(.6f to Color.Transparent, 1f to Color.Black), blendMode = BlendMode.DstIn)
-            }
-            onDrawBehind { drawImage(left); drawImage(bottom) }
-        })
         // Off: not composed at all, so nothing is left in its place.
         if (showBadge) Row(
             Modifier.align(Alignment.TopEnd).padding(top = badgeTop, end = 45.dp).clip(RoundedCornerShape(10.dp))

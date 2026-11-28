@@ -42,14 +42,14 @@ class SettingsRepositoryTest {
     }
 
     @Test fun eachThemeKeepsItsOwnLook() {
-        val liquid = AppSettings().copy(headerSize = HeaderSize.MEDIUM, themeColour = ThemeColour.TEAL).withTheme(ThemeId.LIQUID_GLASS)
-        assertEquals(HeaderSize.LARGE, liquid.headerSize) // Celestial's Medium doesn't carry over
-        assertEquals(ThemeColour.DEFAULT, liquid.themeColour)
-        val back = liquid.copy(guideRows = 8).withTheme(ThemeId.CELESTIAL_GLASS)
+        val plus = AppSettings().copy(headerSize = HeaderSize.MEDIUM, themeColour = ThemeColour.TEAL).withTheme(ThemeId.CELESTIAL_PLUS)
+        assertEquals(HeaderSize.LARGE, plus.headerSize) // Celestial Glass's Medium doesn't carry over
+        assertEquals(ThemeColour.DEFAULT, plus.themeColour)
+        val back = plus.copy(guideRows = 8).withTheme(ThemeId.CELESTIAL_GLASS)
         assertEquals(HeaderSize.MEDIUM, back.headerSize)
         assertEquals(ThemeColour.TEAL, back.themeColour)
         assertEquals(5, back.guideRows)
-        assertEquals(8, back.withTheme(ThemeId.LIQUID_GLASS).guideRows)
+        assertEquals(8, back.withTheme(ThemeId.CELESTIAL_PLUS).guideRows)
         assertEquals(AppSettings().copy(confirmExit = false), back.copy(confirmExit = false).resetAppearance())
     }
 
@@ -57,7 +57,7 @@ class SettingsRepositoryTest {
         val med = AppSettings().withHeader(HeaderSize.MEDIUM)
         assertEquals(7, med.guideRows)                        // 5 at Large ≈ 6.6 at Medium on a 1080p TV
         assertEquals(5, med.withHeader(HeaderSize.LARGE).guideRows)
-        assertEquals((8..14).toList(), guideRowChoices(HeaderSize.SMALL, liquid = false))
+        assertEquals((8..14).toList(), guideRowChoices(HeaderSize.SMALL))
         assertEquals(14, AppSettings(guideRows = 9).withHeader(HeaderSize.SMALL).guideRows)
     }
 

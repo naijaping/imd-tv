@@ -31,9 +31,6 @@
     <string name="set_a_theme_celestial_glass">Celestial Glass</string>
     <string name="set_a_theme_celestial_plus">Celestial +</string>
     <string name="set_a_theme_celestial_retro">Celestial Retro</string>
-    <string name="set_a_theme_liquid_glass">Liquid Glass</string>
-    <string name="set_a_theme_xcube">Xcube 360</string>
-    <string name="set_a_theme_gamestation">Gamestation</string>
     <string name="set_a_colour_default">Varsayılan</string>
     <string name="set_a_colour_purple">Mor</string>
     <string name="set_a_colour_teal">Petrol mavisi</string>
@@ -95,7 +92,7 @@
     <string name="set_a_vod_rows_1">1 satır</string>
     <string name="set_a_title_size">Metin boyutu</string>
     <string name="set_a_multi_line">Çok satırlı adlar</string>
-    <string name="set_a_multi_line_expl">Rehberde kanal adları ve program başlıklarının 2 satıra sarmasına izin verir. Celestial Glass ve Liquid Glass temalarında daha yüksek satırlar gerekir: rehberde 5 kanal (Celestial Glass için 6)</string>
+    <string name="set_a_multi_line_expl">Rehberde kanal adları ve program başlıklarının 2 satıra sarmasına izin verir. Celestial Glass temalarında daha yüksek satırlar gerekir: rehberde 5 kanal (Celestial Glass için 6)</string>
     <string name="set_a_reset_appearance">Görünümü sıfırla</string>
     <string name="set_a_reset_appearance_confirm">Tüm Görünüm ayarlarını varsayılana döndürmek için tekrar Tamam\'a basın</string>
     <string name="set_a_reset_appearance_expl">Tema, renkler, rehber düzeni ve saat varsayılana döner</string>

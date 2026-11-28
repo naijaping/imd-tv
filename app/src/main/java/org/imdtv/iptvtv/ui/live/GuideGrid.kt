@@ -77,9 +77,9 @@ data class GridStyle(
     val overflowArrows: Boolean = false,
     /** "Today" and the times; null = white and muted (for a grid on a dark background). */
     val headerColor: Color? = null,
-    /** A thin light line under each row (Xcube: rows touch, gap 0). */
+    /** A thin light line under each row (rows touch, gap 0). */
     val rowDividers: Boolean = false,
-    /** Flat cells with slightly rounded corners and a small gap instead of touching (Glass, Liquid). */
+    /** Flat cells with slightly rounded corners and a small gap instead of touching (Glass). */
     val roundedCells: Boolean = false,
     /** Set by [forGuide]: scales the guide's fonts to the row height; [lines] is the max lines for names and titles. */
     val textScale: Float = 1f, val lines: Int = 1,
@@ -115,14 +115,6 @@ fun GridStyle.forGuide(multiLine: Boolean, epgScale: Float = 1f): GridStyle {
 // 150 min (195 + 5 + 150 × 5.9 = 1085dp) runs off the right edge of the screen on purpose (user, 2026-11-16).
 val GLASS_GRID = GridStyle(32.dp, 195.dp, 5.9.dp, 150, 4.dp, FontWeight.Medium, focusedProgramme = Color(0x8C7891AA), roundedCells = true) // frosted glass
 
-/** Liquid Glass: the Glass grid inside one glass panel; the focused programme is a brighter tint (spec §6A.6). */
-// Like Glass, the panel runs off the right edge.
-val LIQUID_GRID = GLASS_GRID.copy(focusedProgramme = Color(0x59FFFFFF), dpPerMin = 5.75.dp)
-
-/** Xcube 180 (spec §6A.7): flat rows with thin light dividers, pale-green focus, ~6 rows × 1½ hours. */
-val XCUBE_GRID = GridStyle(30.dp, 200.dp, 6.dp, 90, 0.dp, FontWeight.Medium, focusedProgramme = Color(0xFFE8F5D8),
-    focusedProgrammeText = Color(0xFF1A3A0E), rowDividers = true)
-
 /** Celestial Plus (spec §6A.4): boxed cells, number first, yellow focus, overflow arrows, 1½ hours. */
 val PLUS_GRID = GridStyle(30.dp, 215.dp, 7.75.dp, 90, 3.dp, FontWeight.SemiBold, focusedProgramme = Color(0xFFF2C94C),
     focusedProgrammeText = Color(0xFF0A1A5C), boxed = true, numberFirst = true, overflowArrows = true)
@@ -131,12 +123,14 @@ val PLUS_GRID = GridStyle(30.dp, 215.dp, 7.75.dp, 90, 3.dp, FontWeight.SemiBold,
 val RETRO_GRID = GridStyle(27.dp, 180.dp, 7.5.dp, 90, 3.dp, FontWeight.Bold, focusedProgramme = Color(0xFFFFCC33),
     focusedProgrammeText = Color(0xFF15257A), boxed = true, numberFirst = true, overflowArrows = true, headerColor = Color(0xFF15257A))
 
-private val PILL = RoundedCornerShape(5.dp)
+/** The guide's cells: barely rounded, as the Sky-style reference (channel cells, programme cells, their focus border). */
+val guideCellCornerRadius = 2.dp
+private val PILL = RoundedCornerShape(guideCellCornerRadius)
 /** A long channel name scrolls this many times, then stops: scrolling forever redrew the whole screen ~40 times a second
  *  while the guide sat still, which on a 4K stream made the Thomson 140G's UI crawl (25-50 ms a frame). */
 private const val MARQUEE_TIMES = 3
-private val BOX = RoundedCornerShape(2.dp)
-private val CELL = RoundedCornerShape(4.dp)
+private val BOX = RoundedCornerShape(guideCellCornerRadius)
+private val CELL = RoundedCornerShape(guideCellCornerRadius)
 private val SEPARATOR = Color(0x40FFFFFF)
 private val FOCUS_BORDER = Color(0xCCFFFFFF)
 
@@ -213,7 +207,7 @@ fun GuideGrid(
             }
         }
         BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
-            // rows > 0: [rows] whole-pixel rows fill the measured height (5–9 in Glass and Liquid); else the style's row height.
+            // rows > 0: [rows] whole-pixel rows fill the measured height (5–9 in Glass); else the style's row height.
             val density = LocalDensity.current
             val area = constraints.maxHeight
             val (style, listHeight, scrollSpec) = remember(style, rows, area, epg) {
@@ -375,7 +369,7 @@ private fun GuideRow(
                 Modifier.fillMaxSize()
                     // A bordered logo row stays its size: grown, its border's left edge was clipped by the column.
                     .graphicsLayer { val s = if (fill && !style.boxed) 1.03f else 1f; scaleX = s; scaleY = s }
-                    .then(if (fill && !style.boxed) Modifier.shadow(14.dp, RoundedCornerShape(5.dp), ambientColor = Color(0xFFA0BEFF), spotColor = Color(0xFFA0BEFF)) else Modifier)
+                    .then(if (fill && !style.boxed) Modifier.shadow(14.dp, PILL, ambientColor = Color(0xFFA0BEFF), spotColor = Color(0xFFA0BEFF)) else Modifier)
                     .background(if (moving) Color(0xFFE5A00D) else if (fill) colors.focus else colors.cell, if (style.boxed) BOX else PILL)
                     .then(if (f && !fill) Modifier.border(1.5.dp, colors.focus, if (style.boxed) BOX else PILL) else Modifier)
                     // Logo only: the logo's left edge on the programme titles' (10dp in), as a name's nearly is.
@@ -440,11 +434,11 @@ private fun GuideRow(
                     // Boxed: separate opaque boxes with a small gap (spec §6A.4).
                     style.boxed -> Modifier.width(style.dpPerMin * span.lengthMin - 3.dp)
                         .background(if (focusedNow) style.focusedProgramme else colors.cell, BOX)
-                    // Flat cells: rounded with a small gap (Glass, Liquid) or touching (Xcube).
+                    // Flat cells: rounded with a small gap (Glass) or touching.
                     focusedNow -> Modifier.width(style.dpPerMin * span.lengthMin - if (style.roundedCells) 2.dp else 0.dp)
                         .background(style.focusedProgramme, if (style.roundedCells) CELL else RectangleShape)
                         .border(1.dp, FOCUS_BORDER, if (style.roundedCells) CELL else RectangleShape)
-                    // Glass/Liquid: the theme's cell colour plus a faint edge, so boxes stay distinct on the lighter right of the background.
+                    // Glass: the theme's cell colour plus a faint edge, so boxes stay distinct on the lighter right of the background.
                     style.roundedCells -> Modifier.width(style.dpPerMin * span.lengthMin - 2.dp)
                         .background(colors.cellDim.copy(alpha = if (past) .19f else .35f), CELL)
                         .border(1.dp, Color.White.copy(alpha = if (past) .08f else .16f), CELL)

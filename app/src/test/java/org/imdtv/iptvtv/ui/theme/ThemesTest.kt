@@ -13,24 +13,25 @@ class ThemesTest {
             .forEach { assertEquals(it, ThemeId.CELESTIAL_GLASS, themeIdOf(it)) }
     }
 
-    @Test fun liquidGlassNameNowReads() = assertEquals(ThemeId.LIQUID_GLASS, themeIdOf("LIQUID_GLASS"))
+    /** Liquid Glass, Xcube 360 and Gamestation were removed: a box set to one opens in Celestial Glass. */
+    @Test fun removedThemesReadAsCelestialGlass() = listOf("LIQUID_GLASS", "XCUBE_180", "GAMESTATION")
+        .forEach { assertEquals(it, ThemeId.CELESTIAL_GLASS, themeIdOf(it)) }
+
+    @Test fun theThreeThemesLeft() = assertEquals(listOf(ThemeId.CELESTIAL_GLASS, ThemeId.CELESTIAL_PLUS, ThemeId.CELESTIAL_RETRO), ThemeId.entries.toList())
 
     /** The default colour keeps Celestial Glass exactly as it was signed off. */
     @Test fun defaultColourKeepsGlass() = assertEquals(colorsOf(ThemeId.CELESTIAL_GLASS), colorsOf(ThemeId.CELESTIAL_GLASS, ThemeColour.DEFAULT))
 
-    @Test fun colourChangesGlassAndLiquidBackgrounds() {
-        ThemeColour.entries.drop(1).forEach { c ->
-            assertTrue(c.name, colorsOf(ThemeId.CELESTIAL_GLASS, c).bg != colorsOf(ThemeId.CELESTIAL_GLASS).bg)
-            assertTrue(c.name, colorsOf(ThemeId.LIQUID_GLASS, c).bg != colorsOf(ThemeId.LIQUID_GLASS).bg)
-        }
+    @Test fun colourChangesGlassBackground() {
+        ThemeColour.entries.drop(1).forEach { c -> assertTrue(c.name, colorsOf(ThemeId.CELESTIAL_GLASS, c).bg != colorsOf(ThemeId.CELESTIAL_GLASS).bg) }
     }
 
-    @Test fun colourIgnoredByOtherThemes() = assertEquals(colorsOf(ThemeId.XCUBE_180), colorsOf(ThemeId.XCUBE_180, ThemeColour.RED))
+    @Test fun colourIgnoredByOtherThemes() = assertEquals(colorsOf(ThemeId.CELESTIAL_PLUS), colorsOf(ThemeId.CELESTIAL_PLUS, ThemeColour.RED))
 
-    /** Theme mode › Dark: every colour's background is darker than its light version, in both glass themes. */
+    /** Theme mode › Dark: every colour's background is darker than its light version. */
     @Test fun darkIsDarkerForEveryColour() {
         fun sum(c: ThemeColors) = c.bg.sumOf { (it.red + it.green + it.blue).toDouble() }
-        for (id in listOf(ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS)) ThemeColour.entries.forEach { c ->
+        for (id in listOf(ThemeId.CELESTIAL_GLASS)) ThemeColour.entries.forEach { c ->
             assertTrue("$id $c", sum(colorsOf(id, c, dark = true)) < sum(colorsOf(id, c)))
             assertTrue("$id $c", colorsOf(id, c, dark = true).bg.all { it.alpha == 1f })
         }
@@ -43,7 +44,7 @@ class ThemesTest {
         assertEquals(androidx.compose.ui.graphics.Color(0xFF0A1753), colorsOf(ThemeId.CELESTIAL_GLASS).bg[0])
     }
 
-    @Test fun darkIgnoredByOtherThemes() = listOf(ThemeId.CELESTIAL_PLUS, ThemeId.CELESTIAL_RETRO, ThemeId.XCUBE_180, ThemeId.GAMESTATION)
+    @Test fun darkIgnoredByOtherThemes() = listOf(ThemeId.CELESTIAL_PLUS, ThemeId.CELESTIAL_RETRO)
         .forEach { assertEquals(it.name, colorsOf(it, ThemeColour.RED), colorsOf(it, ThemeColour.RED, dark = true)) }
 
     @Test fun everyThemeHasColours() {
@@ -51,5 +52,5 @@ class ThemesTest {
     }
 
     @Test fun interOnlyForTheGlassThemes() = assertEquals(
-        setOf(ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS), ThemeId.entries.filter { usesInter(it) }.toSet())
+        setOf(ThemeId.CELESTIAL_GLASS), ThemeId.entries.filter { usesInter(it) }.toSet())
 }

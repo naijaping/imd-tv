@@ -31,9 +31,6 @@
     <string name="set_a_theme_celestial_glass">Celestial Glass</string>
     <string name="set_a_theme_celestial_plus">Celestial +</string>
     <string name="set_a_theme_celestial_retro">Celestial Retro</string>
-    <string name="set_a_theme_liquid_glass">Liquid Glass</string>
-    <string name="set_a_theme_xcube">Xcube 360</string>
-    <string name="set_a_theme_gamestation">Gamestation</string>
     <string name="set_a_colour_default">Προεπιλογή</string>
     <string name="set_a_colour_purple">Μωβ</string>
     <string name="set_a_colour_teal">Τιρκουάζ</string>
@@ -95,7 +92,7 @@
     <string name="set_a_vod_rows_1">1 γραμμή</string>
     <string name="set_a_title_size">Μέγεθος κειμένου</string>
     <string name="set_a_multi_line">Ονόματα σε πολλές γραμμές</string>
-    <string name="set_a_multi_line_expl">Τα ονόματα καναλιών και οι τίτλοι εκπομπών μπορούν να χωρίζονται σε 2 γραμμές στον οδηγό. Στα Celestial Glass και Liquid Glass χρειάζονται ψηλότερες γραμμές: 5 κανάλια στον οδηγό (ή 6 στο Celestial Glass)</string>
+    <string name="set_a_multi_line_expl">Τα ονόματα καναλιών και οι τίτλοι εκπομπών μπορούν να χωρίζονται σε 2 γραμμές στον οδηγό. Στα Celestial Glass χρειάζονται ψηλότερες γραμμές: 5 κανάλια στον οδηγό (ή 6 στο Celestial Glass)</string>
     <string name="set_a_reset_appearance">Επαναφορά εμφάνισης</string>
     <string name="set_a_reset_appearance_confirm">Πατήστε ξανά OK για να επανέλθουν όλες οι ρυθμίσεις εμφάνισης στις προεπιλογές</string>
     <string name="set_a_reset_appearance_expl">Θέμα, χρώματα, διάταξη οδηγού και ρολόι στις προεπιλογές</string>

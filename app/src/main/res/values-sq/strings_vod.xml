@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Navigation labels (XMB, Xcube) -->
-    <string name="vod_nav_search">Kërko</string>
-    <string name="vod_nav_live">TV Live</string>
-    <string name="vod_nav_movies">Filma</string>
-    <string name="vod_nav_series">Seriale</string>
-    <string name="vod_nav_recordings">Regjistrime</string>
-    <string name="vod_nav_settings">Cilësimet</string>
 
     <!-- Retro -->
     <string name="vod_retro_tab_search">KËRKO</string>
@@ -21,16 +14,6 @@
     <string name="vod_retro_select">SELECT</string>
     <string name="vod_retro_to_view">" për të parë"</string>
 
-    <!-- Xcube -->
-    <string name="vod_xcube_blade_search">kërko</string>
-    <string name="vod_xcube_blade_live">tv live</string>
-    <string name="vod_xcube_blade_movies">filma</string>
-    <string name="vod_xcube_blade_series">seriale</string>
-    <string name="vod_xcube_blade_recordings">regjistrime</string>
-    <string name="vod_xcube_blade_settings">cilësimet</string>
-    <string name="vod_xcube_back">↩ Prapa</string>
-    <string name="vod_xcube_select_ok">Zgjidh OK</string>
-    <string name="vod_xcube_blades">◀ blade ▶</string>
 
     <!-- Shared -->
     <string name="vod_uncategorised">Pa kategori</string>
@@ -40,11 +23,6 @@
     <string name="vod_all_series">Të gjitha serialet</string>
     <string name="vod_search_in">Kërko në %1$s…</string>
     <string name="vod_no_matches">Asnjë rezultat</string>
-    <string name="vod_nothing_here">Këtu nuk ka asgjë</string>
-    <string name="vod_no_channels">Nuk ka kanale</string>
-    <string name="vod_no_guide_info">Nuk ka informacion programi</string>
-    <string name="vod_next_programme">Pas: %1$s %2$s</string>
-    <string name="vod_now_programme">Tani: %1$s %2$s–%3$s</string>
     <string name="vod_cancel">Anulo</string>
     <string name="vod_ok">OK</string>
     <string name="vod_minutes_short">%1$d min</string>
@@ -63,10 +41,6 @@
     <string name="vod_search_none_found">Nuk u gjet asnjë</string>
     <string name="vod_search_count_of">%1$d nga %2$d</string>
     <string name="vod_search_heading">"%1$s  %2$s"</string>
-    <string name="vod_xmb_search">Kërko…</string>
-    <string name="vod_xmb_search_query">Kërkim: %1$s</string>
-    <string name="vod_xmb_search_section">%1$s (%2$s)</string>
-    <string name="vod_xmb_no_recordings">Ende pa regjistrime. Mbani OK te një kanal në TV Live për ta regjistruar.</string>
 
     <!-- Movies and series -->
     <string name="vod_continue_watching">Vazhdo shikimin</string>

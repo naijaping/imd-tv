@@ -24,7 +24,7 @@ class GuideRowsTest {
     @Test fun multiLineNeedsRoomAndShrinksToFit() {
         val five = GLASS_GRID.copy(rowHeight = 29.2.dp).forGuide(true)
         assertEquals(2, five.lines); assertEquals((29.2f - 2) / 33.6f, five.textScale, .001f)
-        assertEquals(2, XCUBE_GRID.forGuide(true).lines)
+        assertEquals(2, GLASS_GRID.copy(rowHeight = 30.dp).forGuide(true).lines)
         assertEquals(1, GLASS_GRID.copy(rowHeight = 18.5.dp).forGuide(true).lines)
     }
 

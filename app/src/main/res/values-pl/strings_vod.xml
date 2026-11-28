@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vod_nav_search">Szukaj</string>
-    <string name="vod_nav_live">Telewizja na żywo</string>
-    <string name="vod_nav_movies">Filmy</string>
-    <string name="vod_nav_series">Seriale</string>
-    <string name="vod_nav_recordings">Nagrania</string>
-    <string name="vod_nav_settings">Ustawienia</string>
     <string name="vod_retro_tab_search">SZUKAJ</string>
     <string name="vod_retro_tab_guide">PRZEWODNIK TV</string>
     <string name="vod_retro_tab_movies">FILMY</string>
@@ -17,15 +11,6 @@
     <string name="vod_retro_press">"Naciśnij "</string>
     <string name="vod_retro_select">SELECT</string>
     <string name="vod_retro_to_view">", aby zobaczyć"</string>
-    <string name="vod_xcube_blade_search">szukaj</string>
-    <string name="vod_xcube_blade_live">telewizja na żywo</string>
-    <string name="vod_xcube_blade_movies">filmy</string>
-    <string name="vod_xcube_blade_series">seriale</string>
-    <string name="vod_xcube_blade_recordings">nagrania</string>
-    <string name="vod_xcube_blade_settings">ustawienia</string>
-    <string name="vod_xcube_back">↩ Wstecz</string>
-    <string name="vod_xcube_select_ok">Wybierz OK</string>
-    <string name="vod_xcube_blades">◀ panele ▶</string>
     <string name="vod_uncategorised">Bez kategorii</string>
     <string name="vod_live_categories_hidden">Wszystkie kategorie telewizji na żywo są ukryte. Pokaż je ponownie w Ustawienia › Kanały &amp; kategorie.</string>
     <string name="vod_all">Wszystko</string>
@@ -33,11 +18,6 @@
     <string name="vod_all_series">Wszystkie seriale</string>
     <string name="vod_search_in">Szukaj: %1$s…</string>
     <string name="vod_no_matches">Brak wyników</string>
-    <string name="vod_nothing_here">Nic tu nie ma</string>
-    <string name="vod_no_channels">Brak kanałów</string>
-    <string name="vod_no_guide_info">Brak informacji z przewodnika</string>
-    <string name="vod_next_programme">Następnie: %1$s %2$s</string>
-    <string name="vod_now_programme">Teraz: %1$s %2$s–%3$s</string>
     <string name="vod_cancel">Anuluj</string>
     <string name="vod_ok">OK</string>
     <string name="vod_minutes_short">%1$d min</string>
@@ -54,10 +34,6 @@
     <string name="vod_search_none_found">Nic nie znaleziono</string>
     <string name="vod_search_count_of">%1$d z %2$d</string>
     <string name="vod_search_heading">"%1$s  %2$s"</string>
-    <string name="vod_xmb_search">Szukaj…</string>
-    <string name="vod_xmb_search_query">Szukaj: %1$s</string>
-    <string name="vod_xmb_search_section">%1$s (%2$s)</string>
-    <string name="vod_xmb_no_recordings">Brak nagrań. Przytrzymaj OK na kanale w telewizji na żywo, aby go nagrać.</string>
     <string name="vod_continue_watching">Kontynuuj oglądanie</string>
     <string name="vod_updating_movies">Aktualizowanie filmów…</string>
     <string name="vod_updating_series">Aktualizowanie seriali…</string>

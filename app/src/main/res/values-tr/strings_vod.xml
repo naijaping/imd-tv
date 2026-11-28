@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vod_nav_search">Ara</string>
-    <string name="vod_nav_live">Canlı TV</string>
-    <string name="vod_nav_movies">Filmler</string>
-    <string name="vod_nav_series">Diziler</string>
-    <string name="vod_nav_recordings">Kayıtlar</string>
-    <string name="vod_nav_settings">Ayarlar</string>
 
     <string name="vod_retro_tab_search">ARA</string>
     <string name="vod_retro_tab_guide">TV REHBERİ</string>
@@ -19,15 +13,6 @@
     <string name="vod_retro_select">SEÇ</string>
     <string name="vod_retro_to_view">" tuşuna basın"</string>
 
-    <string name="vod_xcube_blade_search">ara</string>
-    <string name="vod_xcube_blade_live">canlı tv</string>
-    <string name="vod_xcube_blade_movies">filmler</string>
-    <string name="vod_xcube_blade_series">diziler</string>
-    <string name="vod_xcube_blade_recordings">kayıtlar</string>
-    <string name="vod_xcube_blade_settings">ayarlar</string>
-    <string name="vod_xcube_back">↩ Geri</string>
-    <string name="vod_xcube_select_ok">OK ile seç</string>
-    <string name="vod_xcube_blades">◀ paneller ▶</string>
 
     <string name="vod_uncategorised">Kategorisiz</string>
     <string name="vod_live_categories_hidden">Tüm canlı yayın kategorileri gizli. Ayarlar › Kanallar &amp; kategoriler bölümünden yeniden gösterebilirsiniz.</string>
@@ -36,11 +21,6 @@
     <string name="vod_all_series">Tüm Diziler</string>
     <string name="vod_search_in">%1$s içinde ara…</string>
     <string name="vod_no_matches">Eşleşme yok</string>
-    <string name="vod_nothing_here">Burada hiçbir şey yok</string>
-    <string name="vod_no_channels">Kanal yok</string>
-    <string name="vod_no_guide_info">Rehber bilgisi yok</string>
-    <string name="vod_next_programme">Sıradaki: %1$s %2$s</string>
-    <string name="vod_now_programme">Şimdi: %1$s %2$s–%3$s</string>
     <string name="vod_cancel">İptal</string>
     <string name="vod_ok">Tamam</string>
     <string name="vod_minutes_short">%1$d dk</string>
@@ -58,10 +38,6 @@
     <string name="vod_search_none_found">Bulunamadı</string>
     <string name="vod_search_count_of">%1$d / %2$d</string>
     <string name="vod_search_heading">"%1$s  %2$s"</string>
-    <string name="vod_xmb_search">Ara…</string>
-    <string name="vod_xmb_search_query">Arama: %1$s</string>
-    <string name="vod_xmb_search_section">%1$s (%2$s)</string>
-    <string name="vod_xmb_no_recordings">Henüz kayıt yok. Kaydetmek için Canlı TV\'de bir kanalda OK\'a basılı tutun.</string>
 
     <string name="vod_continue_watching">İzlemeye devam et</string>
     <string name="vod_updating_movies">Filmler güncelleniyor…</string>

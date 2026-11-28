@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vod_nav_search">Căutare</string>
-    <string name="vod_nav_live">TV live</string>
-    <string name="vod_nav_movies">Filme</string>
-    <string name="vod_nav_series">Seriale</string>
-    <string name="vod_nav_recordings">Înregistrări</string>
-    <string name="vod_nav_settings">Setări</string>
     <string name="vod_retro_tab_search">CĂUTARE</string>
     <string name="vod_retro_tab_guide">GHID TV</string>
     <string name="vod_retro_tab_movies">FILME</string>
@@ -17,15 +11,6 @@
     <string name="vod_retro_press">"Apasă "</string>
     <string name="vod_retro_select">SELECT</string>
     <string name="vod_retro_to_view">" pentru a vedea"</string>
-    <string name="vod_xcube_blade_search">căutare</string>
-    <string name="vod_xcube_blade_live">tv live</string>
-    <string name="vod_xcube_blade_movies">filme</string>
-    <string name="vod_xcube_blade_series">seriale</string>
-    <string name="vod_xcube_blade_recordings">înregistrări</string>
-    <string name="vod_xcube_blade_settings">setări</string>
-    <string name="vod_xcube_back">↩ Înapoi</string>
-    <string name="vod_xcube_select_ok">Selectează OK</string>
-    <string name="vod_xcube_blades">◀ panouri ▶</string>
     <string name="vod_uncategorised">Fără categorie</string>
     <string name="vod_live_categories_hidden">Toate categoriile live sunt ascunse. Le poți afișa din nou în Setări › Canale &amp; categorii.</string>
     <string name="vod_all">Toate</string>
@@ -33,11 +18,6 @@
     <string name="vod_all_series">Toate serialele</string>
     <string name="vod_search_in">Caută în %1$s…</string>
     <string name="vod_no_matches">Niciun rezultat</string>
-    <string name="vod_nothing_here">Nimic aici</string>
-    <string name="vod_no_channels">Niciun canal</string>
-    <string name="vod_no_guide_info">Fără informații de ghid</string>
-    <string name="vod_next_programme">Urmează: %1$s %2$s</string>
-    <string name="vod_now_programme">Acum: %1$s %2$s–%3$s</string>
     <string name="vod_cancel">Anulează</string>
     <string name="vod_ok">OK</string>
     <string name="vod_minutes_short">%1$d min</string>
@@ -54,10 +34,6 @@
     <string name="vod_search_none_found">Nimic găsit</string>
     <string name="vod_search_count_of">%1$d din %2$d</string>
     <string name="vod_search_heading">"%1$s  %2$s"</string>
-    <string name="vod_xmb_search">Căutare…</string>
-    <string name="vod_xmb_search_query">Căutare: %1$s</string>
-    <string name="vod_xmb_search_section">%1$s (%2$s)</string>
-    <string name="vod_xmb_no_recordings">Nicio înregistrare încă. Ține apăsat OK pe un canal din TV live pentru a-l înregistra.</string>
     <string name="vod_continue_watching">Continuă vizionarea</string>
     <string name="vod_updating_movies">Se actualizează filmele…</string>
     <string name="vod_updating_series">Se actualizează serialele…</string>

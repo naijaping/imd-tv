@@ -6,8 +6,6 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.data.settings.AppSettings
 import org.imdtv.iptvtv.ui.theme.LocalTheme
-import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
-import org.imdtv.iptvtv.ui.theme.glass
 import org.imdtv.iptvtv.ui.theme.themeBackground
 
 import androidx.activity.compose.BackHandler
@@ -185,7 +183,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
         Row(Modifier.fillMaxSize().padding(48.dp).nestedScroll(scrollWatch), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             // Scrolls: Xcube's short frame clipped the last group (About).
-            Column(Modifier.width(260.dp).glass().padding(if (LocalGlassBackdrop.current != null) 12.dp else 0.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.width(260.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.set_b_settings), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(bottom = 16.dp))
                 SettingsGroup.entries.forEach { g ->
                     FocusBox(
@@ -202,7 +200,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     }
                 }
             }
-            val pane = Modifier.weight(1f).glass().padding(if (LocalGlassBackdrop.current != null) 16.dp else 0.dp).onFocusChanged { inRows = it.hasFocus; if (it.hasFocus) parked = false }
+            val pane = Modifier.weight(1f).onFocusChanged { inRows = it.hasFocus; if (it.hasFocus) parked = false }
                     // Enter on the first row; Up/Down past the ends stay put instead of jumping into the group list.
                     .focusProperties {
                         enter = { enterTarget.value ?: rowsFocus }

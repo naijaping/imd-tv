@@ -139,7 +139,7 @@ fun PlusGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
             }
             }
         }
-        Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.NONE,
+        Preview(vm, visible = state.previewing, screen = screen,
             modifier = Modifier.align(Alignment.TopEnd).padding(top = 46.dp, end = 40.dp).size(300.dp, 169.dp).background(Color.Black))
 
         if (rail?.isEmpty() == true) {

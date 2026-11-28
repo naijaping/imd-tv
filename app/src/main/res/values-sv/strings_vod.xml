@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vod_nav_search">Sök</string>
-    <string name="vod_nav_live">Live-TV</string>
-    <string name="vod_nav_movies">Filmer</string>
-    <string name="vod_nav_series">Serier</string>
-    <string name="vod_nav_recordings">Inspelningar</string>
-    <string name="vod_nav_settings">Inställningar</string>
 
     <string name="vod_retro_tab_search">SÖK</string>
     <string name="vod_retro_tab_guide">TV-GUIDE</string>
@@ -19,15 +13,6 @@
     <string name="vod_retro_select">SELECT</string>
     <string name="vod_retro_to_view">" för att visa"</string>
 
-    <string name="vod_xcube_blade_search">sök</string>
-    <string name="vod_xcube_blade_live">live-tv</string>
-    <string name="vod_xcube_blade_movies">filmer</string>
-    <string name="vod_xcube_blade_series">serier</string>
-    <string name="vod_xcube_blade_recordings">inspelningar</string>
-    <string name="vod_xcube_blade_settings">inställningar</string>
-    <string name="vod_xcube_back">↩ Tillbaka</string>
-    <string name="vod_xcube_select_ok">Välj OK</string>
-    <string name="vod_xcube_blades">◀ blad ▶</string>
 
     <string name="vod_uncategorised">Okategoriserade</string>
     <string name="vod_live_categories_hidden">Alla livekategorier är dolda. Visa dem igen under Inställningar › Kanaler &amp; kategorier.</string>
@@ -36,11 +21,6 @@
     <string name="vod_all_series">Alla serier</string>
     <string name="vod_search_in">Sök i %1$s…</string>
     <string name="vod_no_matches">Inga träffar</string>
-    <string name="vod_nothing_here">Inget här</string>
-    <string name="vod_no_channels">Inga kanaler</string>
-    <string name="vod_no_guide_info">Ingen guideinformation</string>
-    <string name="vod_next_programme">Nästa: %1$s %2$s</string>
-    <string name="vod_now_programme">Nu: %1$s %2$s–%3$s</string>
     <string name="vod_cancel">Avbryt</string>
     <string name="vod_ok">OK</string>
     <string name="vod_minutes_short">%1$d min</string>
@@ -58,10 +38,6 @@
     <string name="vod_search_none_found">Inga hittades</string>
     <string name="vod_search_count_of">%1$d av %2$d</string>
     <string name="vod_search_heading">"%1$s  %2$s"</string>
-    <string name="vod_xmb_search">Sök…</string>
-    <string name="vod_xmb_search_query">Sök: %1$s</string>
-    <string name="vod_xmb_search_section">%1$s (%2$s)</string>
-    <string name="vod_xmb_no_recordings">Inga inspelningar ännu. Håll in OK på en kanal i Live-TV för att spela in den.</string>
 
     <string name="vod_continue_watching">Fortsätt titta</string>
     <string name="vod_updating_movies">Uppdaterar filmer…</string>

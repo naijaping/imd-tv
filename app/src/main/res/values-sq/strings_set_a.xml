@@ -32,9 +32,6 @@
     <string name="set_a_theme_celestial_glass">Celestial Glass</string>
     <string name="set_a_theme_celestial_plus">Celestial +</string>
     <string name="set_a_theme_celestial_retro">Celestial Retro</string>
-    <string name="set_a_theme_liquid_glass">Liquid Glass</string>
-    <string name="set_a_theme_xcube">Xcube 360</string>
-    <string name="set_a_theme_gamestation">Gamestation</string>
     <string name="set_a_colour_default">Parazgjedhja</string>
     <string name="set_a_colour_purple">Vjollcë</string>
     <string name="set_a_colour_teal">Gjelbër-blu</string>
@@ -96,7 +93,7 @@
     <string name="set_a_vod_rows_1">1 rresht</string>
     <string name="set_a_title_size">Madhësia e tekstit</string>
     <string name="set_a_multi_line">Emra në disa rreshta</string>
-    <string name="set_a_multi_line_expl">Lejon që emrat e kanaleve dhe titujt e emisioneve të shkojnë në 2 rreshta në program. Në Celestial Glass dhe Liquid Glass kjo kërkon rreshta më të gjatë: 5 kanale në program (ose 6 në Celestial Glass)</string>
+    <string name="set_a_multi_line_expl">Lejon që emrat e kanaleve dhe titujt e emisioneve të shkojnë në 2 rreshta në program. Në Celestial Glass kjo kërkon rreshta më të gjatë: 5 kanale në program (ose 6 në Celestial Glass)</string>
     <string name="set_a_reset_appearance">Rivendos pamjen</string>
     <string name="set_a_reset_appearance_confirm">Shtypni OK përsëri për të kthyer çdo cilësim të Pamjes në parazgjedhje</string>
     <string name="set_a_reset_appearance_expl">Tema, ngjyrat, paraqitja e programit dhe ora kthehen në parazgjedhje</string>

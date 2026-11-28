@@ -6,24 +6,25 @@ import org.imdtv.iptvtv.R
 /** Layout themes (spec §6A); each sub-stage appends its entry, so the drop-down lists only built themes. */
 enum class ThemeId(val label: String, @StringRes val labelRes: Int) {
     CELESTIAL_GLASS("Celestial Glass", R.string.set_a_theme_celestial_glass), CELESTIAL_PLUS("Celestial +", R.string.set_a_theme_celestial_plus),
-    CELESTIAL_RETRO("Celestial Retro", R.string.set_a_theme_celestial_retro), LIQUID_GLASS("Liquid Glass", R.string.set_a_theme_liquid_glass),
-    XCUBE_180("Xcube 360", R.string.set_a_theme_xcube), GAMESTATION("Gamestation", R.string.set_a_theme_gamestation)
+    CELESTIAL_RETRO("Celestial Retro", R.string.set_a_theme_celestial_retro),
+    // Liquid Glass, Xcube 360 and Gamestation were removed: a box set to one reads as Celestial Glass (themeIdOf).
 }
 
-/** A stored theme name this build doesn't know (old SKY_GLASS/MIDNIGHT…, or a newer build's theme) reads as the default. */
+/** A stored theme name this build doesn't know (old SKY_GLASS/MIDNIGHT…, a removed LIQUID_GLASS/XCUBE_180/GAMESTATION, or a
+ *  newer build's theme) reads as the default. */
 fun themeIdOf(stored: String?): ThemeId = ThemeId.entries.find { it.name == stored } ?: ThemeId.CELESTIAL_GLASS
 
 /**
- * Background colour for Celestial Glass and Liquid Glass (Appearance › Theme colour). ARGB stops: [glass] is Celestial
- * Glass's dark→light gradient, [liquid] Liquid Glass's backdrop gradient. DEFAULT keeps each theme's own colours.
+ * Background colour for Celestial Glass (Appearance › Theme colour). ARGB stops: [glass] is its dark→light gradient.
+ * DEFAULT keeps the theme's own colours.
  */
-enum class ThemeColour(val label: String, @StringRes val labelRes: Int, val glass: List<Long>, val liquid: List<Long>) {
-    DEFAULT("Default", R.string.set_a_colour_default, listOf(0xFF0A1753, 0xFF1A39A6, 0xFF3459CA), listOf(0xFF0FB5BA, 0xFF7A3CF0)),
-    PURPLE("Purple", R.string.set_a_colour_purple, listOf(0xFF22104F, 0xFF4B21A0, 0xFF6E45C8), listOf(0xFF9B3CF0, 0xFFF03C9B)),
-    TEAL("Teal", R.string.set_a_colour_teal, listOf(0xFF06323A, 0xFF0D6F7A, 0xFF1C9AA0), listOf(0xFF0FB5BA, 0xFF0F5FBA)),
-    GREEN("Green", R.string.set_a_colour_green, listOf(0xFF0A3318, 0xFF1A6E35, 0xFF2F9752), listOf(0xFF2FBF71, 0xFF0F9AB5)),
-    RED("Red", R.string.set_a_colour_red, listOf(0xFF420A12, 0xFF8C1A2A, 0xFFB43544), listOf(0xFFF0563C, 0xFFB03CF0)),
-    GRAPHITE("Graphite", R.string.set_a_colour_graphite, listOf(0xFF12151C, 0xFF29303B, 0xFF444E5E), listOf(0xFF5A6478, 0xFF262B38)),
+enum class ThemeColour(val label: String, @StringRes val labelRes: Int, val glass: List<Long>) {
+    DEFAULT("Default", R.string.set_a_colour_default, listOf(0xFF0A1753, 0xFF1A39A6, 0xFF3459CA)),
+    PURPLE("Purple", R.string.set_a_colour_purple, listOf(0xFF22104F, 0xFF4B21A0, 0xFF6E45C8)),
+    TEAL("Teal", R.string.set_a_colour_teal, listOf(0xFF06323A, 0xFF0D6F7A, 0xFF1C9AA0)),
+    GREEN("Green", R.string.set_a_colour_green, listOf(0xFF0A3318, 0xFF1A6E35, 0xFF2F9752)),
+    RED("Red", R.string.set_a_colour_red, listOf(0xFF420A12, 0xFF8C1A2A, 0xFFB43544)),
+    GRAPHITE("Graphite", R.string.set_a_colour_graphite, listOf(0xFF12151C, 0xFF29303B, 0xFF444E5E)),
 }
 
 enum class AudioDecoder { HARDWARE, SOFTWARE }
@@ -121,7 +122,7 @@ data class AppSettings(
     /** Channel names lose superscript / circled letters and symbols (ᴿᴬᵂ, ⓋⒾⓅ, ◉). */
     val removeNameSymbols: Boolean = false,
     val themeColour: ThemeColour = ThemeColour.DEFAULT,
-    /** Celestial Glass / Liquid Glass: near-black versions of the theme colour. */
+    /** Celestial Glass: near-black versions of the theme colour. */
     val themeDark: Boolean = false,
     /** The clock at the top of the screen. */
     val showDateTime: Boolean = true,
@@ -151,7 +152,7 @@ data class AppSettings(
     val showPing: Boolean = false,
     /** The "Recently watched" category in the TV guide. */
     val showRecent: Boolean = true,
-    /** Channel rows the Celestial/Liquid Glass guide shows: one of [guideRowChoices] for the header size. */
+    /** Channel rows the Celestial Glass guide shows: one of [guideRowChoices] for the header size. */
     val guideRows: Int = 5,
     /** Channel names and programme titles may wrap onto 2 lines in the guide grid. */
     val multiLineGuide: Boolean = false,
@@ -214,7 +215,7 @@ data class AppSettings(
     val showLiveIndicator: Boolean = true,
     /** Settings › Addons: play the first playable stream (best add-on first) instead of showing the list. Not backed up. */
     val autoPlayFirstStream: Boolean = false,
-    /** Celestial/Liquid Glass guide, top left: a copy of the chosen image in app storage (BrandLogo); null = the app's logo. Not backed up: per box. */
+    /** Celestial Glass guide, top left: a copy of the chosen image in app storage (BrandLogo); null = the app's logo. Not backed up: per box. */
     val brandLogoPath: String? = null,
     /** The address [brandLogoPath] was downloaded from (Logo image URL); null when it came from a file or is the default. */
     val brandLogoUrl: String? = null,
@@ -250,9 +251,8 @@ data class AppSettings(
 
     /** Header size change: Channels in guide follows, so the guide keeps about the same row height. */
     fun withHeader(h: HeaderSize): AppSettings {
-        val liquid = theme == ThemeId.LIQUID_GLASS
-        val n = Math.round(guideRows / headerRowFactor(headerSize, liquid) * headerRowFactor(h, liquid))
-        val choices = guideRowChoices(h, liquid)
+        val n = Math.round(guideRows / headerRowFactor(headerSize) * headerRowFactor(h))
+        val choices = guideRowChoices(h)
         return copy(headerSize = h, guideRows = n.coerceIn(choices.first(), choices.last()))
     }
 
@@ -292,18 +292,18 @@ val GUIDE_ROWS = listOf(5, 6, 7, 8, 9)
 
 /**
  * How many more rows a header size fits than Large, on a 540dp-tall TV (1080p): the grid starts [shift] higher
- * (LiveGuideScreen: grid top 306dp Glass / 334dp Liquid, 12dp foot).
+ * (LiveGuideScreen: grid top 306dp, 12dp foot).
  */
-fun headerRowFactor(h: HeaderSize, liquid: Boolean): Float {
-    val area = 540f - (if (liquid) 334f else 306f) - 12f
+fun headerRowFactor(h: HeaderSize): Float {
+    val area = 540f - 306f - 12f
     return (area + headerShiftDp(h)) / area
 }
 
 fun headerShiftDp(h: HeaderSize) = when (h) { HeaderSize.LARGE -> 0f; HeaderSize.MEDIUM -> 70f; HeaderSize.SMALL -> 130f }
 
 /** Large's 5–9 rows, scaled to the header size (e.g. Small in Celestial Glass: 8–14). */
-fun guideRowChoices(h: HeaderSize, liquid: Boolean): List<Int> =
-    headerRowFactor(h, liquid).let { f -> (Math.round(GUIDE_ROWS.first() * f)..Math.round(GUIDE_ROWS.last() * f)).toList() }
+fun guideRowChoices(h: HeaderSize): List<Int> =
+    headerRowFactor(h).let { f -> (Math.round(GUIDE_ROWS.first() * f)..Math.round(GUIDE_ROWS.last() * f)).toList() }
 
 /** The Subtitle language choices besides "TV language" (ISO 639-1); shown sorted by display name. */
 val SUBTITLE_LANGUAGES = listOf("ar", "bg", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "he", "hi", "hr",

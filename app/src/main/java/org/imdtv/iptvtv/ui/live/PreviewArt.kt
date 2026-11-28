@@ -62,7 +62,7 @@ internal fun guideArt(vm: LiveViewModel): HeroArt? {
 }
 
 /**
- * The empty preview of the Plus, Xcube and Gamestation guides (nothing playing): the highlighted channel's art (the
+ * The empty preview of the Plus guide (nothing playing): the highlighted channel's art (the
  * hero window's own, HeroArtView) after [ART_DEBOUNCE_MS] of rest, dimmed towards their header text and guide.
  * Coil cancels a request whose image leaves the screen and caches the rest (memory and disk).
  */

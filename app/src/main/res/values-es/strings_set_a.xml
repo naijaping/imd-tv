@@ -31,9 +31,6 @@
     <string name="set_a_theme_celestial_glass">Celestial Glass</string>
     <string name="set_a_theme_celestial_plus">Celestial +</string>
     <string name="set_a_theme_celestial_retro">Celestial Retro</string>
-    <string name="set_a_theme_liquid_glass">Liquid Glass</string>
-    <string name="set_a_theme_xcube">Xcube 360</string>
-    <string name="set_a_theme_gamestation">Gamestation</string>
     <string name="set_a_colour_default">Predeterminado</string>
     <string name="set_a_colour_purple">Morado</string>
     <string name="set_a_colour_teal">Verde azulado</string>
@@ -95,7 +92,7 @@
     <string name="set_a_vod_rows_1">1 fila</string>
     <string name="set_a_title_size">Tamaño del texto</string>
     <string name="set_a_multi_line">Nombres en varias líneas</string>
-    <string name="set_a_multi_line_expl">Permite que los nombres de canales y títulos de programas ocupen 2 líneas en la guía. En Celestial Glass y Liquid Glass esto requiere filas más altas: 5 canales en la guía (o 6 en Celestial Glass)</string>
+    <string name="set_a_multi_line_expl">Permite que los nombres de canales y títulos de programas ocupen 2 líneas en la guía. En Celestial Glass esto requiere filas más altas: 5 canales en la guía (o 6 en Celestial Glass)</string>
     <string name="set_a_reset_appearance">Restablecer apariencia</string>
     <string name="set_a_reset_appearance_confirm">Pulsa OK de nuevo para devolver todos los ajustes de apariencia a sus valores predeterminados</string>
     <string name="set_a_reset_appearance_expl">Tema, colores, diseño de la guía y reloj a sus valores predeterminados</string>

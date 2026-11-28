@@ -31,9 +31,6 @@
     <string name="set_a_theme_celestial_glass">Celestial Glass</string>
     <string name="set_a_theme_celestial_plus">Celestial +</string>
     <string name="set_a_theme_celestial_retro">Celestial Retro</string>
-    <string name="set_a_theme_liquid_glass">Liquid Glass</string>
-    <string name="set_a_theme_xcube">Xcube 360</string>
-    <string name="set_a_theme_gamestation">Gamestation</string>
     <string name="set_a_colour_default">Standard</string>
     <string name="set_a_colour_purple">Lila</string>
     <string name="set_a_colour_teal">Blågrön</string>
@@ -95,7 +92,7 @@
     <string name="set_a_vod_rows_1">1 rad</string>
     <string name="set_a_title_size">Textstorlek</string>
     <string name="set_a_multi_line">Flerradiga namn</string>
-    <string name="set_a_multi_line_expl">Låt kanalnamn och programtitlar brytas över 2 rader i guiden. I Celestial Glass och Liquid Glass krävs högre rader: 5 kanaler i guiden (eller 6 i Celestial Glass)</string>
+    <string name="set_a_multi_line_expl">Låt kanalnamn och programtitlar brytas över 2 rader i guiden. I Celestial Glass krävs högre rader: 5 kanaler i guiden (eller 6 i Celestial Glass)</string>
     <string name="set_a_reset_appearance">Återställ utseende</string>
     <string name="set_a_reset_appearance_confirm">Tryck på OK igen för att återställa alla utseendeinställningar till standard</string>
     <string name="set_a_reset_appearance_expl">Tema, färger, guidens layout och klocka tillbaka till standard</string>

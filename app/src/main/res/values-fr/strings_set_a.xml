@@ -31,9 +31,6 @@
     <string name="set_a_theme_celestial_glass">Celestial Glass</string>
     <string name="set_a_theme_celestial_plus">Celestial +</string>
     <string name="set_a_theme_celestial_retro">Celestial Retro</string>
-    <string name="set_a_theme_liquid_glass">Liquid Glass</string>
-    <string name="set_a_theme_xcube">Xcube 360</string>
-    <string name="set_a_theme_gamestation">Gamestation</string>
     <string name="set_a_colour_default">Par défaut</string>
     <string name="set_a_colour_purple">Violet</string>
     <string name="set_a_colour_teal">Sarcelle</string>
@@ -95,7 +92,7 @@
     <string name="set_a_vod_rows_1">1 ligne</string>
     <string name="set_a_title_size">Taille du texte</string>
     <string name="set_a_multi_line">Noms sur plusieurs lignes</string>
-    <string name="set_a_multi_line_expl">Permet aux noms de chaînes et aux titres de programmes de passer sur 2 lignes dans le guide. Dans Celestial Glass et Liquid Glass, cela demande des lignes plus hautes : 5 chaînes dans le guide (ou 6 dans Celestial Glass)</string>
+    <string name="set_a_multi_line_expl">Permet aux noms de chaînes et aux titres de programmes de passer sur 2 lignes dans le guide. Dans Celestial Glass, cela demande des lignes plus hautes : 5 chaînes dans le guide (ou 6 dans Celestial Glass)</string>
     <string name="set_a_reset_appearance">Réinitialiser l\'apparence</string>
     <string name="set_a_reset_appearance_confirm">Appuyez de nouveau sur OK pour remettre tous les réglages d\'apparence par défaut</string>
     <string name="set_a_reset_appearance_expl">Thème, couleurs, disposition du guide et horloge par défaut</string>

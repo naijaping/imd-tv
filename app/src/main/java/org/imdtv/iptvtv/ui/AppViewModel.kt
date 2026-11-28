@@ -75,9 +75,8 @@ fun startsOnHome(s: AppSettings) = when (s.startScreen) {
     org.imdtv.iptvtv.data.settings.StartScreen.LAST -> s.lastStartHome
 }
 
-/** The themes with the top menu that has Home (Glass, Liquid, Plus); the others have their own menus. */
-fun hasHome(theme: org.imdtv.iptvtv.data.settings.ThemeId) = theme != org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_RETRO &&
-    theme != org.imdtv.iptvtv.data.settings.ThemeId.XCUBE_180 && theme != org.imdtv.iptvtv.data.settings.ThemeId.GAMESTATION
+/** The themes with the top menu that has Home (Glass, Plus); Retro has its own menus. */
+fun hasHome(theme: org.imdtv.iptvtv.data.settings.ThemeId) = theme != org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_RETRO
 
 data class FormState(val busy: Boolean = false, val error: String? = null, val result: String? = null, val progress: String? = null)
 

@@ -209,10 +209,6 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     var guidePos: GuidePos? = null
     /** Celestial Retro: the guide is open (else its category menu shows). Kept here so full screen and back returns to it. */
     var retroGuideOpen by androidx.compose.runtime.mutableStateOf(false)
-    /** Gamestation: where the XMB is (column, item, open folder). Kept here so full screen, detail and Settings return to it. */
-    var xmb by androidx.compose.runtime.mutableStateOf(org.imdtv.iptvtv.ui.xmb.XmbState())
-    /** Gamestation has opened at the playing channel once (or the user moved first). */
-    var xmbRestored = false
 
     init {
         viewModelScope.launch {
@@ -243,7 +239,6 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         guidePos = null
         leavePast()
         retroGuideOpen = false
-        xmb = org.imdtv.iptvtv.ui.xmb.XmbState()
     }
 
     fun select(e: RailEntry) {
@@ -784,7 +779,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         /** Category lists kept for the panel's instant preview: about 3 MB of channel rows at most. */
         const val LISTING_CACHE_ROWS = 6_000
         const val HALF_HOUR = 30 * 60_000L
-        const val WINDOW = 5 * HALF_HOUR // the widest guide (Glass, Liquid: 2½ hours)
+        const val WINDOW = 5 * HALF_HOUR // the widest guide (Glass: 2½ hours)
         const val MAX_SHIFT = 7 * 48 // 7 days of half-hours
         const val DAY = 86_400_000L
     }

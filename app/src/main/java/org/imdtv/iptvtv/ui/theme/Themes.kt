@@ -34,12 +34,6 @@ fun colorsOf(id: ThemeId, colour: ThemeColour = ThemeColour.DEFAULT, dark: Boole
             base.copy(bg = listOf(d, m, l), cell = lerp(l, Color.White, .08f).copy(alpha = .55f), cellDim = l.copy(alpha = .35f),
                 panel = lerp(d, Color.Black, .25f).copy(alpha = .94f), onFocus = d, vodBg = lerp(d, Color.Black, .1f), vodCard = lerp(d, m, .35f))
         }
-        ThemeId.LIQUID_GLASS -> {
-            val bg = colour.liquid.map { themeStop(it, dark) }
-            // Dark: the Movies hero fades into vodBg, so the light theme's indigo would show as a bright band; use the
-            // middle of the dark backdrop instead.
-            if (dark) base.copy(bg = bg, vodBg = lerp(bg[0], bg[1], .5f)) else base.copy(bg = bg)
-        }
         else -> base
     }
 }
@@ -66,27 +60,6 @@ private fun baseColors(id: ThemeId): ThemeColors = when (id) {
         focus = Color(0xFFFFCC33), onFocus = Color(0xFF15257A), accent = Color(0xFFE5A00D),
         text = Color.White, muted = Color(0xFF8FA6D9), vodBg = Color(0xFF15257A), vodCard = Color(0xFF1F3FBF),
     )
-    // Spec §6A.6: tints over a sharp teal-to-violet backdrop; panels are glass (see Glass.kt).
-    ThemeId.LIQUID_GLASS -> ThemeColors(
-        bg = listOf(Color(0xFF0FB5BA), Color(0xFF7A3CF0)),
-        panel = Color(0x2EFFFFFF), cell = Color(0x26FFFFFF), cellDim = Color(0x1AFFFFFF),
-        focus = Color(0xE6FFFFFF), onFocus = Color(0xFF1A1440), accent = Color(0xFFFFB347),
-        text = Color.White, muted = Color(0xB3FFFFFF), vodBg = Color(0xFF2A2A6A), vodCard = Color(0x26FFFFFF),
-    )
-    // Spec §6A.7: green blade, silver side blades (drawn in XcubeFrame), pale-green glossy focus.
-    ThemeId.XCUBE_180 -> ThemeColors(
-        bg = listOf(Color(0xFF2E8B1E), Color(0xFF5DBB3A), Color(0xFF7BD34A)),
-        panel = Color(0xCC1F6A14), cell = Color(0x00000000), cellDim = Color(0x26FFFFFF),
-        focus = Color(0xFFE8F5D8), onFocus = Color(0xFF1A3A0E), accent = Color(0xFFE9D58A),
-        text = Color.White, muted = Color(0xCCFFFFFF), vodBg = Color(0xFF2E8B1E), vodCard = Color(0x33FFFFFF),
-    )
-    // Spec §6A.8: deep blue, white text that glows when focused; no cell boxes.
-    ThemeId.GAMESTATION -> ThemeColors(
-        bg = listOf(Color(0xFF0B2A5A), Color(0xFF0E5C8C)),
-        panel = Color(0xF00B2A5A), cell = Color(0x26FFFFFF), cellDim = Color(0x14FFFFFF),
-        focus = Color.White, onFocus = Color(0xFF0B2A5A), accent = Color(0xFF99D9FF),
-        text = Color.White, muted = Color(0x8CFFFFFF), vodBg = Color(0xFF0B2A5A), vodCard = Color(0x26FFFFFF),
-    )
 }
 
 data class Theme(val id: ThemeId, val colors: ThemeColors)
@@ -95,8 +68,8 @@ fun themeOf(id: ThemeId, colour: ThemeColour = ThemeColour.DEFAULT, dark: Boolea
 
 val LocalTheme = staticCompositionLocalOf { themeOf(ThemeId.CELESTIAL_GLASS) }
 
-/** Celestial Glass and Liquid Glass use Inter (the website's font); the other themes keep the TV's default font. */
-fun usesInter(id: ThemeId) = id == ThemeId.CELESTIAL_GLASS || id == ThemeId.LIQUID_GLASS
+/** Celestial Glass uses Inter (the website's font); the other themes keep the TV's default font. */
+fun usesInter(id: ThemeId) = id == ThemeId.CELESTIAL_GLASS
 
 /** Inter, one variable font file at the weights the app uses. */
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)

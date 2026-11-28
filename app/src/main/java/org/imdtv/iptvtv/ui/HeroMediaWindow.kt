@@ -62,7 +62,6 @@ import org.imdtv.iptvtv.data.db.ChannelEntity
 import org.imdtv.iptvtv.data.logos.shownLogos
 import org.imdtv.iptvtv.data.settings.LogoKind
 import org.imdtv.iptvtv.player.PlayerManager
-import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 import org.imdtv.iptvtv.ui.theme.themeBackground
 
@@ -125,31 +124,13 @@ fun HeroMediaWindow(
 }
 
 /**
- * The window's left and bottom edges fading into the screen's background ([screenBackground]): the theme colour, or the
- * matching patch of the Liquid Glass backdrop. Static, so it's drawn once per size and position.
+ * The window's left and bottom edges fading into the screen's background ([screenBackground]), the theme colour.
  */
 @Composable
 private fun HeroFade(modifier: Modifier) {
     val bg = LocalTheme.current.colors.vodBg
-    val backdrop = LocalGlassBackdrop.current
-    if (backdrop == null) {
-        Box(modifier.background(Brush.horizontalGradient(0f to bg, .25f to bg.copy(alpha = .8f), .6f to bg.copy(alpha = .15f), 1f to Color.Transparent)))
-        Box(modifier.background(Brush.verticalGradient(.45f to Color.Transparent, .8f to bg.copy(alpha = .7f), 1f to bg)))
-        return
-    }
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    Box(modifier.onGloballyPositioned { origin = it.positionInRoot() }.drawWithCache {
-        val at = origin
-        fun faded(mask: Brush): ImageBitmap = ImageBitmap(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)).also { img ->
-            CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(img), size) {
-                translate(-at.x, -at.y) { drawImage(backdrop.sharp) }
-                drawRect(mask, blendMode = BlendMode.DstIn)
-            }
-        }
-        val left = faded(Brush.horizontalGradient(0f to Color.Black, .25f to Color.Black.copy(alpha = .8f), .6f to Color.Black.copy(alpha = .15f), 1f to Color.Transparent))
-        val bottom = faded(Brush.verticalGradient(.45f to Color.Transparent, .8f to Color.Black.copy(alpha = .7f), 1f to Color.Black))
-        onDrawBehind { drawImage(left); drawImage(bottom) }
-    })
+    Box(modifier.background(Brush.horizontalGradient(0f to bg, .25f to bg.copy(alpha = .8f), .6f to bg.copy(alpha = .15f), 1f to Color.Transparent)))
+    Box(modifier.background(Brush.verticalGradient(.45f to Color.Transparent, .8f to bg.copy(alpha = .7f), 1f to bg)))
 }
 
 /** Where the art's own content sits: right of centre and a little high, the window's clearest part. */
@@ -193,5 +174,5 @@ private fun Names(name: String, title: String?, modifier: Modifier, nameSp: Int,
     }
 }
 
-/** The page background of Home and the TV guide (one look): the Liquid Glass backdrop when there is one, else the theme colour. */
+/** The page background of Home and the TV guide (one look): the theme colour. */
 fun Modifier.screenBackground(): Modifier = composed { themeBackground(LocalTheme.current.colors.vodBg) }

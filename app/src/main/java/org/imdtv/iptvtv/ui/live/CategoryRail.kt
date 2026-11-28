@@ -3,8 +3,6 @@ package org.imdtv.iptvtv.ui.live
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
-import org.imdtv.iptvtv.ui.theme.glass
-import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import org.imdtv.iptvtv.ui.theme.LocalTheme
@@ -92,8 +90,7 @@ internal fun Rail(
     }
     Column(
         Modifier.fillMaxHeight().width(260.dp)
-            .then(if (LocalGlassBackdrop.current != null) Modifier.glass(RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp))
-                else Modifier.shadow(30.dp).background(LocalTheme.current.colors.panel))
+            .shadow(30.dp).background(LocalTheme.current.colors.panel)
             .padding(horizontal = 20.dp, vertical = 35.dp)
             .onFocusChanged { onFocus(it.hasFocus) }
             .keepsFocus() // Up on the first category / Down on the last stay put (no wrap, as the guide's rows)

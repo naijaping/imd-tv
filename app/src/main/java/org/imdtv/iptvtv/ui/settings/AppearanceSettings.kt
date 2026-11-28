@@ -57,7 +57,7 @@ import org.imdtv.iptvtv.data.settings.MenuDim
 import org.imdtv.iptvtv.data.settings.ThemeId
 import org.imdtv.iptvtv.data.settings.TitleSize
 
-private fun AppSettings.glass() = theme == ThemeId.CELESTIAL_GLASS || theme == ThemeId.LIQUID_GLASS
+private fun AppSettings.glass() = theme == ThemeId.CELESTIAL_GLASS
 
 /** Appearance › App: theme, its colour and mode, Date and time ›, Reset appearance. */
 @Composable
@@ -91,7 +91,7 @@ fun AppearanceLiveRows(vm: SettingsViewModel, first: FocusRequester) {
     // Scrolls: with the header sizes and Brand logo the page is taller than the screen, and focus only moves to rows it can show.
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
     if (s.glass()) {
-        val rowChoices = guideRowChoices(s.headerSize, s.theme == ThemeId.LIQUID_GLASS)
+        val rowChoices = guideRowChoices(s.headerSize)
         ChoiceRow(stringResource(R.string.set_a_guide_rows), stringResource(R.string.set_a_guide_rows_expl), rowChoices, s.guideRows, { "$it" }, f, default = rowChoices.first()) { n -> vm.update { it.copy(guideRows = n) } }
         ChoiceRow(stringResource(R.string.set_a_header_size), stringResource(R.string.set_a_header_size_expl), HeaderSize.entries, s.headerSize, { stringResource(it.labelRes) }, default = AppSettings().headerSize) { h -> vm.update { it.withHeader(h) } }
         // (Preview fade is gone from here: the guide's window is Home's, always faded into the background.)

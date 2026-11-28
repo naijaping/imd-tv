@@ -4,7 +4,6 @@ import org.imdtv.iptvtv.ui.hasCatchUp
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
-import org.imdtv.iptvtv.ui.theme.glass
 import org.imdtv.iptvtv.data.settings.ThemeId
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 
@@ -90,10 +89,7 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 26.dp))
 
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
-            // Liquid Glass: the info sits on smoked glass (spec §6A.6); other themes keep the plain scrim.
-            val liquid = LocalTheme.current.id == ThemeId.LIQUID_GLASS
-            Row(if (liquid) Modifier.padding(horizontal = 36.dp).glass(RoundedCornerShape(14.dp), smoked = true).padding(12.dp)
-                else Modifier.padding(horizontal = 48.dp), verticalAlignment = Alignment.Top) {
+            Row(Modifier.padding(horizontal = 48.dp), verticalAlignment = Alignment.Top) {
                 Box(Modifier.size(84.dp, 60.dp).clip(RoundedCornerShape(4.dp)).background(Color(0x33FFFFFF)), contentAlignment = Alignment.Center) {
                     ChannelLogo(ch, logoSource, Modifier.fillMaxSize().padding(6.dp), fontSize = 18.sp)
                 }
@@ -172,9 +168,7 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
 @Composable
 private fun OverlayCard(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable (Boolean) -> Unit) {
     FocusBox(onClick = onClick, modifier = modifier.width(190.dp).fillMaxHeight()) { f ->
-        val smoked = !f && LocalTheme.current.id == ThemeId.LIQUID_GLASS
-        Box(Modifier.fillMaxSize().then(if (smoked) Modifier.glass(RoundedCornerShape(6.dp), smoked = true)
-            else Modifier.clip(RoundedCornerShape(6.dp)).background(if (f) LocalTheme.current.colors.focus else Color(0x33FFFFFF)))) { content(f) }
+        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(if (f) LocalTheme.current.colors.focus else Color(0x33FFFFFF))) { content(f) }
     }
 }
 
