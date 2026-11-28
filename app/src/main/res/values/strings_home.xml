@@ -42,4 +42,5 @@
     <string name="set_h_clear_recent">Clear recent channels</string>
     <string name="set_h_clear_recent_expl">Also empties the TV guide\'s Recently watched</string>
     <string name="home_empty">Start watching to see your channels and shows here</string>
+    <string name="home_now_playing">Now playing: %1$s</string>
 </resources>

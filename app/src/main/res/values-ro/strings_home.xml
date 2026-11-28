@@ -42,4 +42,5 @@
     <string name="set_h_clear_recent">Golește canalele recente</string>
     <string name="set_h_clear_recent_expl">Golește și Vizionate recent din ghid</string>
     <string name="home_empty">Începe să urmărești ca să vezi aici canalele și emisiunile tale</string>
+    <string name="home_now_playing">Rulează acum: %1$s</string>
 </resources>

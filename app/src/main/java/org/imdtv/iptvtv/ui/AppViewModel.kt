@@ -135,7 +135,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (t == Tab.SETTINGS) { push(Screen.Settings()); return }
         // OK on the tab already showing (Live while on Live): nothing at all, no reload, no stopping the preview.
         if (tabShowing(t, tab.value, stack.value)) return
-        if (t != Tab.LIVE) player.stop() // the live preview shouldn't keep playing behind Movies/Series
+        // The live preview shouldn't keep playing behind Movies/Series; Home shows it in its window, so it carries on there.
+        if (t != Tab.LIVE && t != Tab.HOME) player.stop()
         tab.value = t
         stack.value = listOf(tabRoot(t))
         // Start screen › Last used: Home or the TV guide, whichever was opened last.

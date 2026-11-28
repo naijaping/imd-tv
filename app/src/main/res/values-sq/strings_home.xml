@@ -42,4 +42,5 @@
     <string name="set_h_clear_recent">Pastro kanalet e fundit</string>
     <string name="set_h_clear_recent_expl">Pastron edhe Të shikuara së fundmi në program</string>
     <string name="home_empty">Fillo të shikosh që të shohësh këtu kanalet dhe emisionet e tua</string>
+    <string name="home_now_playing">Po luhet: %1$s</string>
 </resources>

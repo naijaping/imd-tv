@@ -42,4 +42,5 @@
     <string name="set_h_clear_recent">Svuota i canali recenti</string>
     <string name="set_h_clear_recent_expl">Svuota anche Visti di recente nella guida</string>
     <string name="home_empty">Inizia a guardare per vedere qui i tuoi canali e programmi</string>
+    <string name="home_now_playing">In riproduzione: %1$s</string>
 </resources>

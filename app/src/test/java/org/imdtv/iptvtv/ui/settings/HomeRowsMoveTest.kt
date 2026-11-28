@@ -11,6 +11,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
@@ -108,5 +110,54 @@ class HomeRowsMoveTest {
         assertTrue("focus left the rows: ${focused()}", focused().contains(cont))
         press(Key.DirectionDown); settle()
         assertEquals(listOf("RECENT_CHANNELS", "CONTINUE"), order().take(2))
+    }
+
+    /** The focused row is inside the window (not scrolled out of sight). */
+    private fun assertOnScreen(where: String) {
+        val b = rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Focused, true)).getUnclippedBoundsInRoot()
+        assertTrue("$where: focused row off screen ${b.top}..${b.bottom}", b.top.value >= -1f && b.bottom.value <= 541f)
+    }
+
+    /** The list is longer than the screen: the last row goes all the way to the top and back, focus on it at every step. */
+    @Test fun bottomToTopAndBack() {
+        val vm = SettingsViewModel(app)
+        rule.setContent { SettingsScreen(vm, {}, {}, {}, {}, initialGroup = SettingsGroup.HOME) }
+        settle()
+        val sport = rule.activity.getString(HomeRow.SPORT_ON_NOW.labelRes)
+        val moves = rule.onAllNodesWithText(rule.activity.getString(org.imdtv.iptvtv.R.string.set_h_move))
+        moves[moves.fetchSemanticsNodes().size - 1].performSemanticsAction(SemanticsActions.RequestFocus)
+        settle()
+        press(Key.DirectionCenter); settle()
+        val n = HomeRow.entries.size
+        for (step in 1 until n) {
+            press(Key.DirectionUp); settle()
+            assertEquals("step $step", n - 1 - step, order().indexOf("SPORT_ON_NOW"))
+            assertTrue("step $step focus: ${focused()}", focused().contains(sport))
+            assertOnScreen("up $step")
+        }
+        press(Key.DirectionUp); settle() // at the top: stays, keeps focus
+        assertEquals("SPORT_ON_NOW", order().first()); assertTrue(focused(), focused().contains(sport))
+        for (step in 1 until n) { press(Key.DirectionDown); settle(); assertTrue("down $step focus: ${focused()}", focused().contains(sport)); assertOnScreen("down $step") }
+        assertEquals("SPORT_ON_NOW", order().last())
+        press(Key.DirectionCenter); settle()
+        assertTrue(focused(), focused().contains(sport))
+    }
+
+    /** Settings › Top menu: the last item to the top and back, focused and on screen at every step. */
+    @Test fun topMenuBottomToTopAndBack() {
+        val vm = SettingsViewModel(app)
+        rule.setContent { SettingsScreen(vm, {}, {}, {}, {}, initialGroup = SettingsGroup.TOP_MENU) }
+        settle()
+        val ids = { runBlocking { org.imdtv.iptvtv.data.settings.TopMenu.normalized(app.container.settings.settings.first().topMenu, org.imdtv.iptvtv.ui.Tab.entries.map { it.name }).map { it.id } } }
+        val n = ids().size
+        rule.onAllNodes(androidx.compose.ui.test.hasText("$n.")).onFirst().performSemanticsAction(SemanticsActions.RequestFocus)
+        settle()
+        val last = ids().last()
+        press(Key.DirectionCenter); settle() // OK on the item picks it up
+        for (step in 1 until n) { press(Key.DirectionUp); settle(); assertEquals("up $step", n - 1 - step, ids().indexOf(last)); assertOnScreen("top menu up $step") }
+        assertEquals(last, ids().first())
+        for (step in 1 until n) { press(Key.DirectionDown); settle(); assertOnScreen("top menu down $step") }
+        assertEquals(last, ids().last())
+        press(Key.DirectionCenter); settle()
     }
 }

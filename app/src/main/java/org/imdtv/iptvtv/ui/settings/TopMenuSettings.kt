@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package org.imdtv.iptvtv.ui.settings
 
 import androidx.activity.compose.BackHandler
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -66,9 +68,13 @@ fun TopMenuRows(vm: SettingsViewModel, first: Modifier) {
     var renaming by remember { mutableStateOf<String?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
     val movingFocus = remember { FocusRequester() }
+    // Kept in view as it moves (moved by a key, not a focus move, nothing else scrolls to it).
+    val movingView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
     BackHandler(enabled = moving != null) { save(before); moving = null; draft = null }
     // The moved item keeps focus as it changes place.
-    LaunchedEffect(moving, items.indexOfFirst { it.id == moving }) { if (moving != null) { withFrameNanos { }; runCatching { movingFocus.requestFocus() } } }
+    LaunchedEffect(moving, items.indexOfFirst { it.id == moving }) {
+        if (moving != null) { withFrameNanos { }; runCatching { movingFocus.requestFocus() }; runCatching { movingView.bringIntoView() } }
+    }
 
     Text(stringResource(R.string.set_e_intro), fontSize = 13.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(bottom = 4.dp))
     SettingRow(stringResource(R.string.set_e_all_named), stringResource(R.string.set_e_all_named_expl), null, first) { save(items.map { it.copy(iconOnly = false) }) }
@@ -83,7 +89,7 @@ fun TopMenuRows(vm: SettingsViewModel, first: Modifier) {
             FocusBox(onClick = {
                 if (isMoving) { moving = null; draft = null } // drop: already saved step by step
                 else if (moving == null) { before = items; draft = items; moving = e.id; renaming = null }
-            }, modifier = Modifier.weight(1f).then(if (isMoving) Modifier.focusRequester(movingFocus) else Modifier).onPreviewKeyEvent { k ->
+            }, modifier = Modifier.weight(1f).then(if (isMoving) Modifier.bringIntoViewRequester(movingView).focusRequester(movingFocus) else Modifier).onPreviewKeyEvent { k ->
                 if (!isMoving || k.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (k.key) {
                     Key.DirectionUp, Key.DirectionLeft -> { step(e.id, -1); true }

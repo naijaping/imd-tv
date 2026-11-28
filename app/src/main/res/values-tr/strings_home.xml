@@ -42,4 +42,5 @@
     <string name="set_h_clear_recent">Son kanalları temizle</string>
     <string name="set_h_clear_recent_expl">Rehberdeki Son izlenenler\'i de boşaltır</string>
     <string name="home_empty">Kanallarınızı ve programlarınızı burada görmek için izlemeye başlayın</string>
+    <string name="home_now_playing">Şimdi oynatılıyor: %1$s</string>
 </resources>

@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package org.imdtv.iptvtv.ui.settings
 
 import androidx.activity.compose.BackHandler
@@ -16,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -52,10 +54,16 @@ fun HomeSettingsRows(vm: SettingsViewModel, first: Modifier) {
     // screen left focus nowhere, and the next key put it on the Settings menu: the bug where Move did nothing).
     val rowFocus = remember { HashMap<String, FocusRequester>() }
     fun focusOf(id: String) = rowFocus.getOrPut(id) { FocusRequester() }
+    // ...and its scroll: a row moved by a key (not by a focus move) isn't scrolled to by itself, so after a few steps up it
+    // went out of the page's view, still focused but unseen (moving looked stuck after two steps).
+    val rowView = remember { HashMap<String, androidx.compose.foundation.relocation.BringIntoViewRequester>() }
+    fun viewOf(id: String) = rowView.getOrPut(id) { androidx.compose.foundation.relocation.BringIntoViewRequester() }
     var confirm by remember { mutableStateOf<String?>(null) } // "reset", "continue" or "recent": OK again to do it
     BackHandler(enabled = moving != null) { save(before); moving = null; draft = null }
     // The moved row keeps focus as it changes place.
-    LaunchedEffect(moving, rows.indexOfFirst { it.id == moving }) { moving?.let { id -> withFrameNanos { }; runCatching { focusOf(id).requestFocus() } } }
+    LaunchedEffect(moving, rows.indexOfFirst { it.id == moving }) {
+        moving?.let { id -> withFrameNanos { }; runCatching { focusOf(id).requestFocus() }; runCatching { viewOf(id).bringIntoView() } }
+    }
 
     ChoiceRow(stringResource(R.string.set_h_start), stringResource(R.string.set_h_start_expl), StartScreen.entries, s.startScreen, { stringResource(it.labelRes) }, first) { v ->
         vm.update { it.copy(startScreen = v) }
@@ -66,7 +74,7 @@ fun HomeSettingsRows(vm: SettingsViewModel, first: Modifier) {
         val isMoving = moving == e.id
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             SettingRow(stringResource(row.labelRes), stringResource(if (isMoving) R.string.set_e_moving else if (e.on) R.string.set_h_shown else R.string.set_h_hidden),
-                null, Modifier.weight(1f).focusRequester(focusOf(e.id)).onPreviewKeyEvent { k ->
+                null, Modifier.weight(1f).bringIntoViewRequester(viewOf(e.id)).focusRequester(focusOf(e.id)).onPreviewKeyEvent { k ->
                     if (!isMoving || k.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     when (k.key) {
                         Key.DirectionUp -> { val n = HomeRows.move(rows, e.id, -1); draft = n; save(n); true }

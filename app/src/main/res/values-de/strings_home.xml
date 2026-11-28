@@ -42,4 +42,5 @@
     <string name="set_h_clear_recent">Letzte Sender leeren</string>
     <string name="set_h_clear_recent_expl">Leert auch „Zuletzt gesehen“ im TV-Guide</string>
     <string name="home_empty">Schau etwas an, dann erscheinen hier deine Sender und Sendungen</string>
+    <string name="home_now_playing">Läuft: %1$s</string>
 </resources>

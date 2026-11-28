@@ -42,4 +42,5 @@
     <string name="set_h_clear_recent">Rensa senaste kanaler</string>
     <string name="set_h_clear_recent_expl">Tömmer även Senast sedda i tv-guiden</string>
     <string name="home_empty">Börja titta så visas dina kanaler och program här</string>
+    <string name="home_now_playing">Spelas nu: %1$s</string>
 </resources>

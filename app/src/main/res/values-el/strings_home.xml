@@ -42,4 +42,5 @@
     <string name="set_h_clear_recent">Καθαρισμός πρόσφατων καναλιών</string>
     <string name="set_h_clear_recent_expl">Αδειάζει και το Πρόσφατα του οδηγού</string>
     <string name="home_empty">Ξεκινήστε να βλέπετε για να εμφανιστούν εδώ τα κανάλια και οι εκπομπές σας</string>
+    <string name="home_now_playing">Παίζει τώρα: %1$s</string>
 </resources>

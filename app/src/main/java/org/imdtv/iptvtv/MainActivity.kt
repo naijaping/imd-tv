@@ -279,7 +279,7 @@ class MainActivity : ComponentActivity() {
                         Screen.Home -> org.imdtv.iptvtv.ui.home.HomeScreen(home, vod, live, liveNav, pingMs, onOpen = app::open,
                             onPlay = { url, item, episode, startMs, title -> vod.play(url, item, episode, startMs, title) { app.playFullScreen(title, live = false) } },
                             // Tuned from Home: the channel plays full screen; the playlist in use and the guide's data stay as they are.
-                            onChannel = searchChannel, onRecording = app::playRecording,
+                            onChannel = searchChannel, onRecording = app::playRecording, onResumeFullScreen = guideToFull,
                             openedFromMenu = { openedFromMenu[0].also { openedFromMenu[0] = false } }, focusMenu = { runCatching { menuFocus.requestFocus() } })
                         Screen.Recordings -> when {
                             card != null -> org.imdtv.iptvtv.recording.RecordingsScreen(null, app::playRecording, Modifier.bladeCard(card))

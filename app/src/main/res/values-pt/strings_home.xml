@@ -42,4 +42,5 @@
     <string name="set_h_clear_recent">Limpar canais recentes</string>
     <string name="set_h_clear_recent_expl">Também limpa Vistos recentemente do guia</string>
     <string name="home_empty">Comece a ver para ter aqui os seus canais e programas</string>
+    <string name="home_now_playing">A reproduzir: %1$s</string>
 </resources>

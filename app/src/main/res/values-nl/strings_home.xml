@@ -42,4 +42,5 @@
     <string name="set_h_clear_recent">Recente zenders wissen</string>
     <string name="set_h_clear_recent_expl">Wist ook Recent bekeken in de gids</string>
     <string name="home_empty">Begin met kijken om hier je zenders en programma’s te zien</string>
+    <string name="home_now_playing">Speelt nu: %1$s</string>
 </resources>
