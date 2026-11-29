@@ -38,4 +38,7 @@
         <item quantity="one">%1$d trasmissione di %2$s si sovrappone a %3$s. La tua playlist consente %4$d connessione/i alla volta.</item>
         <item quantity="other">%1$d trasmissioni di %2$s si sovrappongono a %3$s. La tua playlist consente %4$d connessione/i alla volta.</item>
     </plurals>
+    <string name="set_e_preview">Apri le schede scorrendo il menu</string>
+    <string name="set_e_preview_expl">Un elemento evidenziato apre la sua scheda dopo un attimo; Giù o OK ci entra. Cerca e Impostazioni richiedono ancora OK</string>
+    <string name="live_rem_channel_gone">Questo canale non è più nella tua playlist</string>
 </resources>

@@ -100,7 +100,8 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
            showDate: Boolean = false, pingMs: Int? = null, tabs: List<Tab> = visibleTabs(false),
            /** Unselected items' opacity while focus is elsewhere (Dim top menu); 1 = never dimmed. */ idleAlpha: Float = 1f,
            /** False: the clock and ping aren't in the row (the Live TV guide shows them at the top right itself). */ trailing: Boolean = true,
-           /** Settings › Top menu: order, names and styles; null = [tabs] with their default names and icons + names. */ items: List<MenuItemSpec>? = null) {
+           /** Settings › Top menu: order, names and styles; null = [tabs] with their default names and icons + names. */ items: List<MenuItemSpec>? = null,
+           /** An item got the highlight (Open tabs while browsing). */ onHighlight: (Tab) -> Unit = {}) {
     val list = items ?: tabs.map { MenuItemSpec(it, null, false) }
     // Dim top menu: fades in when focus comes up into the menu (~180 ms) and out when it leaves; nothing runs in between.
     var hasFocus by remember { mutableStateOf(false) }
@@ -121,7 +122,8 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
         list.forEach { item ->
             val t = item.tab
             val label = item.customName ?: stringResource(t.labelRes)
-            FocusBox(onClick = { onSelect(t) }, modifier = (if (t == selected && selectedFocus != null) Modifier.focusRequester(selectedFocus) else Modifier).testTag("menu_${t.name}")) { f ->
+            FocusBox(onClick = { onSelect(t) }, modifier = (if (t == selected && selectedFocus != null) Modifier.focusRequester(selectedFocus) else Modifier)
+                .onFocusChanged { if (it.isFocused) onHighlight(t) }.testTag("menu_${t.name}")) { f ->
                 val fg = when { f -> Color.Black; t == selected -> Color.White; else -> LocalTheme.current.colors.muted }
                 Row(
                     // The selected tab stays clear when the rest dims. One height for both styles, so highlights match.

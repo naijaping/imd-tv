@@ -38,4 +38,7 @@
         <item quantity="one">%1$d diffusion de %2$s chevauche %3$s. Votre playlist autorise %4$d connexion(s) à la fois.</item>
         <item quantity="other">%1$d diffusions de %2$s chevauchent %3$s. Votre playlist autorise %4$d connexion(s) à la fois.</item>
     </plurals>
+    <string name="set_e_preview">Ouvrir les onglets en parcourant le menu</string>
+    <string name="set_e_preview_expl">Un élément en surbrillance ouvre son onglet après un instant ; Bas ou OK y entre. Recherche et Paramètres demandent toujours OK</string>
+    <string name="live_rem_channel_gone">Cette chaîne n\'est plus dans votre playlist</string>
 </resources>

@@ -38,4 +38,7 @@
         <item quantity="one">%1$d sändning av %2$s överlappar %3$s. Din spellista tillåter %4$d anslutning(ar) åt gången.</item>
         <item quantity="other">%1$d sändningar av %2$s överlappar %3$s. Din spellista tillåter %4$d anslutning(ar) åt gången.</item>
     </plurals>
+    <string name="set_e_preview">Öppna flikar när du bläddrar i menyn</string>
+    <string name="set_e_preview_expl">Ett markerat objekt öppnar sin flik efter en stund; Ned eller OK går in i den. Sök och Inställningar kräver fortfarande OK</string>
+    <string name="live_rem_channel_gone">Den här kanalen finns inte längre i din spellista</string>
 </resources>

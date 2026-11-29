@@ -163,15 +163,18 @@ class HomeScreenTest {
         // Back: back to the top row's first card; again: the top menu (the app's usual Back).
         back()
         waitFor(20_000) { focused().contains("card_cw/1/MOVIE/2") }
-        // Up from the top row: the Home tab. OK on it while on Home changes nothing.
+        // Up from the top row: the Home tab. OK on it while on Home doesn't reload it: it goes back down into the rows.
         press(Key.DirectionUp)
         waitFor(20_000) { focused().contains("menu_HOME") }
         val app = androidx.lifecycle.ViewModelProvider(rule.activity)[org.imdtv.iptvtv.ui.AppViewModel::class.java]
         val stack = app.stack.value
         press(Key.DirectionCenter)
-        assertTrue("Home reloaded", stack === app.stack.value)
+        waitFor(20_000) { focused().contains("card_cw/1/MOVIE/2") }
+        assertTrue("Home reloaded: $stack -> ${app.stack.value}", stack === app.stack.value)
         assertEquals(listOf(org.imdtv.iptvtv.ui.Screen.Home), app.stack.value)
-        // Down from the menu: back into the rows, on the top row's first card.
+        // Down from the menu: back into the rows too, on the top row's first card.
+        press(Key.DirectionUp)
+        waitFor(20_000) { focused().contains("menu_HOME") }
         press(Key.DirectionDown)
         waitFor(20_000) { focused().contains("card_cw/1/MOVIE/2") }
         // Along a row, the focused card rests on the start line.

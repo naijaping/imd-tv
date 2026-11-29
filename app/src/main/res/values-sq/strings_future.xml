@@ -38,4 +38,7 @@
         <item quantity="one">%1$d transmetim i %2$s mbivendoset me %3$s. Lista jote lejon %4$d lidhje njëkohësisht.</item>
         <item quantity="other">%1$d transmetime të %2$s mbivendosen me %3$s. Lista jote lejon %4$d lidhje njëkohësisht.</item>
     </plurals>
+    <string name="set_e_preview">Hap skedat gjatë shfletimit të menysë</string>
+    <string name="set_e_preview_expl">Një element i theksuar hap skedën e tij pas një çasti; Poshtë ose OK hyn në të. Kërkimi dhe Cilësimet kërkojnë ende OK</string>
+    <string name="live_rem_channel_gone">Ky kanal nuk është më në listën tënde</string>
 </resources>

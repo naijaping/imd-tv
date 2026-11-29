@@ -38,4 +38,7 @@
         <item quantity="one">%1$d emissão de %2$s sobrepõe-se a %3$s. A sua lista permite %4$d ligação(ões) ao mesmo tempo.</item>
         <item quantity="other">%1$d emissões de %2$s sobrepõem-se a %3$s. A sua lista permite %4$d ligação(ões) ao mesmo tempo.</item>
     </plurals>
+    <string name="set_e_preview">Abrir separadores ao percorrer o menu</string>
+    <string name="set_e_preview_expl">Um item destacado abre o seu separador após um momento; Baixo ou OK entra nele. Pesquisar e Definições continuam a precisar de OK</string>
+    <string name="live_rem_channel_gone">Este canal já não está na sua lista</string>
 </resources>

@@ -23,19 +23,16 @@ const val REMINDER_POPUP_MS = 30_000L
  * Back, or 30 s without an answer) closes it. Its alarm sets it (see Reminders): nothing ticks in between.
  */
 @Composable
-fun ReminderHost(onWatch: (ChannelEntity) -> Unit) {
+fun ReminderHost(onWatch: (channelId: Long) -> Unit) {
     val c = (LocalContext.current.applicationContext as IptvApp).container
     val due by c.reminders.due.collectAsState()
     val r = due ?: return
-    val scope = rememberCoroutineScope()
     fun close() { if (c.reminders.due.value == r) c.reminders.due.value = null }
     LaunchedEffect(r) { delay(REMINDER_POPUP_MS); close() }
     val text = remember(r) { c.reminders.text(r) }
     ContextMenu(text, listOf(
-        stringResource(R.string.live_rem_watch) to {
-            scope.launch { c.db.channelDao().get(r.channelId)?.let(onWatch) }
-            close()
-        },
+        // The app's own "watch this channel" (not a coroutine of this popup: closing it would cancel that before it tuned).
+        stringResource(R.string.live_rem_watch) to { close(); onWatch(r.channelId) },
         stringResource(R.string.live_rem_dismiss) to { close() },
     )) { close() }
 }

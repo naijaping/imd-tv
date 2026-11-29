@@ -39,4 +39,7 @@
         <item quantity="few">%1$d difuzări ale %2$s se suprapun cu %3$s. Lista ta permite %4$d conexiune(i) simultan.</item>
         <item quantity="other">%1$d difuzări ale %2$s se suprapun cu %3$s. Lista ta permite %4$d conexiune(i) simultan.</item>
     </plurals>
+    <string name="set_e_preview">Deschide filele când parcurgi meniul</string>
+    <string name="set_e_preview_expl">Un element evidențiat își deschide fila după o clipă; Jos sau OK intră în ea. Căutare și Setări cer în continuare OK</string>
+    <string name="live_rem_channel_gone">Acest canal nu mai este în lista ta</string>
 </resources>

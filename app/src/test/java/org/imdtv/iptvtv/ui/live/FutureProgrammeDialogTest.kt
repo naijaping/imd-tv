@@ -54,6 +54,7 @@ class FutureProgrammeDialogTest {
             runCatching { androidx.work.WorkManager.initialize(app, androidx.work.Configuration.Builder().build()) }
             val c = app.container
             c.prefs.edit { it.clear() }
+            c.db.recentDao().clearAll() // the guide starts on the last watched channel: not one an earlier test watched
             val p = c.db.providerDao().insert(ProviderEntity(name = "Test", type = ProviderType.M3U, url = "http://127.0.0.1:9/x.m3u", username = null, password = null,
                 userAgent = null, streamFormat = StreamFormat.TS, epgOverrideUrls = emptyList(), lastSync = System.currentTimeMillis()))
             // The same playlist as the other app-level tests (they share one database in this process): 12 categories,
@@ -63,7 +64,7 @@ class FutureProgrammeDialogTest {
                 logo = null, number = it, tvgId = null, streamUrl = "http://127.0.0.1:9/$it.ts") })
             c.db.channelDao().setEpgOffset(25, 120) // shown 2 hours later than the guide file says
             val s = c.db.epgDao().insertSource(EpgSourceEntity(providerId = p, url = "http://127.0.0.1:9/g.xml", priority = 0))
-            c.db.epgDao().upsertLinks(listOf(1, 13, 25).map { EpgLinkEntity(it.toLong(), s, "x$it", manual = false) })
+            c.db.epgDao().upsertLinks(listOf(1, 13, 25).map { EpgLinkEntity(it.toLong(), s, "x$it", manual = true) /* kept by the app's own guide matching */ })
             fun prog(ch: Int, start: Long, title: String, season: Int? = null, ep: Int? = null) = ProgrammeEntity(sourceId = s, epgChannelKey = ProgrammeEntity.key(s, "x$ch"),
                 start = start, stop = start + half, title = title, desc = null, episodeNum = null, icon = null, season = season, episode = ep)
             c.db.programmeDao().insertAll(listOf(

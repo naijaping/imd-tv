@@ -40,4 +40,7 @@
         <item quantity="many">Emisje %2$s (%1$d) nakładają się na %3$s. Twoja lista pozwala na %4$d połączenie(a) naraz.</item>
         <item quantity="other">Emisje %2$s (%1$d) nakładają się na %3$s. Twoja lista pozwala na %4$d połączenie(a) naraz.</item>
     </plurals>
+    <string name="set_e_preview">Otwieraj karty podczas przeglądania menu</string>
+    <string name="set_e_preview_expl">Podświetlona pozycja po chwili otwiera swoją kartę; W dół lub OK wchodzi do niej. Szukaj i Ustawienia nadal wymagają OK</string>
+    <string name="live_rem_channel_gone">Tego kanału nie ma już na Twojej liście</string>
 </resources>

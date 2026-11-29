@@ -38,4 +38,7 @@
         <item quantity="one">%1$d showing of %2$s overlaps %3$s. Your playlist allows %4$d connection(s) at once.</item>
         <item quantity="other">%1$d showings of %2$s overlap %3$s. Your playlist allows %4$d connection(s) at once.</item>
     </plurals>
+    <string name="set_e_preview">Open tabs while browsing the top menu</string>
+    <string name="set_e_preview_expl">A highlighted item opens its tab after a moment; Down or OK goes into it. Search and Settings still need OK</string>
+    <string name="live_rem_channel_gone">This channel is no longer in your playlist</string>
 </resources>

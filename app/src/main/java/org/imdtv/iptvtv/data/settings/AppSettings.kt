@@ -211,6 +211,8 @@ data class AppSettings(
     val cardCorners: CardCorners = CardCorners.SUBTLE,
     /** Settings › Live TV › Remind me: minutes before a programme starts (one of REMIND_BEFORE). */
     val remindBeforeMin: Int = 1,
+    /** Settings › Top menu › Open tabs while browsing: a highlighted item's tab shows after a moment (not Search, Settings). */
+    val topMenuPreview: Boolean = true,
     val guideDisplay: GuideChannelDisplay = GuideChannelDisplay.NAME,
     val vodSort: VodSort = VodSort.PLAYLIST,
     /** Parental controls (App behaviour); [parentalPin] and [parentalWord] are hashes (Pin.hash), never the PIN itself. */

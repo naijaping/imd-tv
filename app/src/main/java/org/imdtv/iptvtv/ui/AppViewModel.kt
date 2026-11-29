@@ -130,16 +130,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun push(s: Screen) { stack.value = stack.value + s }
 
-    fun selectTab(t: Tab) {
+    /** [browsing]: opened by the top menu's highlight resting on it (focus stays in the menu); playback carries on until the tab is entered ([enteredTab]). */
+    fun selectTab(t: Tab, browsing: Boolean = false) {
         if (t == Tab.SETTINGS) { push(Screen.Settings()); return }
         // OK on the tab already showing (Live while on Live): nothing at all, no reload, no stopping the preview.
         if (tabShowing(t, tab.value, stack.value)) return
         // The live preview shouldn't keep playing behind Movies/Series; Home shows it in its window, so it carries on there.
-        if (t != Tab.LIVE && t != Tab.HOME) player.stop()
+        if (t != Tab.LIVE && t != Tab.HOME && !browsing) player.stop()
         tab.value = t
         stack.value = listOf(tabRoot(t))
         // Start screen › Last used: Home or the TV guide, whichever was opened last.
         if ((t == Tab.HOME || t == Tab.LIVE) && settings.value.lastStartHome != (t == Tab.HOME)) viewModelScope.launch { c.settings.update { it.copy(lastStartHome = t == Tab.HOME) } }
+    }
+
+    /** Down or OK from the menu into a tab opened while browsing: now it's as if picked (Movies/Series stop the live stream). */
+    fun enteredTab() { if (tab.value != Tab.LIVE && tab.value != Tab.HOME && stack.value.size == 1) player.stop() }
+
+    /** Watch a channel full screen from anywhere; full screen already: just the channel changes (Back returns where it was). */
+    fun playLiveFullScreen(title: String) {
+        if (stack.value.last() is Screen.Player) stack.value = stack.value.dropLast(1) + Screen.Player(title, live = true)
+        else push(Screen.Player(title, live = true))
     }
 
     fun addPlaylist() { form.value = FormState(); push(Screen.Setup()) }

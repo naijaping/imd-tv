@@ -38,4 +38,7 @@
         <item quantity="one">%1$d uitzending van %2$s overlapt met %3$s. Je playlist staat %4$d verbinding(en) tegelijk toe.</item>
         <item quantity="other">%1$d uitzendingen van %2$s overlappen met %3$s. Je playlist staat %4$d verbinding(en) tegelijk toe.</item>
     </plurals>
+    <string name="set_e_preview">Tabbladen openen tijdens bladeren in het menu</string>
+    <string name="set_e_preview_expl">Een gemarkeerd item opent zijn tabblad na een moment; Omlaag of OK gaat erin. Zoeken en Instellingen vragen nog steeds OK</string>
+    <string name="live_rem_channel_gone">Deze zender staat niet meer in je playlist</string>
 </resources>

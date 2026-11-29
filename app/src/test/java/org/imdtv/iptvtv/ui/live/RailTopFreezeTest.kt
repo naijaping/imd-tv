@@ -147,8 +147,7 @@ class RailTopFreezeTest {
         val stack = app.stack.value
         press(Key.DirectionCenter)
         assertTrue("Live re-selected the screen", stack === app.stack.value)
-        assertEquals("Live|menu_LIVE", focused())
-        press(Key.DirectionDown)
+        // OK on the tab showing goes down into it (Open tabs while browsing), to the row it left.
         waitFor(15_000) { focused().contains("Channel 3,") }
         press(Key.DirectionDown)
         waitFor(15_000) { focused().contains("Channel 15,") }

@@ -23,6 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -181,39 +182,78 @@ class MainActivity : ComponentActivity() {
                 }
                 // Home opened from the top menu keeps focus on the menu (each screen has its own menu, so it's handed back).
                 val openedFromMenu = remember { booleanArrayOf(false) }
-                val selectTab = { t: Tab ->
+                val openTab = { t: Tab, browsing: Boolean ->
                     openedFromMenu[0] = menuFocused && t == Tab.HOME
                     // The tab already showing: no side effects (the Movies/Series grid isn't reset either).
                     if (!org.imdtv.iptvtv.ui.tabShowing(t, app.tab.value, app.stack.value)) {
                         if (t == Tab.MOVIES) vod.setKind(Kind.MOVIE)
                         if (t == Tab.SERIES) vod.setKind(Kind.SERIES)
-                        app.selectTab(t)
+                        app.selectTab(t, browsing)
                     }
                 }
+                val selectTab = { t: Tab -> openTab(t, false) }
+                // Open tabs while browsing the top menu: the highlighted item's tab shows once the highlight rests
+                // (moving on cancels it); focus stays in the menu until Down or OK. Never Search or Settings (by id).
+                var highlighted by remember { mutableStateOf<Tab?>(null) }
+                var holdMenu by remember { mutableStateOf(false) }
+                LaunchedEffect(highlighted, menuFocused, settings.topMenuPreview) {
+                    val t = highlighted ?: return@LaunchedEffect
+                    if (!menuFocused || !settings.topMenuPreview || t == Tab.SEARCH || t == Tab.SETTINGS) return@LaunchedEffect
+                    if (org.imdtv.iptvtv.ui.tabShowing(t, app.tab.value, app.stack.value) || app.stack.value.size > 1) return@LaunchedEffect
+                    delay(MENU_PREVIEW_MS)
+                    holdMenu = true
+                    openTab(t, true)
+                }
+                // The new tab's screen may take focus as it loads (its first row or poster): back to the menu, a few frames at most.
+                LaunchedEffect(holdMenu, menuFocused) {
+                    if (!holdMenu || menuFocused) return@LaunchedEffect
+                    repeat(30) {
+                        androidx.compose.runtime.withFrameNanos { }
+                        if (menuFocused || !holdMenu || app.stack.value.size > 1) return@LaunchedEffect
+                        runCatching { menuFocus.requestFocus() }
+                    }
+                }
+                // Somewhere else now (full screen, a detail page, Settings): the hold is over.
+                LaunchedEffect(stack.size) { if (stack.size > 1) holdMenu = false }
+                val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+                val okIntoTab = remember { booleanArrayOf(false) }
                 // Dim top menu: the unselected items' opacity while focus is elsewhere.
                 val idle = if (settings.dimTopMenu) settings.menuDim.alpha else 1f
                 val nav = @androidx.compose.runtime.Composable {
                     TopNav(tab, onSelect = selectTab, Modifier.onFocusChanged { menuFocused = it.hasFocus }, menuFocus,
                         showClock = settings.showDateTime,
                         showDate = settings.showDate, pingMs = pingMs,
-                        items = org.imdtv.iptvtv.ui.menuItems(settings), idleAlpha = idle)
+                        items = org.imdtv.iptvtv.ui.menuItems(settings), idleAlpha = idle, onHighlight = { highlighted = it })
                 }
                 // The Live TV guide: the time, date and ping go to its top right, not in the menu row.
                 val liveNav = @androidx.compose.runtime.Composable {
                     TopNav(tab, onSelect = selectTab, Modifier.onFocusChanged { menuFocused = it.hasFocus }, menuFocus,
-                        items = org.imdtv.iptvtv.ui.menuItems(settings), idleAlpha = idle, trailing = false)
+                        items = org.imdtv.iptvtv.ui.menuItems(settings), idleAlpha = idle, trailing = false, onHighlight = { highlighted = it })
                 }
                 val themeId = LocalTheme.current.id
                 // A channel from search: its category becomes the guide's, so zapping and Back behave as from the guide.
                 val searchChannel = { ch: org.imdtv.iptvtv.data.db.ChannelEntity ->
-                    live.startOn(ch); app.playFullScreen(ch.displayName(live.strip.value), live = true)
+                    live.startOn(ch); app.playLiveFullScreen(ch.displayName(live.strip.value))
                 }
-                // A reminder's notification opened the app: on its channel.
+                // One "watch this channel" for everywhere (reminder popup, its notification): looked up in a scope that
+                // outlives the popup, then as from search: full screen on top of where the user was; Back returns there.
+                val appScope = androidx.compose.runtime.rememberCoroutineScope()
+                val tuneTo = { id: Long ->
+                    appScope.launch {
+                        val ch = (application as IptvApp).container.db.channelDao().get(id)
+                        if (ch == null) (application as IptvApp).container.recordings.prompt.value =
+                            org.imdtv.iptvtv.recording.Prompt.Notice("This channel is no longer in your playlist", res = org.imdtv.iptvtv.R.string.live_rem_channel_gone)
+                        else searchChannel(ch)
+                    }
+                    Unit
+                }
+                // A reminder's notification opened the app: on its channel, once the app has its screens.
                 val watchId by watchChannel.collectAsState()
                 LaunchedEffect(watchId) {
                     val id = watchId ?: return@LaunchedEffect
                     watchChannel.value = null
-                    (application as IptvApp).container.db.channelDao().get(id)?.let(searchChannel)
+                    app.stack.first { it.last() != Screen.Loading }
+                    tuneTo(id)
                 }
                 // A theme without Home (Retro) picked while on it: the TV guide instead.
                 LaunchedEffect(themeId, tab) { if (tab == Tab.HOME && !org.imdtv.iptvtv.ui.hasHome(themeId)) selectTab(Tab.LIVE) }
@@ -229,6 +269,17 @@ class MainActivity : ComponentActivity() {
                 }
                 Box(Modifier.fillMaxSize().background(Color.Black).onPreviewKeyEvent { e ->
                     lastKey[0] = android.os.SystemClock.uptimeMillis()
+                    // OK's release after it moved focus down (below): the card now focused mustn't take it as a click.
+                    if (okIntoTab[0] && e.key in MENU_OK && e.type == KeyEventType.KeyUp) { okIntoTab[0] = false; return@onPreviewKeyEvent true }
+                    // Into the tab from the menu: Down goes on as usual, OK on the tab showing moves down into it too.
+                    if (menuFocused && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 && settings.topMenuPreview && highlighted == tab && stack.size == 1) {
+                        if (e.key == Key.DirectionDown || e.key in MENU_OK) { holdMenu = false; app.enteredTab() }
+                        if (e.key in MENU_OK && tab != Tab.SETTINGS) {
+                            runCatching { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }
+                            okIntoTab[0] = true
+                            return@onPreviewKeyEvent true
+                        }
+                    }
                     if (e.key != Key.Back) return@onPreviewKeyEvent false
                     when {
                         e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 -> { backHold[0] = 1; false }
@@ -289,7 +340,7 @@ class MainActivity : ComponentActivity() {
                         if ((app.stack.value.last() as? Screen.Player)?.live == true) app.back()
                     }
                     org.imdtv.iptvtv.ui.live.NumberEntryBox(live)
-                    org.imdtv.iptvtv.ui.home.ReminderHost(onWatch = searchChannel)
+                    org.imdtv.iptvtv.ui.home.ReminderHost(onWatch = tuneTo)
                     org.imdtv.iptvtv.ui.settings.PairingPrompt((application as IptvApp).container.sync)
                     org.imdtv.iptvtv.ui.ParentalPrompt((application as IptvApp).container.parental, settings)
                     org.imdtv.iptvtv.data.update.UpdatePrompt((application as IptvApp).container.updater, (application as IptvApp).container.background)
@@ -349,3 +400,7 @@ class MainActivity : ComponentActivity() {
         (application as IptvApp).container.sync.onForeground()
     }
 }
+
+/** Open tabs while browsing: the highlight rests this long before its tab shows. */
+private const val MENU_PREVIEW_MS = 350L
+private val MENU_OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)

@@ -38,4 +38,7 @@
         <item quantity="one">%1$d emisión de %2$s se solapa con %3$s. Tu lista permite %4$d conexión(es) a la vez.</item>
         <item quantity="other">%1$d emisiones de %2$s se solapan con %3$s. Tu lista permite %4$d conexión(es) a la vez.</item>
     </plurals>
+    <string name="set_e_preview">Abrir pestañas al recorrer el menú superior</string>
+    <string name="set_e_preview_expl">Un elemento resaltado abre su pestaña al momento; Abajo u OK entra en ella. Buscar y Ajustes siguen necesitando OK</string>
+    <string name="live_rem_channel_gone">Este canal ya no está en tu lista</string>
 </resources>

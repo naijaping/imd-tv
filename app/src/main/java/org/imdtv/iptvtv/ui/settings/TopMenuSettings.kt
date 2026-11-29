@@ -77,7 +77,8 @@ fun TopMenuRows(vm: SettingsViewModel, first: Modifier) {
     }
 
     Text(stringResource(R.string.set_e_intro), fontSize = 13.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(bottom = 4.dp))
-    SettingRow(stringResource(R.string.set_e_all_named), stringResource(R.string.set_e_all_named_expl), null, first) { save(items.map { it.copy(iconOnly = false) }) }
+    SwitchRow(stringResource(R.string.set_e_preview), stringResource(R.string.set_e_preview_expl), s.topMenuPreview, first) { on -> vm.update { it.copy(topMenuPreview = on) } }
+    SettingRow(stringResource(R.string.set_e_all_named), stringResource(R.string.set_e_all_named_expl), null) { save(items.map { it.copy(iconOnly = false) }) }
     SettingRow(stringResource(R.string.set_e_all_icons), stringResource(R.string.set_e_all_icons_expl), null) { save(items.map { it.copy(iconOnly = true) }) }
     Text(stringResource(R.string.set_e_items), fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
     items.forEachIndexed { i, e -> androidx.compose.runtime.key(e.id) { // by item, not place: focus follows it as it moves or goes back

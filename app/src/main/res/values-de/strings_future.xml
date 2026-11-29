@@ -38,4 +38,7 @@
         <item quantity="one">%1$d Ausstrahlung von %2$s überschneidet sich mit %3$s. Deine Playlist erlaubt %4$d Verbindung(en) gleichzeitig.</item>
         <item quantity="other">%1$d Ausstrahlungen von %2$s überschneiden sich mit %3$s. Deine Playlist erlaubt %4$d Verbindung(en) gleichzeitig.</item>
     </plurals>
+    <string name="set_e_preview">Tabs beim Durchblättern des Menüs öffnen</string>
+    <string name="set_e_preview_expl">Ein markierter Eintrag öffnet seinen Tab nach einem Moment; Runter oder OK wechselt hinein. Suche und Einstellungen brauchen weiter OK</string>
+    <string name="live_rem_channel_gone">Dieser Sender ist nicht mehr in deiner Playlist</string>
 </resources>

@@ -38,4 +38,7 @@
         <item quantity="one">%2$s programının %1$d yayını %3$s ile çakışıyor. Listeniz aynı anda %4$d bağlantıya izin veriyor.</item>
         <item quantity="other">%2$s programının %1$d yayını %3$s ile çakışıyor. Listeniz aynı anda %4$d bağlantıya izin veriyor.</item>
     </plurals>
+    <string name="set_e_preview">Üst menüde gezinirken sekmeleri aç</string>
+    <string name="set_e_preview_expl">Vurgulanan öğe kısa süre sonra sekmesini açar; Aşağı veya OK içine girer. Arama ve Ayarlar yine OK ister</string>
+    <string name="live_rem_channel_gone">Bu kanal artık listenizde değil</string>
 </resources>
