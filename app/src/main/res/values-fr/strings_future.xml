@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Enregistrer ce programme</string>
+    <string name="live_fut_series_all">Enregistrer la série : tous les épisodes</string>
+    <string name="live_fut_series_new">Enregistrer la série : nouveaux épisodes</string>
+    <string name="live_fut_remind">Me rappeler au début</string>
+    <string name="live_fut_cancel">Annuler</string>
+    <string name="live_fut_cancel_rec">Annuler l\'enregistrement</string>
+    <string name="live_fut_cancel_series">Annuler l\'enregistrement de série</string>
+    <string name="live_fut_cancel_remind">Annuler le rappel</string>
+    <string name="live_fut_today">Aujourd\'hui</string>
+    <string name="live_fut_tomorrow">Demain</string>
+    <string name="live_fut_se">S%1$d É%2$d</string>
+    <string name="live_fut_episode">Épisode %1$d</string>
+    <string name="live_fut_clash_title">Conflit d\'enregistrement</string>
+    <string name="live_fut_clash_body">%1$s chevauche %2$s. Votre playlist autorise %3$d connexion(s) à la fois, un enregistrement peut donc échouer.</string>
+    <string name="live_fut_record_anyway">Enregistrer quand même</string>
+    <string name="live_fut_skip_those">Ignorer ces diffusions</string>
+    <string name="live_fut_series_set">Enregistrement de série activé pour %1$s : %2$d programmé(s)</string>
+    <string name="live_fut_series_skipped">%1$d diffusions de séries chevauchent d\'autres enregistrements : voir Enregistrements</string>
+    <string name="live_fut_series_mark">série</string>
+    <string name="live_fut_reason_cancelled">Annulé</string>
+    <string name="live_fut_reason_clash">Ignoré : chevauche %1$s</string>
+    <string name="live_rem_starts_now">%1$s commence maintenant sur %2$s</string>
+    <string name="live_rem_starts_at">%1$s commence à %2$s sur %3$s</string>
+    <string name="live_rem_channel_name">Rappels de programmes</string>
+    <string name="live_rem_open">Ouvrir pour regarder</string>
+    <string name="live_rem_watch">Regarder</string>
+    <string name="live_rem_dismiss">Fermer</string>
+    <string name="live_rem_may_have_changed">a peut-être changé</string>
+    <string name="set_rem_before">Me rappeler</string>
+    <string name="set_rem_before_expl">Combien de temps avant un rappel de programme se déclenche</string>
+    <string name="set_rem_at_start">Au début</string>
+    <string name="set_rem_min_before">%1$d min avant</string>
+    <string name="home_rec_scheduled">Programmé</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%1$d diffusion de %2$s chevauche %3$s. Votre playlist autorise %4$d connexion(s) à la fois.</item>
+        <item quantity="other">%1$d diffusions de %2$s chevauchent %3$s. Votre playlist autorise %4$d connexion(s) à la fois.</item>
+    </plurals>
+</resources>

@@ -163,6 +163,7 @@ fun HomeScreen(
     var focusedRow by remember { mutableStateOf(-1) }
     var rowsHaveFocus by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<VodCard?>(null) }
+    var recMenu by remember { mutableStateOf<org.imdtv.iptvtv.recording.RecordingEntity?>(null) }
     val leadRow = specs.indexOfFirst { s -> leadCard != null && home.cards(s).value?.any { it.key == leadCard.key } == true }
 
     // Opening Home puts focus on that card once it's there, unless focus is in the top menu (it stays there; Down comes here).
@@ -235,9 +236,10 @@ fun HomeScreen(
                                     }
                                     // The channel playing in the window: back to full screen, no restart; another: switches the stream.
                                     is ChannelCard -> if (card.ch.id == playingId) onResumeFullScreen() else onChannel(card.ch)
-                                    is ProgrammeCard -> if (card.p.start > System.currentTimeMillis()) home.toggleReminder(card)
+                                    is ProgrammeCard -> if (card.p.start > System.currentTimeMillis()) home.toggleReminder(card, card.ch.displayName(strip))
                                         else if (card.ch.id == playingId) onResumeFullScreen() else onChannel(card.ch)
-                                    is RecordingCard -> onRecording(card.r)
+                                    // Not recorded yet: OK offers to cancel it.
+                                    is RecordingCard -> if (card.r.status == org.imdtv.iptvtv.recording.RecStatus.SCHEDULED) recMenu = card.r else onRecording(card.r)
                                 }
                             },
                             onLong = { card -> if (card is VodCard && card.continueRow) menuFor = card })
@@ -246,6 +248,12 @@ fun HomeScreen(
             }
         }
     }
+    }
+    recMenu?.let { r ->
+        ContextMenu(r.title, listOf(
+            stringResource(R.string.live_fut_cancel_rec) to { home.cancelRecording(r); recMenu = null },
+            stringResource(R.string.live_menu_keep_it) to { recMenu = null },
+        )) { recMenu = null }
     }
     menuFor?.let { card ->
         ContextMenu(card.item.name, listOf(stringResource(R.string.home_remove_continue) to { home.removeContinue(card); menuFor = null })) { menuFor = null }
@@ -308,8 +316,11 @@ private fun heroText(card: HomeCard, details: Map<Long, org.imdtv.iptvtv.ui.vod.
         listOfNotNull(card.ch.shownName(), card.now?.let { stringResource(R.string.home_until, clockTime(it.stop)) }).joinToString("  ·  "))
     is ProgrammeCard -> Triple(card.p.title, card.p.desc, listOfNotNull(card.ch.shownName(),
         if (card.p.start <= now) stringResource(R.string.home_until, clockTime(card.p.stop)) else stringResource(R.string.home_starts, clockTime(card.p.start)),
-        stringResource(R.string.home_reminder_set).takeIf { card.reminder }).joinToString("  ·  "))
-    is RecordingCard -> Triple(card.r.title, card.r.description, listOfNotNull(card.r.channelName, org.imdtv.iptvtv.ui.dayDate(card.r.actualStart ?: card.r.scheduledStart),
+        stringResource(R.string.home_reminder_set).takeIf { card.reminder }, stringResource(R.string.live_rem_may_have_changed).takeIf { card.mayHaveChanged },
+        stringResource(R.string.home_rec_scheduled).takeIf { card.marks and (org.imdtv.iptvtv.ui.live.GuideMark.REC or org.imdtv.iptvtv.ui.live.GuideMark.SERIES) != 0 }).joinToString("  ·  "))
+    is RecordingCard -> Triple(card.r.title, card.r.description, listOfNotNull(card.r.channelName,
+        stringResource(R.string.home_rec_scheduled).takeIf { card.r.status == org.imdtv.iptvtv.recording.RecStatus.SCHEDULED },
+        org.imdtv.iptvtv.ui.dayDate(card.r.actualStart ?: card.r.scheduledStart) + if (card.r.status == org.imdtv.iptvtv.recording.RecStatus.SCHEDULED) " " + clockTime(card.r.programmeStart ?: card.r.scheduledStart) else "",
         hm((card.r.actualEnd ?: card.r.scheduledEnd) - (card.r.actualStart ?: card.r.scheduledStart))).joinToString("  ·  "))
 }
 
@@ -330,8 +341,11 @@ private fun cardInfo(card: HomeCard): String? = when (card) {
     is ChannelCard -> if (card.logoOnly) null else card.now?.let { stringResource(R.string.home_until, clockTime(it.stop)) } ?: card.ch.shownName()
     is ProgrammeCard -> listOfNotNull(
         if (card.p.start <= System.currentTimeMillis()) stringResource(R.string.home_until, clockTime(card.p.stop)) else clockTime(card.p.start),
-        card.ch.shownName(), "🔔".takeIf { card.reminder }).joinToString("  ")
-    is RecordingCard -> listOfNotNull(card.r.channelName, org.imdtv.iptvtv.ui.dayDate(card.r.actualStart ?: card.r.scheduledStart)).joinToString("  ")
+        card.ch.shownName(), "●".takeIf { card.marks and org.imdtv.iptvtv.ui.live.GuideMark.REC != 0 }, "●●".takeIf { card.marks and org.imdtv.iptvtv.ui.live.GuideMark.SERIES != 0 },
+        "🔔".takeIf { card.reminder }).joinToString("  ")
+    is RecordingCard -> if (card.r.status == org.imdtv.iptvtv.recording.RecStatus.SCHEDULED)
+        listOfNotNull("● " + org.imdtv.iptvtv.ui.dayDate(card.r.scheduledStart), clockTime(card.r.programmeStart ?: card.r.scheduledStart), card.r.channelName).joinToString("  ")
+        else listOfNotNull(card.r.channelName, org.imdtv.iptvtv.ui.dayDate(card.r.actualStart ?: card.r.scheduledStart)).joinToString("  ")
 }
 
 /** A row's title. */

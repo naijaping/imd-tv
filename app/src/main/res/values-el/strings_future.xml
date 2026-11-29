@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Εγγραφή αυτής της εκπομπής</string>
+    <string name="live_fut_series_all">Εγγραφή σειράς: όλα τα επεισόδια</string>
+    <string name="live_fut_series_new">Εγγραφή σειράς: μόνο νέα επεισόδια</string>
+    <string name="live_fut_remind">Υπενθύμιση στην έναρξη</string>
+    <string name="live_fut_cancel">Ακύρωση</string>
+    <string name="live_fut_cancel_rec">Ακύρωση εγγραφής</string>
+    <string name="live_fut_cancel_series">Ακύρωση εγγραφής σειράς</string>
+    <string name="live_fut_cancel_remind">Ακύρωση υπενθύμισης</string>
+    <string name="live_fut_today">Σήμερα</string>
+    <string name="live_fut_tomorrow">Αύριο</string>
+    <string name="live_fut_se">Σ%1$d Ε%2$d</string>
+    <string name="live_fut_episode">Επεισόδιο %1$d</string>
+    <string name="live_fut_clash_title">Σύγκρουση εγγραφών</string>
+    <string name="live_fut_clash_body">Το %1$s επικαλύπτεται με %2$s. Η λίστα σας επιτρέπει %3$d σύνδεση(-εις) ταυτόχρονα, οπότε μια εγγραφή μπορεί να αποτύχει.</string>
+    <string name="live_fut_record_anyway">Εγγραφή ούτως ή άλλως</string>
+    <string name="live_fut_skip_those">Παράλειψη αυτών των προβολών</string>
+    <string name="live_fut_series_set">Ορίστηκε εγγραφή σειράς για %1$s: %2$d προγραμματισμένες</string>
+    <string name="live_fut_series_skipped">%1$d προβολές σειράς συγκρούονται με άλλες εγγραφές: δείτε Εγγραφές</string>
+    <string name="live_fut_series_mark">σειρά</string>
+    <string name="live_fut_reason_cancelled">Ακυρώθηκε</string>
+    <string name="live_fut_reason_clash">Παραλείφθηκε: συγκρούεται με %1$s</string>
+    <string name="live_rem_starts_now">Το %1$s ξεκινά τώρα στο %2$s</string>
+    <string name="live_rem_starts_at">Το %1$s ξεκινά στις %2$s στο %3$s</string>
+    <string name="live_rem_channel_name">Υπενθυμίσεις εκπομπών</string>
+    <string name="live_rem_open">Άνοιγμα για παρακολούθηση</string>
+    <string name="live_rem_watch">Παρακολούθηση τώρα</string>
+    <string name="live_rem_dismiss">Απόρριψη</string>
+    <string name="live_rem_may_have_changed">ίσως άλλαξε</string>
+    <string name="set_rem_before">Υπενθύμιση</string>
+    <string name="set_rem_before_expl">Πόσο νωρίς εμφανίζεται μια υπενθύμιση εκπομπής</string>
+    <string name="set_rem_at_start">Στην έναρξη</string>
+    <string name="set_rem_min_before">%1$d λεπτά πριν</string>
+    <string name="home_rec_scheduled">Προγραμματισμένη</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%1$d προβολή του %2$s επικαλύπτεται με %3$s. Η λίστα σας επιτρέπει %4$d σύνδεση(-εις) ταυτόχρονα.</item>
+        <item quantity="other">%1$d προβολές του %2$s επικαλύπτονται με %3$s. Η λίστα σας επιτρέπει %4$d σύνδεση(-εις) ταυτόχρονα.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Dit programma opnemen</string>
+    <string name="live_fut_series_all">Serie opnemen: alle afleveringen</string>
+    <string name="live_fut_series_new">Serie opnemen: alleen nieuwe afleveringen</string>
+    <string name="live_fut_remind">Herinner me bij de start</string>
+    <string name="live_fut_cancel">Annuleren</string>
+    <string name="live_fut_cancel_rec">Opname annuleren</string>
+    <string name="live_fut_cancel_series">Serie-opname annuleren</string>
+    <string name="live_fut_cancel_remind">Herinnering annuleren</string>
+    <string name="live_fut_today">Vandaag</string>
+    <string name="live_fut_tomorrow">Morgen</string>
+    <string name="live_fut_se">S%1$d A%2$d</string>
+    <string name="live_fut_episode">Aflevering %1$d</string>
+    <string name="live_fut_clash_title">Opnameconflict</string>
+    <string name="live_fut_clash_body">%1$s overlapt met %2$s. Je playlist staat %3$d verbinding(en) tegelijk toe, dus een opname kan mislukken.</string>
+    <string name="live_fut_record_anyway">Toch opnemen</string>
+    <string name="live_fut_skip_those">Die uitzendingen overslaan</string>
+    <string name="live_fut_series_set">Serie-opname ingesteld voor %1$s: %2$d gepland</string>
+    <string name="live_fut_series_skipped">%1$d serie-uitzendingen botsen met andere opnamen: zie Opnamen</string>
+    <string name="live_fut_series_mark">serie</string>
+    <string name="live_fut_reason_cancelled">Geannuleerd</string>
+    <string name="live_fut_reason_clash">Overgeslagen: botst met %1$s</string>
+    <string name="live_rem_starts_now">%1$s begint nu op %2$s</string>
+    <string name="live_rem_starts_at">%1$s begint om %2$s op %3$s</string>
+    <string name="live_rem_channel_name">Programmaherinneringen</string>
+    <string name="live_rem_open">Openen om te kijken</string>
+    <string name="live_rem_watch">Nu kijken</string>
+    <string name="live_rem_dismiss">Sluiten</string>
+    <string name="live_rem_may_have_changed">is mogelijk gewijzigd</string>
+    <string name="set_rem_before">Herinner me</string>
+    <string name="set_rem_before_expl">Hoe vroeg een programmaherinnering afgaat</string>
+    <string name="set_rem_at_start">Bij de start</string>
+    <string name="set_rem_min_before">%1$d min van tevoren</string>
+    <string name="home_rec_scheduled">Gepland</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%1$d uitzending van %2$s overlapt met %3$s. Je playlist staat %4$d verbinding(en) tegelijk toe.</item>
+        <item quantity="other">%1$d uitzendingen van %2$s overlappen met %3$s. Je playlist staat %4$d verbinding(en) tegelijk toe.</item>
+    </plurals>
+</resources>

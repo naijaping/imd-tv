@@ -118,7 +118,8 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
          /** Header channel logo / Header title size (Appearance › Live TV): scale those two only. */ logoScale: Float = 1f, titleScale: Float = 1f,
          /** The height the header has above the "◀ category" line: big sizes shrink to fit it, the description loses lines. */
          maxHeight: Dp = Dp.Infinity,
-         /** Appearance › Live TV › Programme progress bar. */ showProgress: Boolean = true) {
+         /** Appearance › Live TV › Programme progress bar. */ showProgress: Boolean = true,
+         /** A programme's [GuideMark]s (recording, series, reminder), shown small at the end of the meta line. */ markOf: (GuideProgramme) -> Int = { 0 }) {
     if (ch == null) return
     val cur = progs.firstOrNull { it.start <= at && at < it.stop }
     val later = cur != null && cur.start > now
@@ -159,6 +160,7 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
                 Text(badge, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1,
                     modifier = Modifier.border(1.dp, Color(0xCCFFFFFF), RoundedCornerShape(2.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
             }
+            cur?.let { GuideMarkIcons(markOf(it)) }
         }
         // The programme's progress, as before: white over a faint track, 210 × 2.5 dp.
         if (plan.progress) {

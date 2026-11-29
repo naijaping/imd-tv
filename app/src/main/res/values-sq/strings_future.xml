@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Regjistro këtë program</string>
+    <string name="live_fut_series_all">Regjistro serinë: çdo episod</string>
+    <string name="live_fut_series_new">Regjistro serinë: vetëm episodet e reja</string>
+    <string name="live_fut_remind">Më kujto kur të fillojë</string>
+    <string name="live_fut_cancel">Anulo</string>
+    <string name="live_fut_cancel_rec">Anulo regjistrimin</string>
+    <string name="live_fut_cancel_series">Anulo regjistrimin e serisë</string>
+    <string name="live_fut_cancel_remind">Anulo kujtesën</string>
+    <string name="live_fut_today">Sot</string>
+    <string name="live_fut_tomorrow">Nesër</string>
+    <string name="live_fut_se">S%1$d E%2$d</string>
+    <string name="live_fut_episode">Episodi %1$d</string>
+    <string name="live_fut_clash_title">Përplasje regjistrimesh</string>
+    <string name="live_fut_clash_body">%1$s mbivendoset me %2$s. Lista jote lejon %3$d lidhje njëkohësisht, ndaj një regjistrim mund të dështojë.</string>
+    <string name="live_fut_record_anyway">Regjistro gjithsesi</string>
+    <string name="live_fut_skip_those">Kapërce ato transmetime</string>
+    <string name="live_fut_series_set">Regjistrimi i serisë u vendos për %1$s: %2$d të planifikuara</string>
+    <string name="live_fut_series_skipped">%1$d transmetime serialesh përplasen me regjistrime të tjera: shih Regjistrimet</string>
+    <string name="live_fut_series_mark">seri</string>
+    <string name="live_fut_reason_cancelled">Anuluar</string>
+    <string name="live_fut_reason_clash">Kapërcyer: përplaset me %1$s</string>
+    <string name="live_rem_starts_now">%1$s fillon tani në %2$s</string>
+    <string name="live_rem_starts_at">%1$s fillon në %2$s në %3$s</string>
+    <string name="live_rem_channel_name">Kujtesa programesh</string>
+    <string name="live_rem_open">Hape për ta parë</string>
+    <string name="live_rem_watch">Shiko tani</string>
+    <string name="live_rem_dismiss">Mbyll</string>
+    <string name="live_rem_may_have_changed">mund të ketë ndryshuar</string>
+    <string name="set_rem_before">Më kujto</string>
+    <string name="set_rem_before_expl">Sa herët del një kujtesë programi</string>
+    <string name="set_rem_at_start">Në fillim</string>
+    <string name="set_rem_min_before">%1$d min përpara</string>
+    <string name="home_rec_scheduled">I planifikuar</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%1$d transmetim i %2$s mbivendoset me %3$s. Lista jote lejon %4$d lidhje njëkohësisht.</item>
+        <item quantity="other">%1$d transmetime të %2$s mbivendosen me %3$s. Lista jote lejon %4$d lidhje njëkohësisht.</item>
+    </plurals>
+</resources>

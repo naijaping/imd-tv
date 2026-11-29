@@ -53,7 +53,9 @@ data class VodCard(
 data class ChannelCard(override val key: String, val ch: ChannelEntity, val now: GuideProgramme?, val logoOnly: Boolean = false) : HomeCard
 
 /** A programme on a channel (Coming up, Sport on now); [reminder]: one is set for it. */
-data class ProgrammeCard(override val key: String, val ch: ChannelEntity, val p: GuideProgramme, val reminder: Boolean = false) : HomeCard
+data class ProgrammeCard(override val key: String, val ch: ChannelEntity, val p: GuideProgramme, val reminder: Boolean = false,
+    /** [org.imdtv.iptvtv.ui.live.GuideMark]s: recording, series recording, reminder. */ val marks: Int = 0,
+    /** A reminder whose programme the guide no longer has (it may have moved or been dropped). */ val mayHaveChanged: Boolean = false) : HomeCard
 
 data class RecordingCard(override val key: String, val r: RecordingEntity) : HomeCard
 
@@ -134,11 +136,14 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             .mapLatest { (chs, t, _) -> withNow(chs, t).map { (ch, p) -> ChannelCard("rc/${ch.id}", ch, p) } }
         HomeRow.ON_NOW -> combine(liveSet(), minute) { chs, t -> chs to t }
             .mapLatest { (chs, t) -> withNow(chs, t).map { (ch, p) -> ChannelCard("on/${ch.id}", ch, p) } }
-        HomeRow.COMING_UP -> combine(liveSet(), c.db.reminderDao().observeAll(), minute, limit) { chs, rem, t, n -> Triple(chs, rem, t to n) }
-            .mapLatest { (chs, rem, tn) -> comingUp(chs, rem, tn.first, tn.second) }
+        HomeRow.COMING_UP -> combine(liveSet(), c.db.reminderDao().observeAll(), c.db.recordingDao().observeAll(), minute, limit) { chs, rem, recs, t, n -> ComingUpIn(chs, rem, recs, t, n) }
+            .mapLatest { comingUp(it.chs, it.reminders, it.recs, it.t, it.n) }
+        // Scheduled (and recording) first, soonest first; then what was recorded, newest first.
         HomeRow.RECORDINGS -> combine(c.db.recordingDao().observeAll(), limit) { list, n ->
-            list.filter { (it.status == RecStatus.DONE || it.status == RecStatus.STOPPED) && it.location != null }
-                .sortedByDescending { it.actualStart ?: it.scheduledStart }.take(n).map { RecordingCard("rec/${it.id}", it) }
+            val ahead = list.filter { it.status == RecStatus.SCHEDULED || it.status == RecStatus.RECORDING }.sortedBy { it.scheduledStart }
+            val made = list.filter { (it.status == RecStatus.DONE || it.status == RecStatus.STOPPED) && it.location != null }
+                .sortedByDescending { it.actualStart ?: it.scheduledStart }
+            (ahead + made).take(n).map { RecordingCard("rec/${it.id}", it) }
         }
         HomeRow.FAVOURITE_CHANNELS -> combine(active.flatMapLatest { c.db.channelDao().observeFavourites(it) }, limit) { chs, n ->
             chs.filter { !it.parentalLock }.take(n).map { ChannelCard("fav/${it.id}", it, null, logoOnly = true) }
@@ -214,7 +219,9 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         return chs.map { ch -> ch to progs[ch.id].orEmpty().firstOrNull { it.start <= t && t < it.stop } }
     }
 
-    private suspend fun comingUp(chs: List<ChannelEntity>, reminders: List<ReminderEntity>, t: Long, n: Int): List<HomeCard> {
+    private class ComingUpIn(val chs: List<ChannelEntity>, val reminders: List<ReminderEntity>, val recs: List<org.imdtv.iptvtv.recording.RecordingEntity>, val t: Long, val n: Int)
+
+    private suspend fun comingUp(chs: List<ChannelEntity>, reminders: List<ReminderEntity>, recs: List<org.imdtv.iptvtv.recording.RecordingEntity>, t: Long, n: Int): List<HomeCard> {
         val soon = if (chs.isEmpty()) emptyList() else chs.groupBy { it.providerId }
             .map { (p, l) -> guide.programmes(p, l, t, t + COMING_UP_MS) }.fold(emptyMap<Long, List<GuideProgramme>>()) { a, b -> a + b }
             .flatMap { (id, progs) -> val ch = chs.first { it.id == id }; progs.filter { it.start > t }.map { ch to it } }
@@ -227,17 +234,34 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
                 ?: GuideProgramme(r.title, null, null, r.programmeStart, r.programmeStart + 30 * 60_000))
         }
         val reminded = set.map { it.channelId to it.programmeStart }.toSet()
-        return (remCards + soon).distinctBy { (ch, p) -> ch.id to p.start }.sortedBy { it.second.start }.take(n)
-            .map { (ch, p) -> ProgrammeCard("up/${ch.id}/${p.start}", ch, p, reminder = (ch.id to p.start) in reminded) }
+        val changed = set.filter { it.mayHaveChanged }.map { it.channelId to it.programmeStart }.toSet()
+        // Scheduled recordings on any channel (their programme as the guide has it now, else as saved).
+        val ahead = recs.filter { it.status == RecStatus.SCHEDULED && it.channelId != null && it.programmeStart != null && it.programmeStart > t }
+        val recChannels = ahead.mapNotNull { it.channelId }.distinct().filter { id -> remChannels[id] == null }.chunked(500).flatMap { c.db.channelDao().byIds(it) }
+            .associateBy { it.id } + remChannels
+        val recCards = ahead.mapNotNull { r ->
+            val ch = recChannels[r.channelId] ?: return@mapNotNull null
+            val start = r.programmeStart!!
+            ch to (guide.programmes(ch.providerId, listOf(ch), start, start + 60_000)[ch.id]?.firstOrNull { it.start == start }
+                ?: GuideProgramme(r.title, r.description, null, start, r.scheduledEnd))
+        }
+        val recSet = ahead.mapNotNullTo(HashSet()) { r -> r.channelId?.let { it to r.programmeStart!! } }
+        val seriesSet = ahead.filter { it.seriesRuleId != null }.mapNotNullTo(HashSet()) { r -> r.channelId?.let { it to r.programmeStart!! } }
+        return (remCards + recCards + soon).distinctBy { (ch, p) -> ch.id to p.start }.sortedBy { it.second.start }.take(n)
+            .map { (ch, p) -> ProgrammeCard("up/${ch.id}/${p.start}", ch, p, reminder = (ch.id to p.start) in reminded,
+                marks = org.imdtv.iptvtv.ui.live.GuideMark.of(ch.id, p.start, recSet, seriesSet, reminded, false), mayHaveChanged = (ch.id to p.start) in changed) }
     }
 
     /** Coming up: OK on a programme not started yet sets or removes its reminder. */
-    fun toggleReminder(card: ProgrammeCard) {
+    fun toggleReminder(card: ProgrammeCard, channelName: String) {
         viewModelScope.launch {
-            if (card.reminder) c.db.reminderDao().delete(card.ch.id, card.p.start)
-            else c.db.reminderDao().insert(ReminderEntity(channelId = card.ch.id, programmeStart = card.p.start, title = card.p.title))
+            if (card.reminder) c.reminders.remove(card.ch.id, card.p.start)
+            else c.reminders.add(card.ch, channelName, card.p)
         }
     }
+
+    /** OK on a scheduled recording's card › Cancel recording. */
+    fun cancelRecording(r: org.imdtv.iptvtv.recording.RecordingEntity) { viewModelScope.launch { c.recordings.cancel(r.id) } }
 
     // --- Add-on catalogs ---
 

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Spela in detta program</string>
+    <string name="live_fut_series_all">Spela in serie: alla avsnitt</string>
+    <string name="live_fut_series_new">Spela in serie: bara nya avsnitt</string>
+    <string name="live_fut_remind">Påminn mig när det börjar</string>
+    <string name="live_fut_cancel">Avbryt</string>
+    <string name="live_fut_cancel_rec">Avbryt inspelning</string>
+    <string name="live_fut_cancel_series">Avbryt serieinspelning</string>
+    <string name="live_fut_cancel_remind">Avbryt påminnelse</string>
+    <string name="live_fut_today">Idag</string>
+    <string name="live_fut_tomorrow">Imorgon</string>
+    <string name="live_fut_se">S%1$d A%2$d</string>
+    <string name="live_fut_episode">Avsnitt %1$d</string>
+    <string name="live_fut_clash_title">Inspelningskonflikt</string>
+    <string name="live_fut_clash_body">%1$s överlappar %2$s. Din spellista tillåter %3$d anslutning(ar) åt gången, så en inspelning kan misslyckas.</string>
+    <string name="live_fut_record_anyway">Spela in ändå</string>
+    <string name="live_fut_skip_those">Hoppa över de sändningarna</string>
+    <string name="live_fut_series_set">Serieinspelning inställd för %1$s: %2$d schemalagda</string>
+    <string name="live_fut_series_skipped">%1$d seriesändningar krockar med andra inspelningar: se Inspelningar</string>
+    <string name="live_fut_series_mark">serie</string>
+    <string name="live_fut_reason_cancelled">Avbruten</string>
+    <string name="live_fut_reason_clash">Överhoppad: krockar med %1$s</string>
+    <string name="live_rem_starts_now">%1$s börjar nu på %2$s</string>
+    <string name="live_rem_starts_at">%1$s börjar %2$s på %3$s</string>
+    <string name="live_rem_channel_name">Programpåminnelser</string>
+    <string name="live_rem_open">Öppna för att titta</string>
+    <string name="live_rem_watch">Titta nu</string>
+    <string name="live_rem_dismiss">Stäng</string>
+    <string name="live_rem_may_have_changed">kan ha ändrats</string>
+    <string name="set_rem_before">Påminn mig</string>
+    <string name="set_rem_before_expl">Hur tidigt en programpåminnelse visas</string>
+    <string name="set_rem_at_start">Vid start</string>
+    <string name="set_rem_min_before">%1$d min före</string>
+    <string name="home_rec_scheduled">Schemalagd</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%1$d sändning av %2$s överlappar %3$s. Din spellista tillåter %4$d anslutning(ar) åt gången.</item>
+        <item quantity="other">%1$d sändningar av %2$s överlappar %3$s. Din spellista tillåter %4$d anslutning(ar) åt gången.</item>
+    </plurals>
+</resources>

@@ -56,12 +56,12 @@ fun recordingWhen(r: RecordingEntity): String {
 }
 
 fun recordingStatus(context: Context, r: RecordingEntity): String = when (r.status) {
-    RecStatus.SCHEDULED -> context.getString(R.string.vod_rec_status_scheduled)
+    RecStatus.SCHEDULED -> context.getString(R.string.vod_rec_status_scheduled) + if (r.seriesRuleId != null) " · " + context.getString(R.string.live_fut_series_mark) else ""
     RecStatus.RECORDING -> context.getString(R.string.vod_rec_status_recording, clockTime(r.scheduledEnd))
     RecStatus.DONE -> ""
     RecStatus.STOPPED -> r.statusReason?.let { recordingReason(context, it) } ?: context.getString(R.string.vod_rec_status_stopped)
     RecStatus.FAILED -> r.statusReason?.let { recordingReason(context, it) } ?: context.getString(R.string.vod_rec_status_failed)
-    RecStatus.SKIPPED -> context.getString(R.string.vod_rec_reason_skipped)
+    RecStatus.SKIPPED -> r.statusReason?.let { recordingReason(context, it) } ?: context.getString(R.string.vod_rec_reason_skipped)
     RecStatus.MISSED -> context.getString(R.string.vod_rec_reason_missed)
 }
 
@@ -77,7 +77,9 @@ private val FIXED_REASONS = mapOf(
     "Stopped — stream lost" to R.string.vod_rec_reason_stream_lost,
     "Failed — provider refused a second stream" to R.string.vod_rec_reason_second_stream,
     "Stopped — storage full" to R.string.vod_rec_reason_storage_full,
+    "Cancelled" to R.string.live_fut_reason_cancelled,
 )
+private val CLASH_REASON = Regex("Skipped — clashes with (.*)")
 private val DRM_REASON = Regex("This channel uses DRM \\((.*)\\) and can't be recorded")
 private val UNSUPPORTED_REASON = Regex("This channel can't be recorded \\((.*)\\)")
 private val NO_START_REASON = Regex("Failed — the channel didn't start( \\(HTTP (\\d+)\\))?")
@@ -86,6 +88,7 @@ private val SAVE_REASON = Regex("Failed — couldn't save to (internal storage|t
 /** A stored reason in the current language; one with no translation (an error message from the system) is shown as it is. */
 fun recordingReason(context: Context, reason: String): String {
     FIXED_REASONS[reason]?.let { return context.getString(it) }
+    CLASH_REASON.matchEntire(reason)?.let { return context.getString(R.string.live_fut_reason_clash, it.groupValues[1]) }
     DRM_REASON.matchEntire(reason)?.let { return context.getString(R.string.vod_rec_reason_drm, it.groupValues[1]) }
     UNSUPPORTED_REASON.matchEntire(reason)?.let { return context.getString(R.string.vod_rec_reason_unsupported, it.groupValues[1]) }
     NO_START_REASON.matchEntire(reason)?.let { m ->

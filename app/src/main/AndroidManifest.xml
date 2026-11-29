@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Programme reminders while the app is in the background (Android 13+ asks the user). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <!-- One-click updates from GitHub Releases (Settings › About › Version). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -68,6 +70,7 @@
 
         <!-- Alarms only (our own PendingIntents): not exported, so no other app can start a recording. -->
         <receiver android:name=".recording.RecordingReceiver" android:exported="false" />
+        <receiver android:name=".reminder.ReminderReceiver" android:exported="false" />
 
         <!-- Install results for one-click updates (our own PendingIntent). -->
         <receiver android:name=".data.update.UpdateReceiver" android:exported="false" />

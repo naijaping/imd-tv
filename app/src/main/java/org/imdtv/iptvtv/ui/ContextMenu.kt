@@ -72,7 +72,8 @@ fun TextPrompt(title: String, initial: String, hint: String, onSave: (String) ->
 private val OK_KEYS = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
 @Composable
-internal fun MenuFrame(title: String, onDismiss: () -> Unit, content: @Composable (FocusRequester) -> Unit) {
+internal fun MenuFrame(title: String, onDismiss: () -> Unit, radius: androidx.compose.ui.unit.Dp = 12.dp,
+                       /** Shown instead of [title] (a richer header). */ header: (@Composable () -> Unit)? = null, content: @Composable (FocusRequester) -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
     // A long OK opens this menu while the button is still down: its repeats and release must not pick an item.
@@ -83,11 +84,11 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, content: @Composabl
             Modifier.onPreviewKeyEvent { e ->
                 if (armed || e.key !in OK_KEYS) return@onPreviewKeyEvent false
                 if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) { armed = true; false } else true
-            }.width(420.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xF2101A3A)).padding(20.dp)
+            }.width(420.dp).clip(RoundedCornerShape(radius)).background(Color(0xF2101A3A)).padding(20.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(2.dp), // compact: the channel menu's 13 items fit a 1080p screen unscrolled
         ) {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, maxLines = 2,
+            if (header != null) header() else Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, maxLines = 2,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 10.dp))
             content(first)
         }
@@ -95,11 +96,11 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, content: @Composabl
 }
 
 @Composable
-internal fun MenuItem(label: String, modifier: Modifier, enabled: Boolean = true, more: Boolean = false, onClick: () -> Unit) {
+internal fun MenuItem(label: String, modifier: Modifier, enabled: Boolean = true, more: Boolean = false, radius: androidx.compose.ui.unit.Dp = 8.dp, onClick: () -> Unit) {
     // Disabled: still focusable so it reads as unavailable, greyed, OK does nothing.
     FocusBox(onClick = { if (enabled) onClick() }, modifier = modifier) { f ->
         val fg = if (!enabled) Color(0x80FFFFFF).let { if (f) Color(0x99000000) else it } else if (f) Color.Black else Color.White
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (f) Color.White else Color.Transparent)
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(radius)).background(if (f) Color.White else Color.Transparent)
             .padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, fontSize = 15.sp, color = fg, modifier = Modifier.weight(1f))
             if (more) Text("›", fontSize = 18.sp, color = fg, modifier = Modifier.padding(start = 12.dp))

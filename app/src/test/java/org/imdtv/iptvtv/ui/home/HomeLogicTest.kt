@@ -52,16 +52,6 @@ class HomeLogicTest {
         assertEquals("e2", continueRows(rows, now)[1].episode)
     }
 
-    @Test fun remindersFallDueTwoMinutesBefore() {
-        val start = 1_000_000_000L
-        val r = listOf(ReminderEntity(1, 5, start, "News"), ReminderEntity(2, 6, start + 3_600_000, "Film"))
-        assertNull(dueReminder(r, start - REMIND_BEFORE_MS - 1))
-        assertEquals("News", dueReminder(r, start - REMIND_BEFORE_MS)?.title)
-        assertEquals(start - REMIND_BEFORE_MS, nextReminderAt(r, start - 10 * 60_000))
-        assertEquals(start + 3_600_000 - REMIND_BEFORE_MS, nextReminderAt(r, start))
-        assertNull(dueReminder(r, start + REMINDER_GONE_MS)) // long started, nobody answered
-    }
-
     @Test fun startScreen() {
         val s = AppSettings()
         assertTrue(startsOnHome(s.copy(startScreen = StartScreen.HOME)))

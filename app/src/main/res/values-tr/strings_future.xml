@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Bu programı kaydet</string>
+    <string name="live_fut_series_all">Diziyi kaydet: her bölüm</string>
+    <string name="live_fut_series_new">Diziyi kaydet: yalnızca yeni bölümler</string>
+    <string name="live_fut_remind">Başladığında hatırlat</string>
+    <string name="live_fut_cancel">İptal</string>
+    <string name="live_fut_cancel_rec">Kaydı iptal et</string>
+    <string name="live_fut_cancel_series">Dizi kaydını iptal et</string>
+    <string name="live_fut_cancel_remind">Hatırlatıcıyı iptal et</string>
+    <string name="live_fut_today">Bugün</string>
+    <string name="live_fut_tomorrow">Yarın</string>
+    <string name="live_fut_se">S%1$d B%2$d</string>
+    <string name="live_fut_episode">Bölüm %1$d</string>
+    <string name="live_fut_clash_title">Kayıt çakışması</string>
+    <string name="live_fut_clash_body">%1$s, %2$s ile çakışıyor. Listeniz aynı anda %3$d bağlantıya izin veriyor, bu yüzden bir kayıt başarısız olabilir.</string>
+    <string name="live_fut_record_anyway">Yine de kaydet</string>
+    <string name="live_fut_skip_those">Bu yayınları atla</string>
+    <string name="live_fut_series_set">%1$s için dizi kaydı ayarlandı: %2$d planlandı</string>
+    <string name="live_fut_series_skipped">%1$d dizi yayını başka kayıtlarla çakışıyor: Kayıtlar\'a bakın</string>
+    <string name="live_fut_series_mark">dizi</string>
+    <string name="live_fut_reason_cancelled">İptal edildi</string>
+    <string name="live_fut_reason_clash">Atlandı: %1$s ile çakışıyor</string>
+    <string name="live_rem_starts_now">%1$s şimdi %2$s kanalında başlıyor</string>
+    <string name="live_rem_starts_at">%1$s saat %2$s\'de %3$s kanalında başlıyor</string>
+    <string name="live_rem_channel_name">Program hatırlatıcıları</string>
+    <string name="live_rem_open">İzlemek için aç</string>
+    <string name="live_rem_watch">Şimdi izle</string>
+    <string name="live_rem_dismiss">Kapat</string>
+    <string name="live_rem_may_have_changed">değişmiş olabilir</string>
+    <string name="set_rem_before">Hatırlat</string>
+    <string name="set_rem_before_expl">Program hatırlatıcısının ne kadar önce çıkacağı</string>
+    <string name="set_rem_at_start">Başlangıçta</string>
+    <string name="set_rem_min_before">%1$d dk önce</string>
+    <string name="home_rec_scheduled">Planlandı</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%2$s programının %1$d yayını %3$s ile çakışıyor. Listeniz aynı anda %4$d bağlantıya izin veriyor.</item>
+        <item quantity="other">%2$s programının %1$d yayını %3$s ile çakışıyor. Listeniz aynı anda %4$d bağlantıya izin veriyor.</item>
+    </plurals>
+</resources>

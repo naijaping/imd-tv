@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
             (application as IptvApp).container.settings.settings.map { it.clockFollowsDevice to it.clock24h }.distinctUntilChanged()
                 .collect { clockPref = it; applyClock() }
         }
+        takeWatch(intent)
         setContent {
             val themeId = app.settings.collectAsState().value.theme
             val themeColour = app.settings.collectAsState().value.themeColour
@@ -207,6 +208,13 @@ class MainActivity : ComponentActivity() {
                 val searchChannel = { ch: org.imdtv.iptvtv.data.db.ChannelEntity ->
                     live.startOn(ch); app.playFullScreen(ch.displayName(live.strip.value), live = true)
                 }
+                // A reminder's notification opened the app: on its channel.
+                val watchId by watchChannel.collectAsState()
+                LaunchedEffect(watchId) {
+                    val id = watchId ?: return@LaunchedEffect
+                    watchChannel.value = null
+                    (application as IptvApp).container.db.channelDao().get(id)?.let(searchChannel)
+                }
                 // A theme without Home (Retro) picked while on it: the TV guide instead.
                 LaunchedEffect(themeId, tab) { if (tab == Tab.HOME && !org.imdtv.iptvtv.ui.hasHome(themeId)) selectTab(Tab.LIVE) }
                 // Recording switched off while its tab is open: back to Live.
@@ -303,8 +311,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** A channel to tune to from a reminder's notification (Reminders.EXTRA_WATCH_CHANNEL). */
+    private val watchChannel = kotlinx.coroutines.flow.MutableStateFlow<Long?>(null)
+
+    private fun takeWatch(i: android.content.Intent?) {
+        val id = i?.getLongExtra(org.imdtv.iptvtv.reminder.Reminders.EXTRA_WATCH_CHANNEL, -1L) ?: -1L
+        if (id > 0) { watchChannel.value = id; i?.removeExtra(org.imdtv.iptvtv.reminder.Reminders.EXTRA_WATCH_CHANNEL) }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        takeWatch(intent)
+    }
+
     override fun onStop() {
         super.onStop()
+        (application as IptvApp).container.inFront = false
         // Don't keep streaming (or holding the provider's connection) after the user leaves the app.
         app.player.toBackground()
         (application as IptvApp).container.parental.relock() // "Until the app closes"
@@ -319,6 +341,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        (application as IptvApp).container.inFront = true
         applyClock() // the TV's 12/24-hour setting may have changed meanwhile
         app.player.toForeground()
         // TV boxes keep the app alive for days: check on every return to it, at most once an hour.

@@ -193,10 +193,11 @@ fun GuideGrid(
     // Right: 1 = pressed (key-up steps the cursor), 2 = held (jumped to the top channel).
     val rightHold = remember { IntArray(1) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val recordingOn by vm.recordingOn.collectAsState()
     val focused by vm.focused.collectAsState()
     val strip by vm.strip.collectAsState()
     val marks by vm.marks.collectAsState()
+    val seriesMarks by vm.seriesMarks.collectAsState()
+    val reminderMarks by vm.reminderMarks.collectAsState()
     val recordingOnChannel by vm.recordingOnChannel.collectAsState()
     val gs = vm.settings.collectAsState().value
     Column(modifier) {
@@ -238,7 +239,7 @@ fun GuideGrid(
                     val moving = move?.ch?.id == ch.id && !move.dropped || merging?.ch?.id == ch.id
                     GuideRow(
                         ch, (if (moving && merging == null) "↕ " else "") + ch.displayName(strip), programmes[ch.id].orEmpty(), now, at, windowStart, style, isFocused = focused?.id == ch.id && !state.railOpen && state.heldFocus == null, moving = moving, logos = logos, display = display,
-                        marked = { p -> (ch.id to p.start) in marks || ch.id in recordingOnChannel && p.start <= now && now < p.stop },
+                        marked = { p -> GuideMark.of(ch.id, p.start, marks, seriesMarks, reminderMarks, ch.id in recordingOnChannel && p.start <= now && now < p.stop) },
                         modifier = (if (i == state.focusIndex) Modifier.focusRequester(state.rowFocus) else Modifier)
                             .onPreviewKeyEvent { e ->
                                 if (moving && move != null) return@onPreviewKeyEvent moveKey(e, move, i, state, vm)
@@ -285,10 +286,11 @@ fun GuideGrid(
                         onClick = {
                             // A past programme highlighted (catch-up): OK plays it.
                             val aired = if (past) programmes[ch.id].orEmpty().firstOrNull { it.start <= at && at < it.stop && it.stop <= now } else null
-                            // A later programme highlighted: OK offers to record it (or cancel) instead of playing.
-                            val later = programmes[ch.id].orEmpty().firstOrNull { at > now && it.start <= at && at < it.stop }
+                            // A programme not started yet highlighted (times on the channel's clock, offset applied): OK
+                            // opens what to do with it (record, series, reminder) instead of playing.
+                            val later = programmes[ch.id].orEmpty().firstOrNull { at > now && it.start <= at && at < it.stop && it.start > now }
                             if (aired != null) vm.playCatchUp(ch, aired)
-                            else if (later != null && recordingOn) { state.focusIndex = i; state.menu = GuideMenu.Programme(ch, later) } else state.onOk(ch, onFullScreen)
+                            else if (later != null) { state.focusIndex = i; state.menu = GuideMenu.Future(ch, later) } else state.onOk(ch, onFullScreen)
                         },
                     )
                 }
@@ -356,7 +358,7 @@ private fun mergeKey(e: androidx.compose.ui.input.key.KeyEvent, m: RowMerge, ch:
 @Composable
 private fun GuideRow(
     ch: ChannelEntity, name: String, progs: List<GuideProgramme>, now: Long, at: Long, windowStart: Long, style: GridStyle, isFocused: Boolean,
-    marked: (GuideProgramme) -> Boolean, modifier: Modifier, onFocused: () -> Unit, onClick: () -> Unit,
+    marked: (GuideProgramme) -> Int, modifier: Modifier, onFocused: () -> Unit, onClick: () -> Unit,
     /** Picked up by Move: the gold of every move (Settings, the category rail). */
     moving: Boolean = false,
     /** Non-null: the channel's logo replaces its name (Settings › Channels › Logos instead of names, issue #13). */
@@ -465,8 +467,8 @@ private fun GuideRow(
                             val mark = if (focusedNow) style.focusedProgrammeText else Color.White
                             if (runsBefore) drawPath(Path().apply { moveTo(1f, mid); lineTo(1f + a, mid - a); lineTo(1f + a, mid + a); close() }, mark)
                             if (runsAfter) drawPath(Path().apply { val x = size.width - 1f; moveTo(x, mid); lineTo(x - a, mid - a); lineTo(x - a, mid + a); close() }, mark)
-                            // Scheduled or recording: a small red dot top-right.
-                            if (rec) drawCircle(REC_DOT, 3.dp.toPx(), Offset(size.width - 7.dp.toPx(), 7.dp.toPx()))
+                            // Top right: a red dot (recording), two (series), a bell (reminder).
+                            drawGuideMarks(rec, size.width - 4.dp.toPx(), 7.dp.toPx(), bell = mark)
                         },
                     contentAlignment = Alignment.CenterStart,
                 ) {
@@ -478,7 +480,6 @@ private fun GuideRow(
     }
 }
 
-private val REC_DOT = Color(0xFFE53935)
 
 
 /** Marks a channel with catch-up (guide channel column, full-screen overlay). */

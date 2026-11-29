@@ -30,6 +30,10 @@ sealed interface Prompt {
     data class StopRecordingToWatch(val title: String, val onStop: () -> Unit) : Prompt
     /** Decision 10: Record now needs the connection the player holds. */
     data class RecordNowStopsWatching(val channel: String, val onRecord: () -> Unit) : Prompt
+    /** A recording would need more connections than the playlist allows ([limit]; null = unknown, taken as 1). */
+    data class Clash(val title: String, val with: List<String>, val limit: Int?, val onRecord: () -> Unit) : Prompt
+    /** [count] showings of a new series recording clash with other recordings: record them anyway or skip them. */
+    data class SeriesClash(val title: String, val count: Int, val with: List<String>, val limit: Int?, val onRecord: () -> Unit, val onSkip: () -> Unit) : Prompt
     /** [leavePlayer]: playback was stopped for a recording; a full-screen live player returns to the guide. */
     data class Notice(val text: String, val leavePlayer: Boolean = false, @StringRes val res: Int = 0, val args: List<Any> = emptyList()) : Prompt
 }
@@ -59,6 +63,16 @@ fun PromptHost(repo: RecordingRepository, onLeavePlayer: () -> Unit) {
             Body(stringResource(R.string.vod_rec_record_now_body))
             MenuItem(stringResource(R.string.vod_rec_record), Modifier.focusRequester(first)) { clear(q); q.onRecord(); onLeavePlayer() }
             MenuItem(stringResource(R.string.vod_cancel), Modifier) { clear(q) }
+        }
+        is Prompt.Clash -> MenuFrame(stringResource(R.string.live_fut_clash_title), onDismiss = { clear(q) }) { first ->
+            Body(stringResource(R.string.live_fut_clash_body, q.title, q.with.joinToString(", "), q.limit ?: 1))
+            MenuItem(stringResource(R.string.live_fut_record_anyway), Modifier.focusRequester(first)) { clear(q); q.onRecord() }
+            MenuItem(stringResource(R.string.vod_cancel), Modifier) { clear(q) }
+        }
+        is Prompt.SeriesClash -> MenuFrame(stringResource(R.string.live_fut_clash_title), onDismiss = { clear(q); q.onSkip() }) { first ->
+            Body(androidx.compose.ui.res.pluralStringResource(R.plurals.live_fut_series_clash_body, q.count, q.count, q.title, q.with.joinToString(", "), q.limit ?: 1))
+            MenuItem(stringResource(R.string.live_fut_skip_those), Modifier.focusRequester(first)) { clear(q); q.onSkip() }
+            MenuItem(stringResource(R.string.live_fut_record_anyway), Modifier) { clear(q); q.onRecord() }
         }
         is Prompt.Notice -> {
             LaunchedEffect(q) { if (q.leavePlayer) onLeavePlayer(); delay(4_000); clear(q) }

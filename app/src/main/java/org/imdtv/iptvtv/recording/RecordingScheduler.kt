@@ -64,15 +64,8 @@ class RecordingScheduler(
         plan.startNow.forEach { startNow(it.id) }
     }
 
-    private fun set(at: Long, pi: PendingIntent) {
-        // Android 12–12L asks the user for exact alarms; without them, the start may be a few minutes late.
-        if (Build.VERSION.SDK_INT in 31..32 && !alarms.canScheduleExactAlarms()) {
-            Log.w("IptvRecord", "exact alarms not allowed; using an inexact one")
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-        } else {
-            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-        }
-    }
+    // Exact where Android allows it; else a non-exact one, which may start a few minutes late.
+    private fun set(at: Long, pi: PendingIntent) = org.imdtv.iptvtv.reminder.setAlarm(alarms, at, pi)
 
     private fun intent(id: Long, warn: Boolean): PendingIntent = PendingIntent.getBroadcast(
         context, (id * 2 + if (warn) 0 else 1).toInt(),

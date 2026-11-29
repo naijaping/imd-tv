@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Nagraj ten program</string>
+    <string name="live_fut_series_all">Nagraj serial: każdy odcinek</string>
+    <string name="live_fut_series_new">Nagraj serial: tylko nowe odcinki</string>
+    <string name="live_fut_remind">Przypomnij, gdy się zacznie</string>
+    <string name="live_fut_cancel">Anuluj</string>
+    <string name="live_fut_cancel_rec">Anuluj nagranie</string>
+    <string name="live_fut_cancel_series">Anuluj nagrywanie serialu</string>
+    <string name="live_fut_cancel_remind">Anuluj przypomnienie</string>
+    <string name="live_fut_today">Dziś</string>
+    <string name="live_fut_tomorrow">Jutro</string>
+    <string name="live_fut_se">S%1$d O%2$d</string>
+    <string name="live_fut_episode">Odcinek %1$d</string>
+    <string name="live_fut_clash_title">Konflikt nagrań</string>
+    <string name="live_fut_clash_body">%1$s nakłada się na %2$s. Twoja lista pozwala na %3$d połączenie(a) naraz, więc nagranie może się nie udać.</string>
+    <string name="live_fut_record_anyway">Nagraj mimo to</string>
+    <string name="live_fut_skip_those">Pomiń te emisje</string>
+    <string name="live_fut_series_set">Nagrywanie serialu ustawione dla %1$s: zaplanowano %2$d</string>
+    <string name="live_fut_series_skipped">Emisje seriali (%1$d) kolidują z innymi nagraniami: zobacz Nagrania</string>
+    <string name="live_fut_series_mark">serial</string>
+    <string name="live_fut_reason_cancelled">Anulowano</string>
+    <string name="live_fut_reason_clash">Pominięto: koliduje z %1$s</string>
+    <string name="live_rem_starts_now">%1$s zaczyna się teraz na %2$s</string>
+    <string name="live_rem_starts_at">%1$s zaczyna się o %2$s na %3$s</string>
+    <string name="live_rem_channel_name">Przypomnienia o programach</string>
+    <string name="live_rem_open">Otwórz, aby oglądać</string>
+    <string name="live_rem_watch">Oglądaj teraz</string>
+    <string name="live_rem_dismiss">Zamknij</string>
+    <string name="live_rem_may_have_changed">mogło się zmienić</string>
+    <string name="set_rem_before">Przypomnij</string>
+    <string name="set_rem_before_expl">Jak wcześnie pojawia się przypomnienie o programie</string>
+    <string name="set_rem_at_start">Na początku</string>
+    <string name="set_rem_min_before">%1$d min wcześniej</string>
+    <string name="home_rec_scheduled">Zaplanowane</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%1$d emisja %2$s nakłada się na %3$s. Twoja lista pozwala na %4$d połączenie(a) naraz.</item>
+        <item quantity="few">Emisje %2$s (%1$d) nakładają się na %3$s. Twoja lista pozwala na %4$d połączenie(a) naraz.</item>
+        <item quantity="many">Emisje %2$s (%1$d) nakładają się na %3$s. Twoja lista pozwala na %4$d połączenie(a) naraz.</item>
+        <item quantity="other">Emisje %2$s (%1$d) nakładają się na %3$s. Twoja lista pozwala na %4$d połączenie(a) naraz.</item>
+    </plurals>
+</resources>

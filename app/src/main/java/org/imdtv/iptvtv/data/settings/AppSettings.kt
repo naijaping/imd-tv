@@ -209,6 +209,8 @@ data class AppSettings(
     val vodTitleSize: TitleSize = TitleSize.LARGE,
     val epgTextSize: EpgTextSize = EpgTextSize.MEDIUM,
     val cardCorners: CardCorners = CardCorners.SUBTLE,
+    /** Settings › Live TV › Remind me: minutes before a programme starts (one of REMIND_BEFORE). */
+    val remindBeforeMin: Int = 1,
     val guideDisplay: GuideChannelDisplay = GuideChannelDisplay.NAME,
     val vodSort: VodSort = VodSort.PLAYLIST,
     /** Parental controls (App behaviour); [parentalPin] and [parentalWord] are hashes (Pin.hash), never the PIN itself. */

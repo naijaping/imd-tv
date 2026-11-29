@@ -86,6 +86,7 @@ class EpgImporter(
                             sourceId = source.id, epgChannelKey = ProgrammeEntity.key(source.id, p.channelId),
                             start = p.start, stop = p.stop, title = p.title, desc = p.desc,
                             episodeNum = p.episodeNum, icon = p.icon, gen = gen, ageRating = p.ageRating,
+                            seriesId = p.seriesId, season = p.season, episode = p.episode, flags = p.flags,
                         )
                         if (batch.size >= batchSize) { sink(ArrayList(batch)); stored += batch.size; batch.clear() }
                     }

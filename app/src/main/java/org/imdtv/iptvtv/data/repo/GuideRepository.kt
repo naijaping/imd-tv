@@ -8,7 +8,9 @@ import org.imdtv.iptvtv.data.epg.effectiveOffsetMinutes
 
 /** A programme on a channel's own clock (EPG offset already applied). */
 data class GuideProgramme(val title: String, val desc: String?, val episodeNum: String?, val start: Long, val stop: Long, val ageRating: Int? = null,
-    /** The programme's image (XMLTV `<icon src>`; Xtream's xmltv.php carries it too); shown in the empty preview. */ val icon: String? = null)
+    /** The programme's image (XMLTV `<icon src>`; Xtream's xmltv.php carries it too); shown in the empty preview. */ val icon: String? = null,
+    /** Series recording: the feed's series id, 1-based season/episode, new/repeat flags (see ProgrammeEntity). */
+    val seriesId: String? = null, val season: Int? = null, val episode: Int? = null, val flags: Int = 0)
 
 class GuideRepository(private val db: AppDatabase) {
     /** Programmes overlapping [from, to) per channel id, in start order. Unlinked channels are absent. */
@@ -43,4 +45,4 @@ class GuideRepository(private val db: AppDatabase) {
 
 /** This programme on a channel's clock: start and stop both moved by [offsetMs]. */
 fun ProgrammeEntity.shifted(offsetMs: Long) =
-    GuideProgramme(title, desc, episodeNum, start + offsetMs, stop + offsetMs, ageRating, icon?.takeIf { it.isNotBlank() })
+    GuideProgramme(title, desc, episodeNum, start + offsetMs, stop + offsetMs, ageRating, icon?.takeIf { it.isNotBlank() }, seriesId, season, episode, flags)

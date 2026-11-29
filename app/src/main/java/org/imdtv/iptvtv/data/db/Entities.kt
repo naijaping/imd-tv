@@ -256,6 +256,11 @@ data class ProgrammeEntity(
     @ColumnInfo(defaultValue = "0") val gen: Int = 0,
     /** Age from the XMLTV `<rating>` (parental controls); null = unrated. */
     val ageRating: Int? = null,
+    /** Series recording: the feed's series id, 1-based season/episode, and [org.imdtv.iptvtv.data.epg.EpisodeFlags]. */
+    val seriesId: String? = null,
+    val season: Int? = null,
+    val episode: Int? = null,
+    @ColumnInfo(defaultValue = "0") val flags: Int = 0,
 ) {
     companion object {
         fun key(sourceId: Long, xmltvId: String) = "$sourceId|$xmltvId"
@@ -353,8 +358,33 @@ data class RecentChannelEntity(
 data class ReminderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val channelId: Long,
+    /** On the channel's clock (offset-corrected, as the guide shows it). */
     val programmeStart: Long,
     val title: String,
+    @ColumnInfo(defaultValue = "0") val programmeStop: Long = 0,
+    @ColumnInfo(defaultValue = "") val channelName: String = "",
+    /** The guide no longer has this programme (after an update): kept, but it may have moved or been dropped. */
+    @ColumnInfo(defaultValue = "0") val mayHaveChanged: Boolean = false,
+)
+
+/**
+ * Record series: every upcoming showing of [seriesKey] on [channelId] is scheduled, now and after each guide update.
+ * [newOnly]: only new episodes, each recorded once (see [org.imdtv.iptvtv.recording.Series]).
+ */
+@Entity(
+    tableName = "series_rule",
+    foreignKeys = [ForeignKey(entity = ChannelEntity::class, parentColumns = ["id"], childColumns = ["channelId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index(value = ["channelId", "seriesKey"], unique = true)],
+)
+data class SeriesRuleEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val providerId: Long,
+    val channelId: Long,
+    val channelName: String,
+    val seriesKey: String,
+    val title: String,
+    val newOnly: Boolean,
+    val created: Long,
 )
 
 @Entity(

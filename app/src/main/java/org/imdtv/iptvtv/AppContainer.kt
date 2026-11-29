@@ -169,7 +169,25 @@ class AppContainer(context: Context) {
             stopService = { org.imdtv.iptvtv.recording.RecordingService.stop(appContext, it) },
             stopPlayer = { main.post { if (player.isInitialized()) playerManager.stop() } },
             watching = ::isWatching, scope = background,
+            programmes = ::channelProgrammes, inFront = { inFront },
         )
+    }
+
+    /** MainActivity is started (visible): reminders pop up instead of notifying. */
+    @Volatile var inFront = false
+
+    /** [ch]'s programmes in [from, to) on its own clock (offset-corrected), as the guide shows them. */
+    private suspend fun channelProgrammes(ch: org.imdtv.iptvtv.data.db.ChannelEntity, from: Long, to: Long): List<org.imdtv.iptvtv.data.repo.GuideProgramme> =
+        org.imdtv.iptvtv.data.repo.GuideRepository(db).programmes(ch.providerId, listOf(ch), from, to)[ch.id].orEmpty()
+
+    val reminders: org.imdtv.iptvtv.reminder.Reminders by lazy {
+        org.imdtv.iptvtv.reminder.Reminders(appContext, db, beforeMin = { settings.settings.first().remindBeforeMin }, programmes = ::channelProgrammes, inFront = { inFront })
+    }
+
+    /** After each guide update: series recordings pick up new showings; reminders follow moved programmes. */
+    suspend fun afterGuideUpdate() {
+        runCatching { recordings.refreshSeries() }.onFailure { android.util.Log.w("IptvRecord", "series refresh failed", it) }
+        runCatching { reminders.afterGuideUpdate() }.onFailure { android.util.Log.w("IptvReminder", "reminder update failed", it) }
     }
 
     /** Xtream: asks the provider for the login's stream limit and keeps it; falls back to the last known one. */

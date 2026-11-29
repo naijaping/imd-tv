@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Gravar este programa</string>
+    <string name="live_fut_series_all">Gravar série: todos os episódios</string>
+    <string name="live_fut_series_new">Gravar série: só episódios novos</string>
+    <string name="live_fut_remind">Lembrar-me quando começar</string>
+    <string name="live_fut_cancel">Cancelar</string>
+    <string name="live_fut_cancel_rec">Cancelar gravação</string>
+    <string name="live_fut_cancel_series">Cancelar gravação da série</string>
+    <string name="live_fut_cancel_remind">Cancelar lembrete</string>
+    <string name="live_fut_today">Hoje</string>
+    <string name="live_fut_tomorrow">Amanhã</string>
+    <string name="live_fut_se">T%1$d E%2$d</string>
+    <string name="live_fut_episode">Episódio %1$d</string>
+    <string name="live_fut_clash_title">Conflito de gravação</string>
+    <string name="live_fut_clash_body">%1$s sobrepõe-se a %2$s. A sua lista permite %3$d ligação(ões) ao mesmo tempo, por isso uma gravação pode falhar.</string>
+    <string name="live_fut_record_anyway">Gravar mesmo assim</string>
+    <string name="live_fut_skip_those">Ignorar essas emissões</string>
+    <string name="live_fut_series_set">Gravação de série ativada para %1$s: %2$d agendadas</string>
+    <string name="live_fut_series_skipped">%1$d emissões de séries chocam com outras gravações: veja Gravações</string>
+    <string name="live_fut_series_mark">série</string>
+    <string name="live_fut_reason_cancelled">Cancelada</string>
+    <string name="live_fut_reason_clash">Ignorada: choca com %1$s</string>
+    <string name="live_rem_starts_now">%1$s começa agora em %2$s</string>
+    <string name="live_rem_starts_at">%1$s começa às %2$s em %3$s</string>
+    <string name="live_rem_channel_name">Lembretes de programas</string>
+    <string name="live_rem_open">Abrir para ver</string>
+    <string name="live_rem_watch">Ver agora</string>
+    <string name="live_rem_dismiss">Fechar</string>
+    <string name="live_rem_may_have_changed">pode ter mudado</string>
+    <string name="set_rem_before">Lembrar-me</string>
+    <string name="set_rem_before_expl">Com que antecedência um lembrete de programa aparece</string>
+    <string name="set_rem_at_start">No início</string>
+    <string name="set_rem_min_before">%1$d min antes</string>
+    <string name="home_rec_scheduled">Agendada</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%1$d emissão de %2$s sobrepõe-se a %3$s. A sua lista permite %4$d ligação(ões) ao mesmo tempo.</item>
+        <item quantity="other">%1$d emissões de %2$s sobrepõem-se a %3$s. A sua lista permite %4$d ligação(ões) ao mesmo tempo.</item>
+    </plurals>
+</resources>

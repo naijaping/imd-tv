@@ -58,6 +58,8 @@ internal sealed interface GuideMenu {
     /** OK on a later programme highlighted in the guide. */
     data class Programme(val ch: ChannelEntity, val p: org.imdtv.iptvtv.data.repo.GuideProgramme) : GuideMenu
     data class CancelRecording(val ch: ChannelEntity, val p: org.imdtv.iptvtv.data.repo.GuideProgramme) : GuideMenu
+    /** OK on a programme not started yet: record it / its series, remind me (FutureProgrammeDialog). */
+    data class Future(val ch: ChannelEntity, val p: org.imdtv.iptvtv.data.repo.GuideProgramme) : GuideMenu
     /** [horizontal]: Celestial Plus tabs, so the steps read left/right. */
     data class Category(val cat: CategoryEntity, val horizontal: Boolean = false) : GuideMenu
     /** One of your categories (rename, delete and priority stay in Settings). */
@@ -225,6 +227,7 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
                 else stringResource(R.string.live_menu_record) to { vm.schedule(m.ch, m.p); state.menu = null },
             )) { state.menu = null }
         }
+        is GuideMenu.Future -> FutureProgrammeDialog(vm, m.ch, m.p) { state.menu = null }
         is GuideMenu.CancelRecording -> ContextMenu(m.p.title, listOf(
             (if (m.p.start <= System.currentTimeMillis()) stringResource(R.string.live_menu_stop_recording) else stringResource(R.string.live_menu_cancel_recording)) to { vm.cancelRecording(m.ch, m.p); state.menu = null },
             stringResource(R.string.live_menu_keep_it) to { state.menu = null },

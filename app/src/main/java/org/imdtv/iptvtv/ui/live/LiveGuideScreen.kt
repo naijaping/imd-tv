@@ -119,9 +119,14 @@ private fun GuideHero(vm: LiveViewModel, modifier: Modifier, size: HeaderSize, m
     val previewingId by vm.previewingId.collectAsState()
     val formats by vm.player.formats.collectAsState()
     val cursor by vm.cursor.collectAsState()
+    val marks by vm.marks.collectAsState()
+    val seriesMarks by vm.seriesMarks.collectAsState()
+    val reminderMarks by vm.reminderMarks.collectAsState()
+    val recordingOnChannel by vm.recordingOnChannel.collectAsState()
     val hero = channels.find { it.id == focused?.id } ?: focused // the list has the renamed copy
     Hero(hero, hero?.displayName(strip).orEmpty(), programmes[focused?.id].orEmpty(), now, logoSource, heroBadges(focused?.id, previewingId, formats), modifier, size,
-        at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), logoScale = logoScale, titleScale = titleScale, maxHeight = maxHeight, showProgress = showProgress)
+        at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), logoScale = logoScale, titleScale = titleScale, maxHeight = maxHeight, showProgress = showProgress,
+        markOf = { p -> GuideMark.of(hero?.id ?: -1, p.start, marks, seriesMarks, reminderMarks, hero?.id in recordingOnChannel && p.start <= now && now < p.stop) })
 }
 
 /** The brand logo slot at 1× (Branding logo size scales both): at most this wide (less when the nav needs the room), this tall. */

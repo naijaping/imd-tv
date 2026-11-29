@@ -17,7 +17,38 @@ data class XProgramme(
     val episodeNum: String?,
     val icon: String?,
     val ageRating: Int? = null,
+    /** Series id from the feed (dd_progid's show part), for series recording; null = none given. */
+    val seriesId: String? = null,
+    /** 1-based season and episode, when the feed gives them (xmltv_ns, or "S01E05" style). */
+    val season: Int? = null,
+    val episode: Int? = null,
+    /** [EpisodeFlags]: `<new/>`, `<previously-shown>`. */
+    val flags: Int = 0,
 )
+
+/** What a programme's XMLTV says about being new or a repeat (bits). */
+object EpisodeFlags {
+    const val NEW = 1
+    const val REPEAT = 2
+}
+
+/** Season/episode and series id from `<episode-num>`s. */
+object EpisodeNums {
+    private val ONSCREEN = Regex("""(?i)\bS\s*(\d{1,3})\s*[.:]?\s*E\s*(\d{1,4})\b""")
+
+    /** xmltv_ns "season.episode.part", 0-based, each maybe "n/total" or empty: (season, episode) 1-based. */
+    fun xmltvNs(text: String): Pair<Int?, Int?> {
+        val parts = text.split('.')
+        fun part(i: Int) = parts.getOrNull(i)?.substringBefore('/')?.trim()?.toIntOrNull()?.takeIf { it >= 0 }?.plus(1)
+        return part(0) to part(1)
+    }
+
+    /** "S01E05", "S1 E5", "S01.E05": (season, episode); nulls when not in that form. */
+    fun onscreen(text: String): Pair<Int?, Int?> = ONSCREEN.find(text)?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() } ?: (null to null)
+
+    /** dd_progid "EP01234567.0005" / "SH01234567.0000": the show part ("01234567"); the same for every episode. */
+    fun ddSeries(text: String): String? = text.substringBefore('.').trim().takeIf { it.length > 2 && (it.startsWith("EP") || it.startsWith("SH")) }?.substring(2)
+}
 
 object XmltvTime {
     private val FORMAT = Regex("""^\s*(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*(?:([+-])(\d{2}):?(\d{2}))?""")
@@ -95,6 +126,10 @@ class XmltvParser {
         var onscreen: String? = null
         var icon: String? = null
         var age: Int? = null
+        var seriesId: String? = null
+        var season: Int? = null
+        var ep: Int? = null
+        var flags = 0
         children(p) { name ->
             when (name) {
                 "rating" -> children(p) { v -> if (v == "value") org.imdtv.iptvtv.data.parental.ageOf(p.nextText()).let { a -> if (age == null) age = a } else skip(p) }
@@ -104,13 +139,24 @@ class XmltvParser {
                     val system = p.getAttributeValue(null, "system")
                     val text = p.nextText().trim().takeIf { it.isNotEmpty() }
                     if (system == "onscreen") onscreen = onscreen ?: text else episode = episode ?: text
+                    if (text != null) {
+                        val (s, e) = when (system) {
+                            "xmltv_ns" -> EpisodeNums.xmltvNs(text)
+                            "dd_progid" -> { seriesId = seriesId ?: EpisodeNums.ddSeries(text)?.let { "dd:$it" }; null to null }
+                            else -> EpisodeNums.onscreen(text)
+                        }
+                        if (season == null) season = s
+                        if (ep == null) ep = e
+                    }
                 }
+                "new" -> { flags = flags or EpisodeFlags.NEW; skip(p) }
+                "previously-shown" -> { flags = flags or EpisodeFlags.REPEAT; skip(p) }
                 "icon" -> { icon = icon ?: p.getAttributeValue(null, "src"); skip(p) }
                 else -> skip(p)
             }
         }
         if (start == null || stop == null || channel.isNullOrEmpty()) return null
-        return XProgramme(channel, start, stop, title.orEmpty(), desc, onscreen ?: episode, icon, age)
+        return XProgramme(channel, start, stop, title.orEmpty(), desc, onscreen ?: episode, icon, age, seriesId, season, ep, flags)
     }
 
     /** Calls [onChild] for each direct child start tag; [onChild] must consume the child up to its end tag. */

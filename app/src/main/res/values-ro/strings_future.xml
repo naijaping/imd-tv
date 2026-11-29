@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Înregistrează acest program</string>
+    <string name="live_fut_series_all">Înregistrează serialul: toate episoadele</string>
+    <string name="live_fut_series_new">Înregistrează serialul: doar episoade noi</string>
+    <string name="live_fut_remind">Amintește-mi când începe</string>
+    <string name="live_fut_cancel">Anulează</string>
+    <string name="live_fut_cancel_rec">Anulează înregistrarea</string>
+    <string name="live_fut_cancel_series">Anulează înregistrarea serialului</string>
+    <string name="live_fut_cancel_remind">Anulează memento</string>
+    <string name="live_fut_today">Azi</string>
+    <string name="live_fut_tomorrow">Mâine</string>
+    <string name="live_fut_se">S%1$d E%2$d</string>
+    <string name="live_fut_episode">Episodul %1$d</string>
+    <string name="live_fut_clash_title">Conflict de înregistrare</string>
+    <string name="live_fut_clash_body">%1$s se suprapune cu %2$s. Lista ta permite %3$d conexiune(i) simultan, deci o înregistrare poate eșua.</string>
+    <string name="live_fut_record_anyway">Înregistrează oricum</string>
+    <string name="live_fut_skip_those">Sari peste acele difuzări</string>
+    <string name="live_fut_series_set">Înregistrare serial setată pentru %1$s: %2$d programate</string>
+    <string name="live_fut_series_skipped">%1$d difuzări de seriale se suprapun cu alte înregistrări: vezi Înregistrări</string>
+    <string name="live_fut_series_mark">serial</string>
+    <string name="live_fut_reason_cancelled">Anulată</string>
+    <string name="live_fut_reason_clash">Sărită: se suprapune cu %1$s</string>
+    <string name="live_rem_starts_now">%1$s începe acum pe %2$s</string>
+    <string name="live_rem_starts_at">%1$s începe la %2$s pe %3$s</string>
+    <string name="live_rem_channel_name">Mementouri programe</string>
+    <string name="live_rem_open">Deschide pentru a viziona</string>
+    <string name="live_rem_watch">Vezi acum</string>
+    <string name="live_rem_dismiss">Închide</string>
+    <string name="live_rem_may_have_changed">poate s-a schimbat</string>
+    <string name="set_rem_before">Amintește-mi</string>
+    <string name="set_rem_before_expl">Cât de devreme apare un memento de program</string>
+    <string name="set_rem_at_start">La început</string>
+    <string name="set_rem_min_before">Cu %1$d min înainte</string>
+    <string name="home_rec_scheduled">Programată</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%1$d difuzare a %2$s se suprapune cu %3$s. Lista ta permite %4$d conexiune(i) simultan.</item>
+        <item quantity="few">%1$d difuzări ale %2$s se suprapun cu %3$s. Lista ta permite %4$d conexiune(i) simultan.</item>
+        <item quantity="other">%1$d difuzări ale %2$s se suprapun cu %3$s. Lista ta permite %4$d conexiune(i) simultan.</item>
+    </plurals>
+</resources>

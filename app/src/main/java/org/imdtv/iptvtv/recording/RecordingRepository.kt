@@ -37,6 +37,10 @@ class RecordingRepository(
     /** The player is showing a provider stream (not a recording). */
     private val watching: () -> Boolean,
     private val scope: CoroutineScope,
+    /** [ch]'s programmes in [from, to), offset-corrected as the guide shows them (series recording). */
+    private val programmes: suspend (ChannelEntity, Long, Long) -> List<GuideProgramme> = { _, _, _ -> emptyList() },
+    /** The app is in front (a series clash found after a guide update is then also told in a notice). */
+    private val inFront: () -> Boolean = { false },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val dao = db.recordingDao()
@@ -54,9 +58,23 @@ class RecordingRepository(
             .mapNotNullTo(HashSet()) { r -> r.channelId?.let { c -> r.programmeStart?.let { c to it } } }
     }
 
+    /** Programme starts of series recordings scheduled or recording: the guide's double dot. */
+    fun seriesMarks(): Flow<Set<Pair<Long, Long>>> = dao.observeAll().map { l ->
+        l.filter { (it.status == RecStatus.SCHEDULED || it.status == RecStatus.RECORDING) && it.seriesRuleId != null }
+            .mapNotNullTo(HashSet()) { r -> r.channelId?.let { c -> r.programmeStart?.let { c to it } } }
+    }
+
+    fun rules(): Flow<List<org.imdtv.iptvtv.data.db.SeriesRuleEntity>> = db.seriesRuleDao().observeAll()
+
     private fun row(ch: ChannelEntity, name: String, s: AppSettings, title: String, desc: String?, start: Long, end: Long, programmeStart: Long?) =
         RecordingEntity(providerId = ch.providerId, channelId = ch.id, channelName = name, channelLogo = shownLogo(ch, s.logoOrder),
             title = title, description = desc, scheduledStart = start, scheduledEnd = end, programmeStart = programmeStart)
+
+    /** Scheduled and running recordings on [providerId] (they share its connections). */
+    private suspend fun busyOn(providerId: Long) = dao.withStatus(RecStatus.SCHEDULED, RecStatus.RECORDING).filter { it.providerId == providerId }
+
+    /** [p]'s recording window with padding (Start early / End late), starting no earlier than now. */
+    private fun window(p: GuideProgramme, s: AppSettings) = maxOf(p.start - s.startEarlyMin * MIN, now()) to p.stop + s.endLateMin * MIN
 
     /** From now to the end of [current] (plus End late), or 4 hours without a guide. */
     suspend fun recordNow(ch: ChannelEntity, displayName: String, current: GuideProgramme?) {
@@ -74,17 +92,113 @@ class RecordingRepository(
         }
     }
 
+    /**
+     * Records [p] (padded by Start early / End late). When it would need more connections than the playlist allows
+     * alongside other recordings, the user is asked first (Record anyway / Cancel): never a silent failure at the start.
+     */
     suspend fun schedule(ch: ChannelEntity, displayName: String, p: GuideProgramme) {
         val s = settings()
-        val new = row(ch, displayName, s, p.title, p.desc, maxOf(p.start - s.startEarlyMin * MIN, now()), p.stop + s.endLateMin * MIN, p.start)
-        val (r, changed) = trimBackToBack(new, dao.onChannel(ch.id, listOf(RecStatus.SCHEDULED, RecStatus.RECORDING)))
-        changed.forEach { dao.update(it) }
-        arm(r.copy(id = dao.insert(r)))
-        prompt.value = Prompt.Notice("Scheduled ${p.title}, ${dayDate(p.start)} ${clockTime(p.start)}", res = R.string.vod_rec_notice_scheduled, args = listOf(p.title, dayDate(p.start), clockTime(p.start)))
+        val (start, end) = window(p, s)
+        val clash = clashesWith(start, end, ch.id, busyOn(ch.providerId), limitFor(ch.providerId))
+        suspend fun go() {
+            insertScheduled(ch, displayName, s, p, null)
+            prompt.value = Prompt.Notice("Scheduled ${p.title}, ${dayDate(p.start)} ${clockTime(p.start)}", res = R.string.vod_rec_notice_scheduled, args = listOf(p.title, dayDate(p.start), clockTime(p.start)))
+        }
+        if (clash.isEmpty()) go()
+        else prompt.value = Prompt.Clash(p.title, clash, limitFor(ch.providerId)) { scope.launch { go() } }
     }
 
-    /** A scheduled recording: forgotten (row and alarms). */
-    suspend fun cancel(id: Long) { disarm(id); dao.delete(id) }
+    private suspend fun insertScheduled(ch: ChannelEntity, displayName: String, s: AppSettings, p: GuideProgramme, rule: Long?): Long {
+        val (start, end) = window(p, s)
+        val new = row(ch, displayName, s, p.title, p.desc, start, end, p.start).copy(seriesRuleId = rule, episodeKey = Series.episodeKey(p))
+        val (r, changed) = trimBackToBack(new, dao.onChannel(ch.id, listOf(RecStatus.SCHEDULED, RecStatus.RECORDING)))
+        changed.forEach { dao.update(it) }
+        val id = dao.insert(r)
+        arm(r.copy(id = id))
+        return id
+    }
+
+    /** A scheduled recording: forgotten (row and alarms). One of a series is kept as Skipped, so the series doesn't schedule it again. */
+    suspend fun cancel(id: Long) {
+        disarm(id)
+        val r = dao.get(id)
+        if (r?.seriesRuleId != null && r.status == RecStatus.SCHEDULED && db.seriesRuleDao().get(r.seriesRuleId) != null)
+            dao.update(r.copy(status = RecStatus.SKIPPED, statusReason = "Cancelled"))
+        else dao.delete(id)
+    }
+
+    // --- Series ---
+
+    /**
+     * Record series on [ch] from [p]: the rule is kept (later guide updates add new showings) and its upcoming showings are
+     * scheduled now. Showings that clash with other recordings are asked about once: record anyway, or skip them.
+     */
+    suspend fun recordSeries(ch: ChannelEntity, displayName: String, p: GuideProgramme, newOnly: Boolean) {
+        val key = Series.keyOf(p) ?: return
+        val rule = org.imdtv.iptvtv.data.db.SeriesRuleEntity(providerId = ch.providerId, channelId = ch.id, channelName = displayName,
+            seriesKey = key, title = Series.shownTitle(p.title), newOnly = newOnly, created = now())
+        val id = db.seriesRuleDao().insert(rule)
+        val (planned, clashing) = planRule(rule.copy(id = id), ch)
+        val s = settings()
+        planned.forEach { insertScheduled(ch, displayName, s, it, id) }
+        if (clashing.isEmpty()) {
+            prompt.value = Prompt.Notice("Series recording set: ${planned.size} scheduled", res = R.string.live_fut_series_set, args = listOf(rule.title, planned.size))
+            return
+        }
+        prompt.value = Prompt.SeriesClash(rule.title, clashing.size, clashing.flatMap { it.second }.distinct(), limitFor(ch.providerId),
+            onRecord = { scope.launch { clashing.forEach { (q, _) -> insertScheduled(ch, displayName, s, q, id) } } },
+            onSkip = { scope.launch { clashing.forEach { (q, with) -> skipRow(ch, displayName, s, q, id, with) } } })
+    }
+
+    /** Cancel series recording: the rule goes, with its showings still to come; what it recorded stays. */
+    suspend fun cancelSeries(ruleId: Long) {
+        db.seriesRuleDao().delete(ruleId)
+        dao.ofRule(ruleId).filter { it.status == RecStatus.SCHEDULED || it.status == RecStatus.SKIPPED && it.actualStart == null && it.scheduledStart > now() }
+            .forEach { disarm(it.id); dao.delete(it.id) }
+    }
+
+    /** After a guide update (and at app start): each series schedules its new showings. Clashing ones are kept as Skipped with the reason. */
+    suspend fun refreshSeries() {
+        if (!settings().recordingOn) return
+        val s = settings()
+        var skipped = 0
+        for (rule in db.seriesRuleDao().all()) {
+            val ch = db.channelDao().get(rule.channelId) ?: continue
+            val (planned, clashing) = planRule(rule, ch)
+            planned.forEach { insertScheduled(ch, rule.channelName, s, it, rule.id) }
+            clashing.forEach { (q, with) -> skipRow(ch, rule.channelName, s, q, rule.id, with) }
+            skipped += clashing.size
+        }
+        if (skipped > 0 && inFront()) prompt.value = Prompt.Notice("$skipped series showings clash with other recordings: see Recordings", res = R.string.live_fut_series_skipped, args = listOf(skipped))
+    }
+
+    /** [rule]'s showings to schedule: (fit, clashing with whom). */
+    private suspend fun planRule(rule: org.imdtv.iptvtv.data.db.SeriesRuleEntity, ch: ChannelEntity): Pair<List<GuideProgramme>, List<Pair<GuideProgramme, List<String>>>> {
+        val s = settings()
+        val t = now()
+        val upcoming = programmes(ch, t, t + s.epgDaysToKeep.coerceAtLeast(1) * 24 * 60 * MIN)
+        val onChannel = dao.onChannel(ch.id, RecStatus.entries)
+        val taken = onChannel.mapNotNullTo(HashSet()) { it.programmeStart }
+        val recorded = dao.ofRule(rule.id).filter { it.status in Series.HAVE }.mapNotNullTo(HashSet()) { it.episodeKey } +
+            onChannel.filter { it.status in Series.HAVE }.mapNotNull { it.episodeKey }
+        val plan = Series.plan(rule, upcoming, taken, if (rule.newOnly) recorded else emptySet(), t)
+        val limit = limitFor(ch.providerId)
+        val busy = busyOn(ch.providerId).toMutableList()
+        val fit = ArrayList<GuideProgramme>()
+        val clashing = ArrayList<Pair<GuideProgramme, List<String>>>()
+        for (p in plan) {
+            val (start, end) = window(p, s)
+            val c = clashesWith(start, end, ch.id, busy, limit)
+            if (c.isEmpty()) { fit += p; busy += row(ch, rule.channelName, s, p.title, null, start, end, p.start) } else clashing += p to c
+        }
+        return fit to clashing
+    }
+
+    private suspend fun skipRow(ch: ChannelEntity, name: String, s: AppSettings, p: GuideProgramme, rule: Long, with: List<String>) {
+        val (start, end) = window(p, s)
+        dao.insert(row(ch, name, s, p.title, p.desc, start, end, p.start).copy(status = RecStatus.SKIPPED, seriesRuleId = rule,
+            episodeKey = Series.episodeKey(p), statusReason = "Skipped — clashes with ${with.joinToString()}"))
+    }
 
     /** A running recording: the service stops it and keeps what was saved. */
     fun stop(id: Long) = stopService(id)
@@ -176,6 +290,7 @@ class RecordingRepository(
 
     /** Recording switched off: scheduled ones are forgotten, running ones stop and keep what they saved. */
     suspend fun turnOff() {
+        db.seriesRuleDao().deleteAll()
         dao.withStatus(RecStatus.SCHEDULED).forEach { cancel(it.id) }
         running.value.keys.forEach(stopService)
     }

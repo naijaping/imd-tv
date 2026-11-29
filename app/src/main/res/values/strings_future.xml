@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Record this programme</string>
+    <string name="live_fut_series_all">Record series: every episode</string>
+    <string name="live_fut_series_new">Record series: new episodes only</string>
+    <string name="live_fut_remind">Remind me when it starts</string>
+    <string name="live_fut_cancel">Cancel</string>
+    <string name="live_fut_cancel_rec">Cancel recording</string>
+    <string name="live_fut_cancel_series">Cancel series recording</string>
+    <string name="live_fut_cancel_remind">Cancel reminder</string>
+    <string name="live_fut_today">Today</string>
+    <string name="live_fut_tomorrow">Tomorrow</string>
+    <string name="live_fut_se">S%1$d E%2$d</string>
+    <string name="live_fut_episode">Episode %1$d</string>
+    <string name="live_fut_clash_title">Recording clash</string>
+    <string name="live_fut_clash_body">%1$s overlaps %2$s. Your playlist allows %3$d connection(s) at once, so a recording may fail.</string>
+    <string name="live_fut_record_anyway">Record anyway</string>
+    <string name="live_fut_skip_those">Skip those showings</string>
+    <string name="live_fut_series_set">Series recording set for %1$s: %2$d scheduled</string>
+    <string name="live_fut_series_skipped">%1$d series showings clash with other recordings: see Recordings</string>
+    <string name="live_fut_series_mark">series</string>
+    <string name="live_fut_reason_cancelled">Cancelled</string>
+    <string name="live_fut_reason_clash">Skipped: clashes with %1$s</string>
+    <string name="live_rem_starts_now">%1$s starts now on %2$s</string>
+    <string name="live_rem_starts_at">%1$s starts at %2$s on %3$s</string>
+    <string name="live_rem_channel_name">Programme reminders</string>
+    <string name="live_rem_open">Open to watch</string>
+    <string name="live_rem_watch">Watch now</string>
+    <string name="live_rem_dismiss">Dismiss</string>
+    <string name="live_rem_may_have_changed">may have changed</string>
+    <string name="set_rem_before">Remind me</string>
+    <string name="set_rem_before_expl">How early a programme reminder goes off</string>
+    <string name="set_rem_at_start">At the start</string>
+    <string name="set_rem_min_before">%1$d min before</string>
+    <string name="home_rec_scheduled">Scheduled</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%1$d showing of %2$s overlaps %3$s. Your playlist allows %4$d connection(s) at once.</item>
+        <item quantity="other">%1$d showings of %2$s overlap %3$s. Your playlist allows %4$d connection(s) at once.</item>
+    </plurals>
+</resources>

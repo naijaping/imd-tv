@@ -5,6 +5,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.imdtv.iptvtv.data.db.login
 
@@ -27,6 +29,13 @@ class IptvApp : Application(), coil.ImageLoaderFactory {
             // A fresh process runs no recording: alarms are set again (boot and updates clear them) and cut-off rows closed.
             runCatching { container.recordingScheduler.rearm { container.recordings.running.value.keys } }
                 .onFailure { android.util.Log.e("IptvApp", "Setting recording alarms failed", it) }
+            // Reminders' alarms too (cleared by a reboot or an update); then again whenever Remind me changes.
+            launch {
+                container.settings.settings.map { it.remindBeforeMin }.distinctUntilChanged().collect {
+                    runCatching { container.reminders.rearm() }.onFailure { e -> android.util.Log.e("IptvApp", "Setting reminder alarms failed", e) }
+                }
+            }
+            runCatching { container.recordings.refreshSeries() }.onFailure { android.util.Log.e("IptvApp", "Series recordings failed", it) }
         }
     }
 

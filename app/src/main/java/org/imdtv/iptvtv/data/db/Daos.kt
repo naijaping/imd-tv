@@ -382,8 +382,8 @@ abstract class ProgrammeDao {
      * download wins wherever it has programmes, the old one only fills in what came before them.
      */
     @Query(
-        """INSERT INTO programme (sourceId, epgChannelKey, start, stop, title, "desc", episodeNum, icon, gen, ageRating)
-           SELECT o.sourceId, o.epgChannelKey, o.start, o.stop, o.title, o."desc", o.episodeNum, o.icon, :newGen, o.ageRating
+        """INSERT INTO programme (sourceId, epgChannelKey, start, stop, title, "desc", episodeNum, icon, gen, ageRating, seriesId, season, episode, flags)
+           SELECT o.sourceId, o.epgChannelKey, o.start, o.stop, o.title, o."desc", o.episodeNum, o.icon, :newGen, o.ageRating, o.seriesId, o.season, o.episode, o.flags
            FROM programme o JOIN (SELECT epgChannelKey AS k, MIN(start) AS first FROM programme
                                   WHERE sourceId = :sourceId AND gen = :newGen GROUP BY epgChannelKey) n ON n.k = o.epgChannelKey
            WHERE o.sourceId = :sourceId AND o.gen = :oldGen AND o.stop >= :from AND o.stop <= n.first"""
@@ -625,11 +625,26 @@ data class ChannelFromProvider(val id: Long, val name: String, val logo: String?
 data class MovieFromProvider(val id: Long, val name: String, val poster: String?, val year: Int?, val rating: Double?, val streamUrl: String?, val categoryId: Long?, val addedAt: Long)
 data class SeriesFromProvider(val id: Long, val name: String, val poster: String?, val year: Int?, val rating: Double?, val categoryId: Long?, val addedAt: Long)
 
-/** Programme reminders: a popup shortly before the start while the app is in front (ReminderHost). */
+/** Programme reminders: an alarm at the start (or a little before) pops one up, or a notification (see Reminders). */
 @Dao
 abstract class ReminderDao {
     @Query("SELECT * FROM reminder ORDER BY programmeStart") abstract fun observeAll(): Flow<List<ReminderEntity>>
-    @Insert abstract suspend fun insert(r: ReminderEntity)
+    @Query("SELECT * FROM reminder ORDER BY programmeStart") abstract suspend fun all(): List<ReminderEntity>
+    @Query("SELECT * FROM reminder WHERE id = :id") abstract suspend fun get(id: Long): ReminderEntity?
+    @Query("SELECT * FROM reminder WHERE channelId = :channelId AND programmeStart = :start") abstract suspend fun find(channelId: Long, start: Long): ReminderEntity?
+    @Insert abstract suspend fun insert(r: ReminderEntity): Long
+    @androidx.room.Update abstract suspend fun update(r: ReminderEntity)
+    @Query("DELETE FROM reminder WHERE id = :id") abstract suspend fun deleteId(id: Long)
     @Query("DELETE FROM reminder WHERE channelId = :channelId AND programmeStart = :start") abstract suspend fun delete(channelId: Long, start: Long)
     @Query("DELETE FROM reminder WHERE programmeStart < :before") abstract suspend fun deleteBefore(before: Long)
+}
+
+@Dao
+abstract class SeriesRuleDao {
+    @Query("SELECT * FROM series_rule ORDER BY created") abstract fun observeAll(): Flow<List<SeriesRuleEntity>>
+    @Query("SELECT * FROM series_rule ORDER BY created") abstract suspend fun all(): List<SeriesRuleEntity>
+    @Query("SELECT * FROM series_rule WHERE id = :id") abstract suspend fun get(id: Long): SeriesRuleEntity?
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE) abstract suspend fun insert(r: SeriesRuleEntity): Long
+    @Query("DELETE FROM series_rule WHERE id = :id") abstract suspend fun delete(id: Long)
+    @Query("DELETE FROM series_rule") abstract suspend fun deleteAll()
 }

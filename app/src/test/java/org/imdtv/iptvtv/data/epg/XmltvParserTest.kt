@@ -36,6 +36,22 @@ class XmltvParserTest {
     }
 
     @Test
+    fun seriesInfoNewAndRepeats() {
+        val xml = """<tv>
+            <programme start="20261108180000 +0000" stop="20261108190000 +0000" channel="c"><title>Drama</title>
+              <episode-num system="xmltv_ns">1.4/10.</episode-num><episode-num system="dd_progid">EP01234567.0005</episode-num><new/></programme>
+            <programme start="20261108190000 +0000" stop="20261108200000 +0000" channel="c"><title>Drama</title>
+              <episode-num system="onscreen">S02E06</episode-num><previously-shown start="20250101"/></programme>
+            <programme start="20261108200000 +0000" stop="20261108210000 +0000" channel="c"><title>Film</title></programme>
+            </tv>"""
+        val ps = mutableListOf<XProgramme>()
+        XmltvParser().parse(xml.byteInputStream(), {}, ps::add)
+        ps[0].let { assertEquals(2, it.season); assertEquals(5, it.episode); assertEquals("dd:01234567", it.seriesId); assertEquals(EpisodeFlags.NEW, it.flags) }
+        ps[1].let { assertEquals(2, it.season); assertEquals(6, it.episode); assertNull(it.seriesId); assertEquals(EpisodeFlags.REPEAT, it.flags) }
+        ps[2].let { assertNull(it.season); assertNull(it.episode); assertEquals(0, it.flags) }
+    }
+
+    @Test
     fun ratingBecomesAnAge() {
         val xml = """<tv><programme start="20261108180000 +0000" stop="20261108190000 +0000" channel="c"><title>Film</title>
             <rating system="BBFC"><value>15</value><icon src="x"/></rating></programme>

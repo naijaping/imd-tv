@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Diese Sendung aufnehmen</string>
+    <string name="live_fut_series_all">Serie aufnehmen: alle Folgen</string>
+    <string name="live_fut_series_new">Serie aufnehmen: nur neue Folgen</string>
+    <string name="live_fut_remind">Beim Start erinnern</string>
+    <string name="live_fut_cancel">Abbrechen</string>
+    <string name="live_fut_cancel_rec">Aufnahme abbrechen</string>
+    <string name="live_fut_cancel_series">Serienaufnahme abbrechen</string>
+    <string name="live_fut_cancel_remind">Erinnerung abbrechen</string>
+    <string name="live_fut_today">Heute</string>
+    <string name="live_fut_tomorrow">Morgen</string>
+    <string name="live_fut_se">S%1$d F%2$d</string>
+    <string name="live_fut_episode">Folge %1$d</string>
+    <string name="live_fut_clash_title">Aufnahmekonflikt</string>
+    <string name="live_fut_clash_body">%1$s überschneidet sich mit %2$s. Deine Playlist erlaubt %3$d Verbindung(en) gleichzeitig, eine Aufnahme kann also fehlschlagen.</string>
+    <string name="live_fut_record_anyway">Trotzdem aufnehmen</string>
+    <string name="live_fut_skip_those">Diese Ausstrahlungen überspringen</string>
+    <string name="live_fut_series_set">Serienaufnahme für %1$s eingerichtet: %2$d geplant</string>
+    <string name="live_fut_series_skipped">%1$d Serienausstrahlungen überschneiden sich mit anderen Aufnahmen: siehe Aufnahmen</string>
+    <string name="live_fut_series_mark">Serie</string>
+    <string name="live_fut_reason_cancelled">Abgebrochen</string>
+    <string name="live_fut_reason_clash">Übersprungen: überschneidet sich mit %1$s</string>
+    <string name="live_rem_starts_now">%1$s beginnt jetzt auf %2$s</string>
+    <string name="live_rem_starts_at">%1$s beginnt um %2$s auf %3$s</string>
+    <string name="live_rem_channel_name">Sendungserinnerungen</string>
+    <string name="live_rem_open">Zum Ansehen öffnen</string>
+    <string name="live_rem_watch">Jetzt ansehen</string>
+    <string name="live_rem_dismiss">Schließen</string>
+    <string name="live_rem_may_have_changed">hat sich evtl. geändert</string>
+    <string name="set_rem_before">Erinnern</string>
+    <string name="set_rem_before_expl">Wie früh eine Sendungserinnerung erscheint</string>
+    <string name="set_rem_at_start">Zum Start</string>
+    <string name="set_rem_min_before">%1$d Min. vorher</string>
+    <string name="home_rec_scheduled">Geplant</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%1$d Ausstrahlung von %2$s überschneidet sich mit %3$s. Deine Playlist erlaubt %4$d Verbindung(en) gleichzeitig.</item>
+        <item quantity="other">%1$d Ausstrahlungen von %2$s überschneiden sich mit %3$s. Deine Playlist erlaubt %4$d Verbindung(en) gleichzeitig.</item>
+    </plurals>
+</resources>

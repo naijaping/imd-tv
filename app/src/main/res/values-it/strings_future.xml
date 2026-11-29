@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV guide: what to do with a programme not started yet (record, series, reminder), reminders, recording clashes. -->
+<resources>
+    <string name="live_fut_record">Registra questo programma</string>
+    <string name="live_fut_series_all">Registra serie: tutti gli episodi</string>
+    <string name="live_fut_series_new">Registra serie: solo episodi nuovi</string>
+    <string name="live_fut_remind">Ricordamelo all\'inizio</string>
+    <string name="live_fut_cancel">Annulla</string>
+    <string name="live_fut_cancel_rec">Annulla registrazione</string>
+    <string name="live_fut_cancel_series">Annulla registrazione serie</string>
+    <string name="live_fut_cancel_remind">Annulla promemoria</string>
+    <string name="live_fut_today">Oggi</string>
+    <string name="live_fut_tomorrow">Domani</string>
+    <string name="live_fut_se">S%1$d E%2$d</string>
+    <string name="live_fut_episode">Episodio %1$d</string>
+    <string name="live_fut_clash_title">Conflitto di registrazione</string>
+    <string name="live_fut_clash_body">%1$s si sovrappone a %2$s. La tua playlist consente %3$d connessione/i alla volta, quindi una registrazione può fallire.</string>
+    <string name="live_fut_record_anyway">Registra comunque</string>
+    <string name="live_fut_skip_those">Salta quelle trasmissioni</string>
+    <string name="live_fut_series_set">Registrazione serie attivata per %1$s: %2$d programmate</string>
+    <string name="live_fut_series_skipped">%1$d trasmissioni di serie si sovrappongono ad altre registrazioni: vedi Registrazioni</string>
+    <string name="live_fut_series_mark">serie</string>
+    <string name="live_fut_reason_cancelled">Annullata</string>
+    <string name="live_fut_reason_clash">Saltata: si sovrappone a %1$s</string>
+    <string name="live_rem_starts_now">%1$s inizia ora su %2$s</string>
+    <string name="live_rem_starts_at">%1$s inizia alle %2$s su %3$s</string>
+    <string name="live_rem_channel_name">Promemoria programmi</string>
+    <string name="live_rem_open">Apri per guardare</string>
+    <string name="live_rem_watch">Guarda ora</string>
+    <string name="live_rem_dismiss">Chiudi</string>
+    <string name="live_rem_may_have_changed">potrebbe essere cambiato</string>
+    <string name="set_rem_before">Ricordamelo</string>
+    <string name="set_rem_before_expl">Quanto prima scatta un promemoria</string>
+    <string name="set_rem_at_start">All\'inizio</string>
+    <string name="set_rem_min_before">%1$d min prima</string>
+    <string name="home_rec_scheduled">Programmata</string>
+    <plurals name="live_fut_series_clash_body">
+        <item quantity="one">%1$d trasmissione di %2$s si sovrappone a %3$s. La tua playlist consente %4$d connessione/i alla volta.</item>
+        <item quantity="other">%1$d trasmissioni di %2$s si sovrappongono a %3$s. La tua playlist consente %4$d connessione/i alla volta.</item>
+    </plurals>
+</resources>

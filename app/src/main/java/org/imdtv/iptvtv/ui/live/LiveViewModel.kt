@@ -673,6 +673,19 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
     /** (channelId, programme start) of scheduled/recording programmes: the guide's dot and the menu's mark. */
     val marks: StateFlow<Set<Pair<Long, Long>>> = c.recordings.marks().stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+    /** (channelId, programme start) of series recordings scheduled/recording: the guide's double dot. */
+    val seriesMarks: StateFlow<Set<Pair<Long, Long>>> = c.recordings.seriesMarks().stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+    /** (channelId, programme start) of reminders: the guide's bell. */
+    val reminderMarks: StateFlow<Set<Pair<Long, Long>>> = c.reminders.observe().map { l -> l.mapTo(HashSet()) { it.channelId to it.programmeStart } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+    val seriesRules: StateFlow<List<org.imdtv.iptvtv.data.db.SeriesRuleEntity>> = c.recordings.rules().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    // Off the main thread: these may ask the provider for its connection limit (up to 3 s).
+    fun recordSeries(ch: ChannelEntity, p: GuideProgramme, newOnly: Boolean) { viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { c.recordings.recordSeries(ch, ch.displayName(strip.value), p, newOnly) } }
+    fun cancelSeries(ruleId: Long) { viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { c.recordings.cancelSeries(ruleId) } }
+    fun remind(ch: ChannelEntity, p: GuideProgramme) { viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { c.reminders.add(ch, ch.displayName(strip.value), p) } }
+    fun cancelReminder(ch: ChannelEntity, p: GuideProgramme) { viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { c.reminders.remove(ch.id, p.start) } }
+
     /** Channel id → the recording running on it. */
     val recordingOnChannel: StateFlow<Map<Long, Long>> = c.recordings.running
         .map { m -> m.values.mapNotNull { r -> r.channelId?.let { it to r.id } }.toMap() }
@@ -691,7 +704,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun schedule(ch: ChannelEntity, p: GuideProgramme) { viewModelScope.launch { c.recordings.schedule(ch, ch.displayName(strip.value), p) } }
+    fun schedule(ch: ChannelEntity, p: GuideProgramme) { viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { c.recordings.schedule(ch, ch.displayName(strip.value), p) } }
 
     /** The scheduled (or running) recording of [p] on [ch]: cancelled, or stopped if it has started. */
     fun cancelRecording(ch: ChannelEntity, p: GuideProgramme) {

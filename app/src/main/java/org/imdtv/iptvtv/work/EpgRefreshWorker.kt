@@ -100,6 +100,7 @@ class EpgRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
             val m = c.epgMatcher.rematch(p.id, mode)
             Log.i(EpgImporter.TAG, "Provider ${p.id}: ${m.matched} matched (${m.borrowed} borrowed), ${m.unmatched} unmatched in ${System.currentTimeMillis() - t} ms")
         }
+        if (attempted > failed) c.afterGuideUpdate()
         return if (shouldRetry(attempted, failed)) Result.retry() else Result.success()
     }
 
