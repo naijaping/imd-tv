@@ -532,6 +532,15 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Launch on the last channel full screen: select its category and focus it so Back lands on it in the guide. */
+    /** The guide opens on [ch]'s category and row, without touching playback (full screen › Guide). */
+    fun showInGuide(ch: ChannelEntity) {
+        focused.value = ch
+        viewModelScope.launch {
+            rail.filterNotNull().first { it.isNotEmpty() }.map { it.entry }
+                .find { it is RailEntry.Provider && it.category.id == ch.categoryId }?.let { if (entry.value?.key != it.key) select(it) }
+        }
+    }
+
     fun startOn(ch: ChannelEntity) {
         focused.value = ch
         preview(ch)

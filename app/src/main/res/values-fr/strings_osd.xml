@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The full-screen player's OSD. -->
+<resources>
+    <string name="osd_record">Enregistrer</string>
+    <string name="osd_stop">Arrêter</string>
+    <string name="osd_play">Lecture</string>
+    <string name="osd_pause">Pause</string>
+    <string name="osd_guide">Guide</string>
+    <string name="osd_multiview">Multiview</string>
+    <string name="osd_rec">REC</string>
+    <string name="osd_left">%1$s restantes</string>
+    <string name="osd_se">S%1$d:É%2$d</string>
+    <string name="osd_multiview_soon">Multiview – bientôt</string>
+    <string name="osd_resuming_live">Retour au direct</string>
+    <string name="osd_live_paused">Direct en pause</string>
+    <string name="osd_stop_rec_q">Arrêter l\'enregistrement ?</string>
+    <string name="osd_seek_hint">◀ ▶ pour avancer</string>
+</resources>

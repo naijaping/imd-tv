@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The full-screen player's OSD. -->
+<resources>
+    <string name="osd_record">Grabar</string>
+    <string name="osd_stop">Detener</string>
+    <string name="osd_play">Reproducir</string>
+    <string name="osd_pause">Pausa</string>
+    <string name="osd_guide">Guía</string>
+    <string name="osd_multiview">Multiview</string>
+    <string name="osd_rec">REC</string>
+    <string name="osd_left">quedan %1$s</string>
+    <string name="osd_se">T%1$d:E%2$d</string>
+    <string name="osd_multiview_soon">Multiview – próximamente</string>
+    <string name="osd_resuming_live">Volviendo al directo</string>
+    <string name="osd_live_paused">Directo en pausa</string>
+    <string name="osd_stop_rec_q">¿Detener la grabación?</string>
+    <string name="osd_seek_hint">◀ ▶ para avanzar</string>
+</resources>

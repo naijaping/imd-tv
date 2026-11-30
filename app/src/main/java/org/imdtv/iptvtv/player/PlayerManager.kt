@@ -246,6 +246,7 @@ class PlayerManager(private val context: Context) {
         if (url == this.url && player.playbackState != Player.STATE_IDLE) { player.playWhenReady = true; return }
         if (guarded && guard?.invoke { play(url, userAgent, login, vod, drm, guarded = false, startMs) } == true) return
         startAt = startMs
+        _liveHeld.value = false
         handler.removeCallbacks(retry)
         retries = 0
         applyDecoder() // a new stream: a pending decoder change takes effect now, before playWhenReady is set on it
@@ -434,10 +435,34 @@ class PlayerManager(private val context: Context) {
         reload(r.url, r.userAgent, r.login, r.vod, r.drm, r.positionMs)
     }
 
+    /**
+     * Live pause. There's no timeshift buffer (IPTV streams here are plain live TS/HLS, and the app keeps none), so
+     * pausing live lets go of the stream (and the provider's connection); the last frame stays on screen. [rejoinLive]
+     * starts it again at the live edge.
+     */
+    private val _liveHeld = MutableStateFlow(false)
+    val liveHeld: StateFlow<Boolean> = _liveHeld
+
+    fun holdLive() {
+        if (url == null || vod) return
+        handler.removeCallbacks(retry)
+        player.pause()
+        player.stop()
+        _liveHeld.value = true
+    }
+
+    fun rejoinLive() {
+        if (!_liveHeld.value) return
+        _liveHeld.value = false
+        player.playWhenReady = true
+        start()
+    }
+
     /** Called before every stop (Back, the app leaving the screen, a tab change) while the stream is still loaded. */
     var beforeStop: () -> Unit = {}
 
     fun stop() {
+        _liveHeld.value = false
         fallback = null
         beforeStop()
         handler.removeCallbacks(retry)

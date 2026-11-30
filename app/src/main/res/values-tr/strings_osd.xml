@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The full-screen player's OSD. -->
+<resources>
+    <string name="osd_record">Kaydet</string>
+    <string name="osd_stop">Durdur</string>
+    <string name="osd_play">Oynat</string>
+    <string name="osd_pause">Duraklat</string>
+    <string name="osd_guide">Rehber</string>
+    <string name="osd_multiview">Multiview</string>
+    <string name="osd_rec">REC</string>
+    <string name="osd_left">%1$s kaldı</string>
+    <string name="osd_se">S%1$d:B%2$d</string>
+    <string name="osd_multiview_soon">Multiview – yakında</string>
+    <string name="osd_resuming_live">Canlıya dönülüyor</string>
+    <string name="osd_live_paused">Canlı duraklatıldı</string>
+    <string name="osd_stop_rec_q">Kayıt durdurulsun mu?</string>
+    <string name="osd_seek_hint">◀ ▶ ile sar</string>
+</resources>

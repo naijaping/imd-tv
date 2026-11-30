@@ -332,8 +332,15 @@ class MainActivity : ComponentActivity() {
                             // Full screen once it starts: a Stremio title first shows its stream list here.
                             vod.play(url, top.item, episode, startMs, title) { app.playFullScreen(title, live = false) }
                         }, onOpen = app::open)
-                        is Screen.Player -> PlayerScreen(app.player, top.title, live.takeIf { top.live }, onGuide = { app.back() }, showClock = settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.ALL ||
-                            settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.LIVE && top.live, aspect = settings.videoAspect)
+                        is Screen.Player -> PlayerScreen(app.player, top.title, live.takeIf { top.live }, onGuide = {
+                                // Full screen › Guide: the TV guide on this channel's row, the stream still playing in its window.
+                                // A movie or recording is stopped (its place saved) as Back would.
+                                if (!top.live) app.back() else live.focused.value?.let(live::showInGuide)
+                                if (app.stack.value.size > 1 && app.stack.value.dropLast(1).last() == Screen.Live && top.live) app.back()
+                                else if (app.stack.value.last() != Screen.Live) app.selectTab(Tab.LIVE)
+                            }, showClock = settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.ALL ||
+                            settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.LIVE && top.live, aspect = settings.videoAspect,
+                            onStop = { app.back() }, recordingOn = settings.recordingOn)
                     }
                     // Connection questions and recording notices, over every screen.
                     org.imdtv.iptvtv.recording.PromptHost((application as IptvApp).container.recordings) {

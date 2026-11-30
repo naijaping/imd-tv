@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The full-screen player's OSD. -->
+<resources>
+    <string name="osd_record">Εγγραφή</string>
+    <string name="osd_stop">Διακοπή</string>
+    <string name="osd_play">Αναπαραγωγή</string>
+    <string name="osd_pause">Παύση</string>
+    <string name="osd_guide">Οδηγός</string>
+    <string name="osd_multiview">Multiview</string>
+    <string name="osd_rec">REC</string>
+    <string name="osd_left">απομένουν %1$s</string>
+    <string name="osd_se">Σ%1$d:Ε%2$d</string>
+    <string name="osd_multiview_soon">Multiview – σύντομα</string>
+    <string name="osd_resuming_live">Επιστροφή στο ζωντανό</string>
+    <string name="osd_live_paused">Ζωντανό σε παύση</string>
+    <string name="osd_stop_rec_q">Διακοπή εγγραφής;</string>
+    <string name="osd_seek_hint">◀ ▶ για μετακίνηση</string>
+</resources>

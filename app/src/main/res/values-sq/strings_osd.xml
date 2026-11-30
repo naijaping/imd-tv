@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The full-screen player's OSD. -->
+<resources>
+    <string name="osd_record">Regjistro</string>
+    <string name="osd_stop">Ndalo</string>
+    <string name="osd_play">Luaj</string>
+    <string name="osd_pause">Pauzë</string>
+    <string name="osd_guide">Udhëzuesi</string>
+    <string name="osd_multiview">Multiview</string>
+    <string name="osd_rec">REC</string>
+    <string name="osd_left">mbeten %1$s</string>
+    <string name="osd_se">S%1$d:E%2$d</string>
+    <string name="osd_multiview_soon">Multiview – së shpejti</string>
+    <string name="osd_resuming_live">Po rifillon direkt</string>
+    <string name="osd_live_paused">Direkti në pauzë</string>
+    <string name="osd_stop_rec_q">Të ndalet regjistrimi?</string>
+    <string name="osd_seek_hint">◀ ▶ për të lëvizur</string>
+</resources>

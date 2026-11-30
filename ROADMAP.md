@@ -27,3 +27,12 @@ How it works, and what was found out:
    Xtream API, against a MockWebServer copy of Dispatcharr's responses.
 
 Possible later: Dispatcharr's REST API (`/api/channels/...`) for channel profiles or stream stats, if wanted.
+
+## Multiview
+
+Watch up to four live channels at once in a 2×2 grid from the full-screen player.
+
+- The OSD already shows a Multiview button (2×2 grid icon). It says "Multiview – coming soon" for now.
+- Switches in `ui/live/PlayerOsd.kt`: `MULTIVIEW_BUTTON` (show or hide the button) and `MULTIVIEW_READY` (connect the real screen).
+- To work out: one player per tile (decoder limits on slow boxes such as the Thomson 140G: likely 2 tiles at most there),
+  sound from the focused tile only, and the provider's connection limit (each tile is a stream).

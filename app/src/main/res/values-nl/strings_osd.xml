@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The full-screen player's OSD. -->
+<resources>
+    <string name="osd_record">Opnemen</string>
+    <string name="osd_stop">Stoppen</string>
+    <string name="osd_play">Afspelen</string>
+    <string name="osd_pause">Pauze</string>
+    <string name="osd_guide">Gids</string>
+    <string name="osd_multiview">Multiview</string>
+    <string name="osd_rec">REC</string>
+    <string name="osd_left">nog %1$s</string>
+    <string name="osd_se">S%1$d:A%2$d</string>
+    <string name="osd_multiview_soon">Multiview – binnenkort</string>
+    <string name="osd_resuming_live">Live hervatten</string>
+    <string name="osd_live_paused">Live gepauzeerd</string>
+    <string name="osd_stop_rec_q">Opname stoppen?</string>
+    <string name="osd_seek_hint">◀ ▶ om te spoelen</string>
+</resources>
