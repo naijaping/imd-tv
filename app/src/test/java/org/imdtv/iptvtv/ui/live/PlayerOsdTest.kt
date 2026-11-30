@@ -18,6 +18,7 @@ import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w960dp-h540dp-land-xhdpi")
 class PlayerOsdTest {
     val rule = androidx.compose.ui.test.junit4.createAndroidComposeRule<androidx.activity.ComponentActivity>()
@@ -44,14 +45,33 @@ class PlayerOsdTest {
         fun key(k: Key) { rule.onRoot().performKeyInput { pressKey(k) }; rule.waitForIdle() }
         key(Key.DirectionCenter); key(Key.DirectionLeft); key(Key.DirectionCenter); key(Key.DirectionLeft); key(Key.DirectionCenter)
         key(Key.DirectionRight); key(Key.DirectionRight); key(Key.DirectionRight); key(Key.DirectionCenter); key(Key.DirectionRight); key(Key.DirectionCenter)
+        // The label sits under the focused button (Multiview now), not the middle of the row.
+        fun centre(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center.x
+        assertEquals(centre("osd_MULTIVIEW"), centre("osdLabel_MULTIVIEW"), 1f)
+        key(Key.DirectionLeft); key(Key.DirectionLeft); key(Key.DirectionLeft); key(Key.DirectionLeft)
+        rule.mainClock.advanceTimeBy(300)
+        assertEquals(centre("osd_RECORD"), centre("osdLabel_RECORD"), 1f)
+        rule.onNodeWithTag("osdLabel_MULTIVIEW", useUnmergedTree = true).assertDoesNotExist()
+        screenshot("osd-live")
         key(Key.DirectionDown)
         assertEquals(listOf("play", "stop", "record", "guide", "multi", "more"), calls)
+    }
+
+    /** A look at it (only with HOME_SCREENS set; not part of the checks). */
+    private fun screenshot(name: String) = runCatching {
+        val dir = System.getenv("HOME_SCREENS") ?: return@runCatching
+        val v = rule.activity.window.decorView
+        val b = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread { v.draw(android.graphics.Canvas(b).also { it.drawColor(0xFF6A7A8A.toInt()) }) }
+        java.io.File(dir).mkdirs()
+        java.io.File(dir, "$name.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     @Test fun noRecordButtonWhenOffAndVodSeeksFromTheBar() {
         rule.setContent { PlayerOsd(info(live = false, record = false), { 60_000L to 600_000L }, actions()) }
         rule.waitForIdle()
         rule.onNodeWithTag("osd_RECORD").assertDoesNotExist()
+        screenshot("osd-vod")
         fun key(k: Key) { rule.onRoot().performKeyInput { pressKey(k) }; rule.waitForIdle() }
         key(Key.DirectionUp)
         rule.onNodeWithTag("osdProgress").assertIsFocused()

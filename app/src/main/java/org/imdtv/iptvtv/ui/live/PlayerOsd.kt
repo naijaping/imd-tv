@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -110,32 +111,37 @@ fun PlayerOsd(info: OsdInfo, position: () -> Pair<Long, Long>, actions: OsdActio
     var onBar by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { focus.getValue(OsdButton.PLAY).requestFocus() } }
 
-    Box(modifier.fillMaxSize().testTag("playerOsd")
-        // One gradient: dark at the bottom left, light at the top right, so the text and buttons read over any picture.
-        .background(Brush.linearGradient(0f to Color(0x66000000), .55f to Color(0xB3000000), 1f to Color(0xE6000000), start = Offset(Float.POSITIVE_INFINITY, 0f), end = Offset(0f, Float.POSITIVE_INFINITY)))) {
-        Column(Modifier.padding(start = screenStartPadding, top = 30.dp).widthIn(max = 520.dp)) {
-            info.channel?.let { ch ->
-                Box(Modifier.size(56.dp, 34.dp), contentAlignment = Alignment.CenterStart) {
-                    ChannelLogo(ch, info.logoSource, Modifier.fillMaxSize(), fontSize = 13.sp)
+    Box(modifier.fillMaxSize().testTag("playerOsd").drawBehind {
+        // Mostly from the bottom (a little from the left), fading out above the OSD block: the top of the picture stays clear.
+        drawRect(Brush.verticalGradient(.4f to Color.Transparent, .68f to Color(0x99000000), 1f to Color(0xE6000000)))
+        drawRect(Brush.horizontalGradient(0f to Color(0x59000000), .45f to Color.Transparent), Offset(0f, size.height * .4f), Size(size.width, size.height * .6f))
+    }) {
+        // One block anchored to the bottom; fixed gaps (OsdSpacing), so a missing line just makes it shorter.
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = OsdSpacing.bottom)) {
+            Column(Modifier.padding(start = screenStartPadding).widthIn(max = 560.dp)) {
+                info.channel?.let { ch ->
+                    Box(Modifier.size(56.dp, 34.dp), contentAlignment = Alignment.CenterStart) {
+                        ChannelLogo(ch, info.logoSource, Modifier.fillMaxSize(), fontSize = 13.sp)
+                    }
+                    Spacer(Modifier.height(OsdSpacing.logoToTitle))
                 }
-                Spacer(Modifier.height(8.dp))
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(info.title, fontSize = 24.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false).testTag("osdTitle"))
-                if (info.recording) Text(stringResource(R.string.osd_rec), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White,
-                    modifier = Modifier.background(REC_RED, RoundedCornerShape(3.dp)).padding(horizontal = 6.dp, vertical = 1.dp).testTag("osdRec"))
-            }
-            info.episode?.let { Text(it, fontSize = 16.sp, color = Color(0xCCFFFFFF), maxLines = 1, modifier = Modifier.padding(top = 4.dp).testTag("osdEpisode")) }
-            if (info.badges.isNotEmpty()) Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                info.badges.forEach { b ->
-                    Text(b, fontSize = 11.sp, color = Color(0xE6FFFFFF), maxLines = 1,
-                        modifier = Modifier.border(1.dp, Color(0x99FFFFFF), RoundedCornerShape(2.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(info.title, fontSize = 24.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false).testTag("osdTitle"))
+                    if (info.recording) Text(stringResource(R.string.osd_rec), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                        modifier = Modifier.background(REC_RED, RoundedCornerShape(3.dp)).padding(horizontal = 6.dp, vertical = 1.dp).testTag("osdRec"))
+                }
+                info.episode?.let { Text(it, fontSize = 16.sp, color = Color(0xCCFFFFFF), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = OsdSpacing.titleToEpisode).testTag("osdEpisode")) }
+                if (info.badges.isNotEmpty()) Row(Modifier.padding(top = OsdSpacing.toBadges), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    info.badges.forEach { b ->
+                        Text(b, fontSize = 11.sp, color = Color(0xE6FFFFFF), maxLines = 1,
+                            modifier = Modifier.border(1.dp, Color(0x99FFFFFF), RoundedCornerShape(2.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
+                    }
                 }
             }
-        }
-        // Progress row, about 60% down; buttons centred under it.
-        Column(Modifier.fillMaxWidth().align(Alignment.TopStart).padding(top = 300.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(OsdSpacing.infoToProgress))
+            // Start time and "Xm left" on the same side margins as the block above (screenStartPadding).
             Row(Modifier.fillMaxWidth().padding(horizontal = screenStartPadding), verticalAlignment = Alignment.CenterVertically) {
                 Text(startText, fontSize = 15.sp, color = Color.White, maxLines = 1, modifier = Modifier.width(76.dp))
                 Box(Modifier.weight(1f).height(16.dp).focusRequester(barFocus)
@@ -157,33 +163,51 @@ fun PlayerOsd(info: OsdInfo, position: () -> Pair<Long, Long>, actions: OsdActio
                         if (onBar) drawCircle(Color.White, 7.dp.toPx(), Offset(size.width * fraction, size.height / 2))
                     })
                 Text(if (leftMs >= 0) stringResource(R.string.osd_left, hm(leftMs)) else "", fontSize = 15.sp, color = Color.White, maxLines = 1,
-                    modifier = Modifier.width(96.dp).padding(start = 16.dp))
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(96.dp))
             }
-            Row(Modifier.padding(top = 30.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.height(OsdSpacing.progressToButtons))
+            // Each button carries its own label slot under it (fixed height, drawn wider than the button without
+            // widening it): the name shows under the focused one, so it follows focus and nothing moves.
+            Row(Modifier.align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(OsdSpacing.buttonGap), verticalAlignment = Alignment.Top) {
                 buttons.forEach { b ->
-                    OsdCircle(b, info, focused == b, Modifier.focusRequester(focus.getValue(b)).onFocusChanged { if (it.isFocused) focused = b else if (focused == b) focused = null }
-                        .onKeyEvent { e ->
-                            if (e.type == KeyEventType.KeyUp && e.key in OK_KEYS) { when (b) {
-                                OsdButton.RECORD -> actions.onRecord(); OsdButton.STOP -> actions.onStop(); OsdButton.PLAY -> actions.onPlayPause()
-                                OsdButton.GUIDE -> actions.onGuide(); OsdButton.MULTIVIEW -> actions.onMultiview()
-                            }; return@onKeyEvent true }
-                            if (e.type != KeyEventType.KeyDown) return@onKeyEvent e.key in OK_KEYS
-                            when (e.key) {
-                                Key.DirectionUp -> { if (!info.live) runCatching { barFocus.requestFocus() }; true }
-                                Key.DirectionDown -> { actions.onMore(); true }
-                                in OK_KEYS -> true
-                                else -> false
-                            }
-                        })
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        OsdCircle(b, info, focused == b, Modifier.focusRequester(focus.getValue(b)).onFocusChanged { if (it.isFocused) focused = b else if (focused == b) focused = null }
+                            .onKeyEvent { e ->
+                                if (e.type == KeyEventType.KeyUp && e.key in OK_KEYS) { when (b) {
+                                    OsdButton.RECORD -> actions.onRecord(); OsdButton.STOP -> actions.onStop(); OsdButton.PLAY -> actions.onPlayPause()
+                                    OsdButton.GUIDE -> actions.onGuide(); OsdButton.MULTIVIEW -> actions.onMultiview()
+                                }; return@onKeyEvent true }
+                                if (e.type != KeyEventType.KeyDown) return@onKeyEvent e.key in OK_KEYS
+                                when (e.key) {
+                                    Key.DirectionUp -> { if (!info.live) runCatching { barFocus.requestFocus() }; true }
+                                    Key.DirectionDown -> { actions.onMore(); true }
+                                    in OK_KEYS -> true
+                                    else -> false
+                                }
+                            })
+                        val shown by androidx.compose.animation.core.animateFloatAsState(if (focused == b) 1f else 0f, androidx.compose.animation.core.tween(150), label = "osdLabel")
+                        Box(Modifier.padding(top = OsdSpacing.buttonToLabel).height(OsdSpacing.labelHeight).width(44.dp), contentAlignment = Alignment.TopCenter) {
+                            if (shown > 0f) Text(stringResource(if (b == OsdButton.PLAY && !info.paused) R.string.osd_pause else b.labelRes), fontSize = 13.sp, color = Color.White, maxLines = 1,
+                                softWrap = false, modifier = Modifier.wrapContentWidth(unbounded = true).graphicsLayer { alpha = shown }.testTag("osdLabel_${b.name}"))
+                        }
+                    }
                 }
-            }
-            // The focused button's name only, under the row (keeps the icons clear).
-            Box(Modifier.height(24.dp).padding(top = 8.dp)) {
-                focused?.let { Text(stringResource(if (it == OsdButton.PLAY && !info.paused) R.string.osd_pause else it.labelRes), fontSize = 13.sp, color = Color.White, modifier = Modifier.testTag("osdLabel")) }
-                if (onBar) Text(stringResource(R.string.osd_seek_hint), fontSize = 13.sp, color = Color.White)
             }
         }
     }
+}
+
+/** The OSD's spacing, in one place: the block's gaps top to bottom and its distance from the bottom (inside the TV-safe area). */
+object OsdSpacing {
+    val logoToTitle = 8.dp
+    val titleToEpisode = 4.dp
+    val toBadges = 10.dp
+    val infoToProgress = 24.dp
+    val progressToButtons = 22.dp
+    val buttonGap = 16.dp
+    val buttonToLabel = 8.dp
+    val labelHeight = 18.dp
+    val bottom = 44.dp
 }
 
 private val REC_RED = Color(0xFFE53935)
