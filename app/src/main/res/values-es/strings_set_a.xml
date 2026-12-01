@@ -316,4 +316,6 @@
     <string name="set_a_corners_expl">Esquinas de las celdas de canales y programas de la guía</string>
     <string name="set_a_corners_subtle">Sutiles</string>
     <string name="set_a_corners_rounded">Redondeadas</string>
+    <string name="set_a_logo_bg">Fondo del logo del canal</string>
+    <string name="set_a_logo_bg_expl">El recuadro gris detrás del logo del canal en la cabecera de la guía</string>
 </resources>

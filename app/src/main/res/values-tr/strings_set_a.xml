@@ -316,4 +316,6 @@
     <string name="set_a_corners_expl">TV rehberindeki kanal ve program hücrelerinin köşeleri</string>
     <string name="set_a_corners_subtle">İnce</string>
     <string name="set_a_corners_rounded">Yuvarlak</string>
+    <string name="set_a_logo_bg">Kanal logosu arka planı</string>
+    <string name="set_a_logo_bg_expl">TV rehberi başlığındaki kanal logosunun arkasındaki gri kutu</string>
 </resources>

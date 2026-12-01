@@ -338,4 +338,6 @@
     <string name="set_a_corners_expl">Narożniki komórek kanałów i programów w przewodniku TV</string>
     <string name="set_a_corners_subtle">Subtelne</string>
     <string name="set_a_corners_rounded">Zaokrąglone</string>
+    <string name="set_a_logo_bg">Tło logo kanału</string>
+    <string name="set_a_logo_bg_expl">Szare pole za logo kanału w nagłówku przewodnika</string>
 </resources>

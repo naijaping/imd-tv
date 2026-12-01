@@ -52,6 +52,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val cardCorners = stringPreferencesKey("card_corners")
     private val remindBeforeMin = androidx.datastore.preferences.core.intPreferencesKey("remind_before_min")
     private val topMenuPreview = booleanPreferencesKey("top_menu_preview")
+    private val guideLogoBackground = booleanPreferencesKey("guide_logo_background")
     private val vodTitleSize = stringPreferencesKey("vod_title_size")
     private val epgTextSize = stringPreferencesKey("epg_text_size")
     private val guideLogos = booleanPreferencesKey("guide_logos") // read-only: the pre-"Channel display" switch
@@ -169,6 +170,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             titleSize = TitleSize.entries.find { it.name == this[titleSize] } ?: d.titleSize,
             cardCorners = CardCorners.entries.find { it.name == this[cardCorners] } ?: d.cardCorners,
             topMenuPreview = this[topMenuPreview] ?: d.topMenuPreview,
+            guideLogoBackground = this[guideLogoBackground] ?: d.guideLogoBackground,
             remindBeforeMin = this[remindBeforeMin]?.takeIf { it in org.imdtv.iptvtv.reminder.REMIND_BEFORE } ?: d.remindBeforeMin,
             vodTitleSize = TitleSize.entries.find { it.name == this[vodTitleSize] } ?: d.vodTitleSize,
             epgTextSize = EpgTextSize.entries.find { it.name == this[epgTextSize] } ?: d.epgTextSize,
@@ -266,6 +268,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[cardCorners] = s.cardCorners.name
         this[remindBeforeMin] = s.remindBeforeMin
         this[topMenuPreview] = s.topMenuPreview
+        this[guideLogoBackground] = s.guideLogoBackground
         this[vodTitleSize] = s.vodTitleSize.name
         this[epgTextSize] = s.epgTextSize.name
         this[guideDisplay] = s.guideDisplay.name

@@ -7,7 +7,7 @@ import org.imdtv.iptvtv.player.StreamFormats
 class HeroBadgesTest {
     @Test fun badgesOnlyForPreviewingChannel() {
         val f = StreamFormats(height = 1080, frameRate = 25f, audioChannels = 2)
-        assertEquals(listOf("FULL HD", "25 FPS"), heroBadges(5, 5, f))
+        assertEquals(listOf("FHD", "25 FPS"), heroBadges(5, 5, f))
         assertEquals(emptyList<String>(), heroBadges(5, 6, f))
         assertEquals(emptyList<String>(), heroBadges(5, null, f))
         assertEquals(emptyList<String>(), heroBadges(5, 5, StreamFormats.UNKNOWN))

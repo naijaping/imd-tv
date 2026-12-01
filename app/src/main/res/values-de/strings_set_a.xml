@@ -316,4 +316,6 @@
     <string name="set_a_corners_expl">Ecken der Sender- und Sendungszellen im TV-Guide</string>
     <string name="set_a_corners_subtle">Dezent</string>
     <string name="set_a_corners_rounded">Abgerundet</string>
+    <string name="set_a_logo_bg">Hintergrund des Senderlogos</string>
+    <string name="set_a_logo_bg_expl">Der graue Kasten hinter dem Senderlogo im TV-Guide-Kopf</string>
 </resources>

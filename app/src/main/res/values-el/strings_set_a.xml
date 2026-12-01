@@ -316,4 +316,6 @@
     <string name="set_a_corners_expl">Γωνίες των κελιών καναλιών και προγραμμάτων στον οδηγό</string>
     <string name="set_a_corners_subtle">Διακριτικές</string>
     <string name="set_a_corners_rounded">Στρογγυλεμένες</string>
+    <string name="set_a_logo_bg">Φόντο λογότυπου καναλιού</string>
+    <string name="set_a_logo_bg_expl">Το γκρι πλαίσιο πίσω από το λογότυπο του καναλιού στην κεφαλίδα του οδηγού</string>
 </resources>

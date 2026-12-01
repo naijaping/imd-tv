@@ -119,7 +119,8 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
          /** The height the header has above the "◀ category" line: big sizes shrink to fit it, the description loses lines. */
          maxHeight: Dp = Dp.Infinity,
          /** Appearance › Live TV › Programme progress bar. */ showProgress: Boolean = true,
-         /** A programme's [GuideMark]s (recording, series, reminder), shown small at the end of the meta line. */ markOf: (GuideProgramme) -> Int = { 0 }) {
+         /** A programme's [GuideMark]s (recording, series, reminder), shown small at the end of the meta line. */ markOf: (GuideProgramme) -> Int = { 0 },
+         /** Appearance › Live TV › Channel logo background: off = the box stays (same size and place), only its grey goes. */ logoBackground: Boolean = true) {
     if (ch == null) return
     val cur = progs.firstOrNull { it.start <= at && at < it.stop }
     val later = cur != null && cur.start > now
@@ -129,7 +130,7 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
     val b = HeroBlock.of(size)
     val plan = planHero(b, logoScale, titleScale, hasProgress = showProgress && cur != null && !later && !aired, hasDesc = cur?.desc != null, maxHeight.value)
     Column(modifier.heightIn(max = maxHeight)) {
-        Box(Modifier.size((b.logoH * 60 / 43 * plan.logo).dp, (b.logoH * plan.logo).dp).clip(RoundedCornerShape(3.dp)).background(Color(0x33FFFFFF)).testTag("heroLogo"),
+        Box(Modifier.size((b.logoH * 60 / 43 * plan.logo).dp, (b.logoH * plan.logo).dp).clip(RoundedCornerShape(3.dp)).background(if (logoBackground) Color(0x33FFFFFF) else Color.Transparent).testTag("heroLogo"),
             contentAlignment = Alignment.Center) {
             ChannelLogo(ch, logoSource, Modifier.fillMaxSize().padding((b.logoH / 43 * 4 * plan.logo).dp))
         }
@@ -155,7 +156,7 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
                     modifier = Modifier.weight(1f, fill = false))
                 Text(stringResource(R.string.live_no_guide_info), fontSize = 13.sp, color = LocalTheme.current.colors.muted, maxLines = 1, softWrap = false)
             }
-            // Small outlined boxes: FULL HD, 25 FPS…
+            // Small outlined boxes: FHD, 25 FPS…
             badges.forEach { badge ->
                 Text(badge, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1,
                     modifier = Modifier.border(1.dp, Color(0xCCFFFFFF), RoundedCornerShape(2.dp)).padding(horizontal = 5.dp, vertical = 1.dp))

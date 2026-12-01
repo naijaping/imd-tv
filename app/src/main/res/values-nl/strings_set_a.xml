@@ -316,4 +316,6 @@
     <string name="set_a_corners_expl">Hoeken van de zender- en programmacellen in de tv-gids</string>
     <string name="set_a_corners_subtle">Subtiel</string>
     <string name="set_a_corners_rounded">Afgerond</string>
+    <string name="set_a_logo_bg">Achtergrond zenderlogo</string>
+    <string name="set_a_logo_bg_expl">Het grijze vak achter het zenderlogo bovenaan de tv-gids</string>
 </resources>

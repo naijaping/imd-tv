@@ -347,4 +347,6 @@
     <string name="set_a_corners_expl">Corners of the TV guide\'s channel and programme cells</string>
     <string name="set_a_corners_subtle">Subtle</string>
     <string name="set_a_corners_rounded">Rounded</string>
+    <string name="set_a_logo_bg">Channel logo background</string>
+    <string name="set_a_logo_bg_expl">The grey box behind the channel logo in the TV guide header</string>
 </resources>

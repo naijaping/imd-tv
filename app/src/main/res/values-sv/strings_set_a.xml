@@ -316,4 +316,6 @@
     <string name="set_a_corners_expl">Hörnen på kanal- och programcellerna i tv-guiden</string>
     <string name="set_a_corners_subtle">Diskreta</string>
     <string name="set_a_corners_rounded">Rundade</string>
+    <string name="set_a_logo_bg">Bakgrund bakom kanallogotypen</string>
+    <string name="set_a_logo_bg_expl">Den grå rutan bakom kanallogotypen överst i tv-guiden</string>
 </resources>

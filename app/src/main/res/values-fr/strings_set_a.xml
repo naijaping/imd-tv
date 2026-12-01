@@ -316,4 +316,6 @@
     <string name="set_a_corners_expl">Coins des cases des chaînes et des programmes du guide TV</string>
     <string name="set_a_corners_subtle">Discrets</string>
     <string name="set_a_corners_rounded">Arrondis</string>
+    <string name="set_a_logo_bg">Fond du logo de la chaîne</string>
+    <string name="set_a_logo_bg_expl">Le cadre gris derrière le logo de la chaîne en haut du guide TV</string>
 </resources>

@@ -76,7 +76,7 @@ class HeroLayoutTest {
                 Box(Modifier.size(960.dp, 540.dp)) {
                     val c = case
                     Hero(ch, "BBC One FHD", listOf(GuideProgramme(c.name, desc, null, now - 4 * 60_000, now + 26 * 60_000)), now, emptyList(),
-                        listOf("FULL HD", "25 FPS"), Modifier.padding(start = 24.dp, top = 80.dp).width(575.dp).testTag("hero"),
+                        listOf("FHD", "25 FPS"), Modifier.padding(start = 24.dp, top = 80.dp).width(575.dp).testTag("hero"),
                         c.size, logoScale = c.logo, titleScale = c.title, maxHeight = c.room.dp)
                 }
             }

@@ -126,6 +126,7 @@ private fun GuideHero(vm: LiveViewModel, modifier: Modifier, size: HeaderSize, m
     val hero = channels.find { it.id == focused?.id } ?: focused // the list has the renamed copy
     Hero(hero, hero?.displayName(strip).orEmpty(), programmes[focused?.id].orEmpty(), now, logoSource, heroBadges(focused?.id, previewingId, formats), modifier, size,
         at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), logoScale = logoScale, titleScale = titleScale, maxHeight = maxHeight, showProgress = showProgress,
+        logoBackground = vm.settings.collectAsState().value.guideLogoBackground,
         markOf = { p -> GuideMark.of(hero?.id ?: -1, p.start, marks, seriesMarks, reminderMarks, hero?.id in recordingOnChannel && p.start <= now && now < p.stop) })
 }
 

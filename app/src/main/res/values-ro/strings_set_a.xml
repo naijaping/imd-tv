@@ -327,4 +327,6 @@
     <string name="set_a_corners_expl">Colțurile celulelor de canale și programe din ghidul TV</string>
     <string name="set_a_corners_subtle">Discrete</string>
     <string name="set_a_corners_rounded">Rotunjite</string>
+    <string name="set_a_logo_bg">Fundalul siglei canalului</string>
+    <string name="set_a_logo_bg_expl">Caseta gri din spatele siglei canalului în antetul ghidului</string>
 </resources>

@@ -316,4 +316,6 @@
     <string name="set_a_corners_expl">Cantos das células de canais e programas do guia de TV</string>
     <string name="set_a_corners_subtle">Subtis</string>
     <string name="set_a_corners_rounded">Arredondados</string>
+    <string name="set_a_logo_bg">Fundo do logótipo do canal</string>
+    <string name="set_a_logo_bg_expl">A caixa cinzenta atrás do logótipo do canal no cabeçalho do guia</string>
 </resources>

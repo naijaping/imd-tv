@@ -213,6 +213,8 @@ data class AppSettings(
     val remindBeforeMin: Int = 1,
     /** Settings › Top menu › Open tabs while browsing: a highlighted item's tab shows after a moment (not Search, Settings). */
     val topMenuPreview: Boolean = true,
+    /** Appearance › Live TV › Channel logo background: the grey box behind the TV guide header's logo. */
+    val guideLogoBackground: Boolean = true,
     val guideDisplay: GuideChannelDisplay = GuideChannelDisplay.NAME,
     val vodSort: VodSort = VodSort.PLAYLIST,
     /** Parental controls (App behaviour); [parentalPin] and [parentalWord] are hashes (Pin.hash), never the PIN itself. */
@@ -275,7 +277,7 @@ data class AppSettings(
         copy(theme = d.theme, themeColour = d.themeColour, themeDark = d.themeDark, guideRows = d.guideRows, headerSize = d.headerSize,
             previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, showDateTime = d.showDateTime,
             showDate = d.showDate, datePlace = d.datePlace, clockFollowsDevice = d.clockFollowsDevice, dimTopMenu = d.dimTopMenu, menuDim = d.menuDim,
-            heroProgress = d.heroProgress, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, cardCorners = d.cardCorners,
+            heroProgress = d.heroProgress, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, cardCorners = d.cardCorners, guideLogoBackground = d.guideLogoBackground,
             showLiveIndicator = d.showLiveIndicator, heroLogoScale = d.heroLogoScale, heroTitleScale = d.heroTitleScale, brandLogoScale = d.brandLogoScale)
     }
 

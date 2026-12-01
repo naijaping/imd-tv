@@ -8,7 +8,7 @@ data class StreamFormats(val height: Int?, val frameRate: Float?, val audioChann
 }
 
 /** Overlay badges (spec §4.2): resolution, frame rate, audio layout — unknowns left out. */
-fun resolutionLabel(height: Int): String = when { height < 720 -> "SD"; height < 1080 -> "HD"; height < 2160 -> "FULL HD"; else -> "4K" }
+fun resolutionLabel(height: Int): String = when { height < 720 -> "SD"; height < 1080 -> "HD"; height < 2160 -> "FHD"; else -> "4K" }
 
 fun badges(f: StreamFormats): List<String> = listOfNotNull(
     f.height?.let(::resolutionLabel),

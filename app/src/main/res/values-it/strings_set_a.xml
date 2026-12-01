@@ -316,4 +316,6 @@
     <string name="set_a_corners_expl">Angoli delle celle di canali e programmi della guida TV</string>
     <string name="set_a_corners_subtle">Sottili</string>
     <string name="set_a_corners_rounded">Arrotondati</string>
+    <string name="set_a_logo_bg">Sfondo del logo del canale</string>
+    <string name="set_a_logo_bg_expl">Il riquadro grigio dietro il logo del canale nell\'intestazione della guida</string>
 </resources>

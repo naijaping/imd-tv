@@ -317,4 +317,6 @@
     <string name="set_a_corners_expl">Qoshet e qelizave të kanaleve dhe programeve në udhëzuesin TV</string>
     <string name="set_a_corners_subtle">Të lehta</string>
     <string name="set_a_corners_rounded">Të rrumbullakosura</string>
+    <string name="set_a_logo_bg">Sfondi i logos së kanalit</string>
+    <string name="set_a_logo_bg_expl">Kutia gri pas logos së kanalit në krye të udhëzuesit</string>
 </resources>
