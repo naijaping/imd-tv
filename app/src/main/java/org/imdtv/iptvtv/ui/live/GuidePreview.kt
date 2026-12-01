@@ -130,13 +130,17 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
     val b = HeroBlock.of(size)
     val plan = planHero(b, logoScale, titleScale, hasProgress = showProgress && cur != null && !later && !aired, hasDesc = cur?.desc != null, maxHeight.value)
     Column(modifier.heightIn(max = maxHeight)) {
-        Box(Modifier.size((b.logoH * 60 / 43 * plan.logo).dp, (b.logoH * plan.logo).dp).clip(RoundedCornerShape(3.dp)).background(if (logoBackground) Color(0x33FFFFFF) else Color.Transparent).testTag("heroLogo"),
+        // Header size: Large is 1×, Medium and Small scale the block (and so the logo and its gap) down.
+        val k = b.logoH / 43f
+        if (logoBackground) Box(Modifier.size((b.logoH * 60 / 43 * plan.logo).dp, (b.logoH * plan.logo).dp).clip(RoundedCornerShape(3.dp)).background(Color(0x33FFFFFF)).testTag("heroLogo"),
             contentAlignment = Alignment.Center) {
             ChannelLogo(ch, logoSource, Modifier.fillMaxSize().padding((b.logoH / 43 * 4 * plan.logo).dp))
         }
+        // No background: Home hero's logo exactly (trimmed, pinned left, its size and gap), scaled with the header.
+        else org.imdtv.iptvtv.ui.HeroChannelLogo(ch, logoSource, plan.logo * k, name, Modifier.testTag("heroLogo"))
         // Under the logo, same left edge; at most two lines (when they fit), then "…".
         Text(cur?.title ?: name, fontSize = (b.titleSp * plan.title).sp, color = Color.White, maxLines = plan.titleLines,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = b.gapTitle.dp, bottom = b.gapMeta.dp).testTag("heroTitle"))
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = if (logoBackground) b.gapTitle.dp else org.imdtv.iptvtv.ui.HERO_LOGO_GAP * k, bottom = b.gapMeta.dp).testTag("heroTitle"))
         // Weighted, so it's measured last: it gets the lines the logo, title and meta line leave (up to 2), and its gap
         // to the meta line only when it shows.
         cur?.desc?.let {

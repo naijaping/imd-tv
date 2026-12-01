@@ -62,7 +62,7 @@ class HeroLayoutTest {
     private val short = "Dashcam Justice"
     private val long = "Patrick Christys Tonight Late Edition: The Big Debate, Live From Westminster With Guests And Your Calls"
 
-    private class Case(val size: HeaderSize, val logo: Float, val title: Float, val room: Float, val name: String)
+    private class Case(val size: HeaderSize, val logo: Float, val title: Float, val room: Float, val name: String, val logoBg: Boolean = true)
 
     // The screen itself at that density (1920×1080 px at 2×, 1280×720 px at 1.33×), so 960dp fills it as on a TV.
     @Config(qualifiers = "w960dp-h540dp-land-xhdpi") @Test fun every_size_at_1080p() = check(Density(2f, 1f))
@@ -77,17 +77,17 @@ class HeroLayoutTest {
                     val c = case
                     Hero(ch, "BBC One FHD", listOf(GuideProgramme(c.name, desc, null, now - 4 * 60_000, now + 26 * 60_000)), now, emptyList(),
                         listOf("FHD", "25 FPS"), Modifier.padding(start = 24.dp, top = 80.dp).width(575.dp).testTag("hero"),
-                        c.size, logoScale = c.logo, titleScale = c.title, maxHeight = c.room.dp)
+                        c.size, logoScale = c.logo, titleScale = c.title, maxHeight = c.room.dp, logoBackground = c.logoBg)
                 }
             }
         }
         var checked = 0
         // Room above the "◀ category" line: Glass (Large/Medium/Small) and Liquid Glass.
         val rooms = mapOf(HeaderSize.LARGE to listOf(204f, 208f), HeaderSize.MEDIUM to listOf(134f, 138f), HeaderSize.SMALL to listOf(74f, 78f))
-        for (size in HeaderSize.entries) for (room in rooms.getValue(size)) for (logo in HERO_SCALES) for (title in HERO_SCALES) for (name in listOf(short, long)) {
-            case = Case(size, logo, title, room, name)
+        for (size in HeaderSize.entries) for (room in rooms.getValue(size)) for (logo in HERO_SCALES) for (title in HERO_SCALES) for (name in listOf(short, long)) for (bg in listOf(true, false)) {
+            case = Case(size, logo, title, room, name, bg)
             rule.waitForIdle()
-            val where = "$size room=$room logo=$logo title=$title ${if (name == long) "long" else "short"} @${density.density}"
+            val where = "$size room=$room logo=$logo title=$title ${if (name == long) "long" else "short"} bg=$bg @${density.density}"
             val top = bounds("hero")!!.top
             val logoB = bounds("heroLogo")!!
             val titleB = bounds("heroTitle")!!
@@ -98,6 +98,12 @@ class HeroLayoutTest {
             val parts = listOfNotNull(logoB, titleB, descB, metaB, progB)
             // Stacked in order, never side by side.
             for ((a, b) in parts.zipWithNext()) assertTrue("$where: overlap/order ${a.bottom} > ${b.top}", b.top >= a.bottom - .5.dp)
+            // Without its background the logo is Home hero's: at most 72×40 at 1× (times the logo size and header size), no padding.
+            if (!bg) {
+                val k = HeroBlock.of(size).logoH / 43f
+                assertTrue("$where: logo ${logoB.bottom - logoB.top} tall", (logoB.bottom - logoB.top).value <= 40f * logo * k + .6f)
+                assertTrue("$where: logo ${logoB.right - logoB.left} wide", (logoB.right - logoB.left).value <= 72f * logo * k + .6f)
+            }
             // One left edge for logo, title and meta line.
             for (p in listOf(titleB, metaB)) assertTrue("$where: left ${p.left} != ${logoB.left}", kotlin.math.abs((p.left - logoB.left).value) < .6f)
             // Inside the header: nothing reaches the "◀ category" line, nothing crosses its width.
@@ -110,7 +116,7 @@ class HeroLayoutTest {
             descB?.let { assertTrue("$where: desc ${it.bottom - it.top} tall", (it.bottom - it.top).value <= 2 * 19f + 7f + .6f) }
             checked++
         }
-        assertTrue(checked == 3 * 2 * HERO_SCALES.size * HERO_SCALES.size * 2)
+        assertTrue(checked == 3 * 2 * HERO_SCALES.size * HERO_SCALES.size * 2 * 2)
     }
 
     private fun bounds(tag: String): DpRect? =

@@ -290,8 +290,8 @@ private fun HomeHero(card: HomeCard, vod: VodViewModel, live: LiveViewModel, tit
     Column(modifier) {
         val ch = when (card) { is ChannelCard -> card.ch; is ProgrammeCard -> card.ch; else -> null }
         // The channel's logo trimmed and left-aligned (as the guide's Logo only), so its left edge is the screen's start line.
-        if (ch != null) ListLogo(ch, live.logoSource.collectAsState().value, 72.dp * logoScale, 40.dp * logoScale,
-            Modifier.padding(bottom = 6.dp).size(72.dp * logoScale, 40.dp * logoScale)) {}
+        if (ch != null) org.imdtv.iptvtv.ui.HeroChannelLogo(ch, live.logoSource.collectAsState().value, logoScale, ch.shownName(),
+            Modifier.padding(bottom = org.imdtv.iptvtv.ui.HERO_LOGO_GAP))
         Text(title, fontSize = 28.sp * titleScale, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.testTag("homeHeroTitle"))
         if (!desc.isNullOrBlank()) Text(desc, fontSize = 14.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .92f), maxLines = 2,

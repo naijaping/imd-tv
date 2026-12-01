@@ -135,3 +135,22 @@ fun ListLogo(ch: ChannelEntity, source: List<LogoKind>, boxW: Dp, boxH: Dp, modi
         }
     }
 }
+
+/** The hero logo's box at 1× (Home hero, and the TV guide header without its logo background). */
+val HERO_LOGO_W = 72.dp
+val HERO_LOGO_H = 40.dp
+/** Logo → title in a hero, at 1×. */
+val HERO_LOGO_GAP = 6.dp
+
+/**
+ * A hero's channel logo: trimmed of its transparent margins and pinned left, so its visible left edge is the hero's
+ * start line; at most [HERO_LOGO_W] × [HERO_LOGO_H] times [scale], keeping its shape (wide logos meet the width).
+ * No logo: the channel's name in its place. One component for Home's hero and the TV guide header, so they match.
+ */
+@Composable
+fun HeroChannelLogo(ch: ChannelEntity, source: List<LogoKind>, scale: Float, name: String, modifier: Modifier = Modifier) {
+    ListLogo(ch, source, HERO_LOGO_W * scale, HERO_LOGO_H * scale, modifier.size(HERO_LOGO_W * scale, HERO_LOGO_H * scale).testTag("heroChannelLogo")) {
+        androidx.tv.material3.Text(name, fontSize = androidx.compose.ui.unit.TextUnit(15 * scale, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            color = androidx.compose.ui.graphics.Color.White, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+}
