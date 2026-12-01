@@ -38,4 +38,10 @@ class HeroFitTest {
         assertTrue(p.logo < 2f && p.title < 2f)
         assertEquals(p.logo, p.title, .001f)
     }
+
+    @Test fun aChosenBiggerLogoWinsOverTheDescription() {
+        // The guide's room: before, these came back down to fit a description line, so the logo size did nothing.
+        assertEquals(2f, planHero(HeroBlock.of(HeaderSize.LARGE), 2f, 1.5f, true, true, 204f).logo)
+        assertEquals(2f, planHero(HeroBlock.of(HeaderSize.MEDIUM), 2f, 1f, true, true, 134f).logo)
+    }
 }

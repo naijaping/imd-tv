@@ -41,16 +41,17 @@ internal fun heroHeight(b: HeroBlock, logo: Float, title: Float, titleLines: Int
         (if (descLines > 0) b.gapDesc + DESC_LINE * descLines else 0f) + (if (progress) PROGRESS else 0f)
 
 /**
- * Fits the header into [avail] dp. The chosen Header channel logo / title sizes come down together (0.05 steps,
- * never below 1× or the chosen size if smaller) until logo, one title line, meta line, progress bar and one
- * description line fit. If even that doesn't fit, the description and then the progress bar make way. A second
- * title line is allowed only when it costs none of those. The description itself takes whatever lines are left.
+ * Fits the header into [avail] dp. The chosen Header channel logo / title sizes come first: the description, then
+ * the progress bar make way for them, and only if logo, one title line and meta line still don't fit do the sizes
+ * come down together (0.05 steps, never below 1× or the chosen size if smaller). (The other way round, a bigger
+ * logo was shrunk straight back to keep a description line, so the setting seemed to do nothing in the guide.)
+ * A second title line is allowed only when it costs none of those. The description takes whatever lines are left.
  */
 fun planHero(b: HeroBlock, logo: Float, title: Float, hasProgress: Boolean, hasDesc: Boolean, avail: Float): HeroPlan {
     val desc = if (hasDesc) 1 else 0
     var l = logo
     var t = title
-    while (heroHeight(b, l, t, 1, hasProgress, desc) > avail && (l > 1f || t > 1f)) {
+    while (heroHeight(b, l, t, 1, false, 0) > avail && (l > 1f || t > 1f)) {
         l = maxOf(minOf(1f, logo), l - .05f)
         t = maxOf(minOf(1f, title), t - .05f)
     }
