@@ -32,12 +32,12 @@ class PlayerOsdTest {
     }).around(rule)
     private val calls = mutableListOf<String>()
     private fun actions() = OsdActions({ calls += "record" }, { calls += "stop" }, { calls += "play" }, { calls += "guide" }, { calls += "multi" },
-        { calls += "seek$it" }, { calls += "more" }, { calls += "close" })
+        { calls += "more" }, { calls += "close" })
     private fun info(live: Boolean, record: Boolean, recording: Boolean = false) = OsdInfo(null, emptyList(), "Gangs of London", "S3:E1", listOf("18", "HD"),
-        GuideProgramme("Gangs of London", null, null, System.currentTimeMillis() - 20 * 60_000, System.currentTimeMillis() + 40 * 60_000), live, recording, record, paused = false)
+        GuideProgramme("Gangs of London", null, null, System.currentTimeMillis() - 20 * 60_000, System.currentTimeMillis() + 40 * 60_000), "Sky Atlantic", recording, record, paused = false)
 
     @Test fun liveFocusesPlayAndButtonsActInOrder() {
-        rule.setContent { PlayerOsd(info(live = true, record = true, recording = true), { 0L to 0L }, actions()) }
+        rule.setContent { PlayerOsd(info(live = true, record = true, recording = true), actions()) }
         rule.waitForIdle()
         rule.onNodeWithTag("osd_PLAY").assertIsFocused()
         rule.onNodeWithTag("osdRec").assertExists()
@@ -67,15 +67,11 @@ class PlayerOsdTest {
         java.io.File(dir, "$name.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test fun noRecordButtonWhenOffAndVodSeeksFromTheBar() {
-        rule.setContent { PlayerOsd(info(live = false, record = false), { 60_000L to 600_000L }, actions()) }
+    @Test fun noRecordButtonWhenRecordingIsOff() {
+        rule.setContent { PlayerOsd(info(live = true, record = false), actions()) }
         rule.waitForIdle()
         rule.onNodeWithTag("osd_RECORD").assertDoesNotExist()
-        screenshot("osd-vod")
-        fun key(k: Key) { rule.onRoot().performKeyInput { pressKey(k) }; rule.waitForIdle() }
-        key(Key.DirectionUp)
-        rule.onNodeWithTag("osdProgress").assertIsFocused()
-        key(Key.DirectionRight); key(Key.DirectionLeft)
-        assertTrue(calls.toString(), calls == listOf("seek10000", "seek-10000"))
+        rule.onNodeWithTag("osd_PLAY").assertIsFocused()
+        screenshot("osd-no-record")
     }
 }

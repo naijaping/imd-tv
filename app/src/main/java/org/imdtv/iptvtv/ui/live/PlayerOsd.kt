@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -77,92 +79,81 @@ enum class OsdButton(val labelRes: Int) { RECORD(R.string.osd_record), STOP(R.st
 /** What the OSD shows: the channel (live), the title, the episode line, badges, and where playback is. */
 class OsdInfo(
     val channel: ChannelEntity?, val logoSource: List<LogoKind>, val title: String, val episode: String?, val badges: List<String>,
-    /** The programme on now (live), for the progress row. */ val programme: GuideProgramme?,
-    val live: Boolean, val recording: Boolean, val recordButton: Boolean, val paused: Boolean,
+    /** The programme on now, for the progress row. */ val programme: GuideProgramme?,
+    /** The logo's fallback when there's none. */ val channelName: String = "",
+    val recording: Boolean, val recordButton: Boolean, val paused: Boolean,
 )
 
-/** The OSD's actions. [onMore]: the old full panel (live: recent channels, settings, restart; VOD: subtitles and tracks). */
+/** The OSD's actions. [onMore]: the info panel OK used to open (recent channels, Settings, Restart). */
 class OsdActions(
     val onRecord: () -> Unit, val onStop: () -> Unit, val onPlayPause: () -> Unit, val onGuide: () -> Unit, val onMultiview: () -> Unit,
-    val onSeek: (deltaMs: Long) -> Unit, val onMore: () -> Unit, val onClose: () -> Unit,
+    val onMore: () -> Unit, val onClose: () -> Unit,
 )
 
 private val OK_KEYS = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
 /**
- * The full-screen player's overlay: channel logo, title, episode line and badges top left; the progress row; the
- * button row (Record, Stop, Play/Pause, Guide, Multiview). One gradient, no blur. While it's open, the position and
- * time tick once a second ([position]); nothing runs while it's closed. Focus starts on Play/Pause.
+ * The full-screen player's overlay for LIVE TV (everything else keeps the player's own controls): channel logo, title,
+ * episode line and badges, the programme's progress, the button row (Record, Stop, Play/Pause, Guide, Multiview).
+ * While it's open the progress ticks once a second; nothing runs while it's closed. Focus starts on Play/Pause.
  */
 @Composable
-fun PlayerOsd(info: OsdInfo, position: () -> Pair<Long, Long>, actions: OsdActions, modifier: Modifier = Modifier) {
-    // Live: where the programme is (now on the channel's clock); VOD: position and length. Once a second, while shown.
-    val tick by produceState(0L) { while (true) { value = System.currentTimeMillis(); delay(1_000 - System.currentTimeMillis() % 1_000) } }
-    val (startText, fraction, leftMs) = remember(tick, info.programme, info.live) {
-        if (info.live) info.programme?.let { p ->
-            Triple(clockTime(p.start), ((tick - p.start).toFloat() / (p.stop - p.start)).coerceIn(0f, 1f), (p.stop - tick).coerceAtLeast(0))
-        } ?: Triple("", 0f, -1L)
-        else position().let { (pos, len) -> Triple(hms(pos), if (len > 0) (pos.toFloat() / len).coerceIn(0f, 1f) else 0f, if (len > 0) (len - pos).coerceAtLeast(0) else -1L) }
+fun PlayerOsd(info: OsdInfo, actions: OsdActions, modifier: Modifier = Modifier) {
+    // Where the programme is, on the channel's clock (offset-corrected guide times). Once a second, while shown.
+    val tick by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); delay(1_000 - System.currentTimeMillis() % 1_000) } }
+    val (startText, fraction, leftMs) = remember(tick, info.programme) {
+        info.programme?.let { p -> Triple(clockTime(p.start), ((tick - p.start).toFloat() / (p.stop - p.start)).coerceIn(0f, 1f), (p.stop - tick).coerceAtLeast(0)) }
+            ?: Triple("", 0f, -1L)
     }
     val buttons = OsdButton.entries.filter { (it != OsdButton.RECORD || info.recordButton) && (it != OsdButton.MULTIVIEW || MULTIVIEW_BUTTON) }
     val focus = remember { buttons.associateWith { FocusRequester() } }
-    val barFocus = remember { FocusRequester() }
     var focused by remember { mutableStateOf<OsdButton?>(OsdButton.PLAY) }
-    var onBar by remember { mutableStateOf(false) }
+    // Where the left block ends: the shading starts below it (the text there reads by its own shadow).
+    var shadeFrom by remember { mutableStateOf(Float.NaN) }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { focus.getValue(OsdButton.PLAY).requestFocus() } }
 
     Box(modifier.fillMaxSize().testTag("playerOsd").drawBehind {
-        // Mostly from the bottom (a little from the left), fading out above the OSD block: the top of the picture stays clear.
-        drawRect(Brush.verticalGradient(.4f to Color.Transparent, .68f to Color(0x99000000), 1f to Color(0xE6000000)))
-        drawRect(Brush.horizontalGradient(0f to Color(0x59000000), .45f to Color.Transparent), Offset(0f, size.height * .4f), Size(size.width, size.height * .6f))
+        // One smooth vertical fade from just below the badges to the bottom: no band over the left block, no hard edge.
+        val top = if (shadeFrom.isNaN()) size.height * .6f else shadeFrom
+        drawRect(Brush.verticalGradient(0f to Color.Transparent, .35f to Color(0x66000000), 1f to Color(0xD9000000), startY = top, endY = size.height),
+            Offset(0f, top), Size(size.width, size.height - top))
     }) {
         // One block anchored to the bottom; fixed gaps (OsdSpacing), so a missing line just makes it shorter.
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = OsdSpacing.bottom)) {
-            Column(Modifier.padding(start = screenStartPadding).widthIn(max = 560.dp)) {
+            Column(Modifier.padding(start = screenStartPadding).widthIn(max = 560.dp)
+                .onGloballyPositioned { shadeFrom = it.positionInRoot().y + it.size.height }) {
                 info.channel?.let { ch ->
-                    Box(Modifier.size(56.dp, 34.dp), contentAlignment = Alignment.CenterStart) {
-                        ChannelLogo(ch, info.logoSource, Modifier.fillMaxSize(), fontSize = 13.sp)
+                    // Trimmed of its transparent margins (the guide's logo cache) and pinned left: its visible edge on the title's.
+                    org.imdtv.iptvtv.ui.ListLogo(ch, info.logoSource, 120.dp, 34.dp, Modifier.size(120.dp, 34.dp).testTag("osdLogo"), alignment = Alignment.CenterStart) {
+                        Text(info.channelName, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, style = OSD_SHADOW)
                     }
                     Spacer(Modifier.height(OsdSpacing.logoToTitle))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(info.title, fontSize = 24.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    Text(info.title, fontSize = 24.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, style = OSD_SHADOW,
                         modifier = Modifier.weight(1f, fill = false).testTag("osdTitle"))
                     if (info.recording) Text(stringResource(R.string.osd_rec), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White,
                         modifier = Modifier.background(REC_RED, RoundedCornerShape(3.dp)).padding(horizontal = 6.dp, vertical = 1.dp).testTag("osdRec"))
                 }
-                info.episode?.let { Text(it, fontSize = 16.sp, color = Color(0xCCFFFFFF), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                info.episode?.let { Text(it, fontSize = 16.sp, color = Color(0xE6FFFFFF), maxLines = 1, overflow = TextOverflow.Ellipsis, style = OSD_SHADOW,
                     modifier = Modifier.padding(top = OsdSpacing.titleToEpisode).testTag("osdEpisode")) }
                 if (info.badges.isNotEmpty()) Row(Modifier.padding(top = OsdSpacing.toBadges), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     info.badges.forEach { b ->
-                        Text(b, fontSize = 11.sp, color = Color(0xE6FFFFFF), maxLines = 1,
-                            modifier = Modifier.border(1.dp, Color(0x99FFFFFF), RoundedCornerShape(2.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
+                        Text(b, fontSize = 11.sp, color = Color(0xE6FFFFFF), maxLines = 1, style = OSD_SHADOW,
+                            modifier = Modifier.shadowBox().border(1.dp, Color(0x99FFFFFF), RoundedCornerShape(2.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
                     }
                 }
             }
             Spacer(Modifier.height(OsdSpacing.infoToProgress))
             // Start time and "Xm left" on the same side margins as the block above (screenStartPadding).
             Row(Modifier.fillMaxWidth().padding(horizontal = screenStartPadding), verticalAlignment = Alignment.CenterVertically) {
-                Text(startText, fontSize = 15.sp, color = Color.White, maxLines = 1, modifier = Modifier.width(76.dp))
-                Box(Modifier.weight(1f).height(16.dp).focusRequester(barFocus)
-                    .onFocusChanged { onBar = it.isFocused }
-                    .onKeyEvent { e ->
-                        if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
-                        val held = e.nativeKeyEvent.repeatCount > 0
-                        when (e.key) {
-                            Key.DirectionLeft -> { actions.onSeek(if (held) -30_000 else -10_000); true }
-                            Key.DirectionRight -> { actions.onSeek(if (held) 30_000 else 10_000); true }
-                            Key.DirectionDown -> { runCatching { focus.getValue(OsdButton.PLAY).requestFocus() }; true }
-                            else -> false
-                        }
-                    }.then(if (!info.live) Modifier.focusable() else Modifier).testTag("osdProgress")
-                    .drawBehind {
-                        val h = (if (onBar) 6.dp else 4.dp).toPx(); val y = (size.height - h) / 2; val r = CornerRadius(h / 2, h / 2)
-                        drawRoundRect(Color(0x33FFFFFF), Offset(0f, y), Size(size.width, h), r)
-                        if (fraction > 0f) drawRoundRect(guideProgressBlue, Offset(0f, y), Size(size.width * fraction, h), r)
-                        if (onBar) drawCircle(Color.White, 7.dp.toPx(), Offset(size.width * fraction, size.height / 2))
-                    })
-                Text(if (leftMs >= 0) stringResource(R.string.osd_left, hm(leftMs)) else "", fontSize = 15.sp, color = Color.White, maxLines = 1,
+                Text(startText, fontSize = 15.sp, color = Color.White, maxLines = 1, style = OSD_SHADOW, modifier = Modifier.width(76.dp))
+                Box(Modifier.weight(1f).height(16.dp).testTag("osdProgress").drawBehind {
+                    val h = 4.dp.toPx(); val y = (size.height - h) / 2; val r = CornerRadius(h / 2, h / 2)
+                    drawRoundRect(Color(0x33FFFFFF), Offset(0f, y), Size(size.width, h), r)
+                    if (fraction > 0f) drawRoundRect(guideProgressBlue, Offset(0f, y), Size(size.width * fraction, h), r)
+                })
+                Text(if (leftMs >= 0) stringResource(R.string.osd_left, hm(leftMs)) else "", fontSize = 15.sp, color = Color.White, maxLines = 1, style = OSD_SHADOW,
                     textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(96.dp))
             }
             Spacer(Modifier.height(OsdSpacing.progressToButtons))
@@ -179,7 +170,7 @@ fun PlayerOsd(info: OsdInfo, position: () -> Pair<Long, Long>, actions: OsdActio
                                 }; return@onKeyEvent true }
                                 if (e.type != KeyEventType.KeyDown) return@onKeyEvent e.key in OK_KEYS
                                 when (e.key) {
-                                    Key.DirectionUp -> { if (!info.live) runCatching { barFocus.requestFocus() }; true }
+                                    Key.DirectionUp -> true
                                     Key.DirectionDown -> { actions.onMore(); true }
                                     in OK_KEYS -> true
                                     else -> false
@@ -207,10 +198,16 @@ object OsdSpacing {
     val buttonGap = 16.dp
     val buttonToLabel = 8.dp
     val labelHeight = 18.dp
-    val bottom = 44.dp
+    val bottom = 28.dp
 }
 
 private val REC_RED = Color(0xFFE53935)
+
+/** A soft shadow under the left block's text: readable over a bright picture without a dark box. */
+private val OSD_SHADOW = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color(0xB3000000), Offset(0f, 2f), blurRadius = 6f))
+
+/** A badge's faint backing, just enough that its outline reads on white. */
+private fun Modifier.shadowBox() = background(Color(0x33000000), RoundedCornerShape(2.dp))
 
 @Composable
 private fun OsdCircle(b: OsdButton, info: OsdInfo, focused: Boolean, modifier: Modifier) {
@@ -237,9 +234,3 @@ private fun OsdCircle(b: OsdButton, info: OsdInfo, focused: Boolean, modifier: M
 private fun DrawScope.playIcon(c: Color) = drawPath(Path().apply {
     moveTo(size.width * .28f, size.height * .15f); lineTo(size.width * .85f, size.height * .5f); lineTo(size.width * .28f, size.height * .85f); close()
 }, c)
-
-/** "1:02:05" or "12:05". */
-fun hms(ms: Long): String {
-    val s = (ms / 1000).coerceAtLeast(0)
-    return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
-}

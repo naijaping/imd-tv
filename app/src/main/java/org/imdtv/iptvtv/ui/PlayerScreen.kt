@@ -74,9 +74,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     var lastKey by remember { mutableLongStateOf(0L) }
     var menuOpen by remember { mutableStateOf(false) }
     var stopRecAsk by remember { mutableStateOf<Long?>(null) }
-    var view by remember { mutableStateOf<PlayerView?>(null) }
     val held by player.liveHeld.collectAsState()
-    var vodPaused by remember { mutableStateOf(false) }
     val keys = remember { FocusRequester() }
     val leftHeld = remember { BooleanArray(1) }
     val c = (context.applicationContext as org.imdtv.iptvtv.IptvApp).container
@@ -85,7 +83,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     LaunchedEffect(overlay, osd, lastKey, menuOpen, stopRecAsk) {
         if (overlay) { if (!menuOpen) { delay(5_000); overlay = false } }
         else if (osd) { if (stopRecAsk == null) { delay(5_000); osd = false } }
-        else { withFrameNanos { }; runCatching { keys.requestFocus() } }
+        else if (live) { withFrameNanos { }; runCatching { keys.requestFocus() } }
     }
     val recordingOnChannel = liveVm?.recordingOnChannel?.collectAsState()?.value.orEmpty()
 
@@ -97,15 +95,13 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         val box = when (aspect) { VideoAspect.WIDE -> 16f / 9; VideoAspect.STANDARD -> 4f / 3; else -> null }
         AndroidView(
             factory = { ctx -> PlayerView(ctx).also {
-                // VOD keeps the player's own controls (subtitles, tracks, speed), opened from the OSD (Down); OK is the OSD's.
+                // Not live (movies, episodes, addons, Plex/Jellyfin, recordings, catch-up): the player's own controls,
+                // as before the live OSD (seek bar, rewind/forward, subtitles, tracks). Live: the OSD below instead.
                 it.useController = !live
-                it.controllerAutoShow = false
-                it.setKeepContentOnPlayerReset(true) // live paused: the last frame stays
-                if (!live) { insetControls(it); it.setShowSubtitleButton(true); it.hideController()
-                    it.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v -> if (v != android.view.View.VISIBLE) runCatching { keys.requestFocus() } }) }
+                if (live) it.setKeepContentOnPlayerReset(true) // live paused: the last frame stays
+                if (!live) { insetControls(it); it.setShowSubtitleButton(true); keepFocusWhenControlsHide(it) } // shown beside the cog only when the file has subtitles
                 player.attach(it)
-                it.isFocusable = false
-                view = it
+                if (live) it.isFocusable = false else it.requestFocus()
             } },
             update = { it.resizeMode = when (aspect) {
                 VideoAspect.AUTO -> AspectRatioFrameLayout.RESIZE_MODE_FIT
@@ -115,24 +111,13 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
             onRelease = { player.detach(it) },
             modifier = if (box == null) Modifier.fillMaxSize() else Modifier.align(Alignment.Center).fillMaxHeight().aspectRatio(box, matchHeightConstraintsFirst = true),
         )
-        // Key target while the OSD and panels are closed. OK opens on key-up, so the same press can't also click the TV guide card.
-        Box(Modifier.fillMaxSize().focusRequester(keys).focusable().onKeyEvent { e ->
+        // Live only. Key target while the OSD and panels are closed. OK opens on key-up, so the same press can't also click the TV guide card.
+        if (liveVm != null) Box(Modifier.fillMaxSize().focusRequester(keys).focusable().onKeyEvent { e ->
             if (overlay || osd) return@onKeyEvent false
-            if (e.key == Key.Info || e.key == Key.Menu) {
-                if (e.type == KeyEventType.KeyUp) { if (live) overlay = true else view?.let { it.showController(); it.requestFocus() } }
-                return@onKeyEvent true
-            }
+            if (e.key == Key.Info || e.key == Key.Menu) { if (e.type == KeyEventType.KeyUp) overlay = true; return@onKeyEvent true }
             if (e.key == Key.MediaPlayPause || e.key == Key.MediaPlay || e.key == Key.MediaPause) {
-                if (e.type == KeyEventType.KeyDown) { if (live) { if (held) player.rejoinLive() else player.holdLive() } else { val p = player.player; p.playWhenReady = !p.playWhenReady; vodPaused = !p.playWhenReady } }
+                if (e.type == KeyEventType.KeyDown) { if (held) player.rejoinLive() else player.holdLive() }
                 return@onKeyEvent true
-            }
-            if (liveVm == null) {
-                // VOD: OK or an arrow opens the OSD.
-                if (e.key in OK || e.key == Key.DirectionLeft || e.key == Key.DirectionRight || e.key == Key.DirectionUp || e.key == Key.DirectionDown) {
-                    if (e.type == KeyEventType.KeyUp) { vodPaused = !player.player.playWhenReady; osd = true }
-                    return@onKeyEvent true
-                }
-                return@onKeyEvent false
             }
             run {
                 when {
@@ -157,7 +142,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
             }
         })
         if (liveVm != null && overlay) LiveOverlay(liveVm, onGuide = onGuide, onPick = { liveVm.switchTo(it); overlay = false }, onMenuOpen = { menuOpen = it })
-        if (osd) {
+        if (osd && liveVm != null) {
             val ch = focused
             val strip = liveVm?.strip?.collectAsState()?.value.orEmpty()
             val progs = liveVm?.programmes?.collectAsState()?.value
@@ -167,24 +152,19 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
             val formats by player.formats.collectAsState()
             val recId = ch?.let { recordingOnChannel[it.id] }
             val info = org.imdtv.iptvtv.ui.live.OsdInfo(
-                channel = ch?.takeIf { live }, logoSource = liveVm?.logoSource?.collectAsState()?.value.orEmpty(),
-                title = if (live) cur?.title ?: ch?.displayName(strip) ?: title else title,
+                channel = ch, logoSource = liveVm?.logoSource?.collectAsState()?.value.orEmpty(),
+                title = cur?.title ?: ch?.displayName(strip) ?: title,
                 episode = cur?.let { p -> if (p.season != null && p.episode != null) androidx.compose.ui.res.stringResource(R.string.osd_se, p.season, p.episode) else org.imdtv.iptvtv.ui.live.episodeLabel(p) },
                 badges = listOfNotNull(cur?.ageRating?.toString()) + org.imdtv.iptvtv.player.badges(formats),
-                programme = cur, live = live, recording = recId != null, recordButton = live && recordingOn && ch != null,
-                paused = if (live) held else vodPaused,
+                programme = cur, channelName = ch?.displayName(strip).orEmpty(), recording = recId != null, recordButton = recordingOn && ch != null, paused = held,
             )
-            org.imdtv.iptvtv.ui.live.PlayerOsd(info, position = { player.player.currentPosition to player.player.duration }, actions = org.imdtv.iptvtv.ui.live.OsdActions(
+            org.imdtv.iptvtv.ui.live.PlayerOsd(info, actions = org.imdtv.iptvtv.ui.live.OsdActions(
                 onRecord = { if (recId != null) stopRecAsk = recId else if (ch != null) liveVm.recordNow(ch) },
-                onStop = { osd = false; if (live) player.stop(); onStop() },
-                onPlayPause = {
-                    if (live) { if (held) { player.rejoinLive(); notice(R.string.osd_resuming_live) } else player.holdLive() }
-                    else { val p = player.player; p.playWhenReady = !p.playWhenReady; vodPaused = !p.playWhenReady }
-                },
+                onStop = { osd = false; player.stop(); onStop() },
+                onPlayPause = { if (held) { player.rejoinLive(); notice(R.string.osd_resuming_live) } else player.holdLive() },
                 onGuide = { osd = false; onGuide() },
                 onMultiview = { notice(R.string.osd_multiview_soon) },
-                onSeek = { d -> val p = player.player; if (p.isCurrentMediaItemSeekable) p.seekTo((p.currentPosition + d).coerceIn(0, maxOf(0, p.duration))) },
-                onMore = { osd = false; if (live) overlay = true else view?.let { it.showController(); it.requestFocus() } },
+                onMore = { osd = false; overlay = true },
                 onClose = { osd = false },
             ))
             stopRecAsk?.let { id ->
