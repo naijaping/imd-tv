@@ -46,6 +46,18 @@ class SettingsRepositoryTest {
         assertEquals(5f to 4f, CardCorners.ROUNDED.channel to CardCorners.ROUNDED.programme) // as before commit a6e4214
     }
 
+    @Test fun homeLogoSizeStartsAtTheGuidesThenIsSeparate() = runTest {
+        // An update from when Home used the guide's size: Home starts where the guide is.
+        prefs.edit { it[androidx.datastore.preferences.core.floatPreferencesKey("hero_logo_scale")] = 1.5f }
+        assertEquals(1.5f, repo.settings.first().homeLogoScale)
+        // The guide changes: Home keeps its size (stored with that save).
+        repo.update { it.copy(heroLogoScale = 2f) }
+        repo.settings.first().let { assertEquals(2f, it.heroLogoScale); assertEquals(1.5f, it.homeLogoScale) }
+        // Home changes: the guide keeps its size; both survive a new repository (a restart).
+        repo.update { it.copy(homeLogoScale = .75f) }
+        SettingsRepository(prefs).settings.first().let { assertEquals(2f, it.heroLogoScale); assertEquals(.75f, it.homeLogoScale) }
+    }
+
     @Test fun oldPlayerClockOnReadsUniversal() = runTest {
         prefs.edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("player_clock")] = true }
         assertEquals(PlayerClock.ALL, repo.settings.first().playerClock)

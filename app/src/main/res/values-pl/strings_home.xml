@@ -43,4 +43,8 @@
     <string name="set_h_clear_recent_expl">Czyści też Ostatnio oglądane w przewodniku</string>
     <string name="home_empty">Zacznij oglądać, a tutaj pojawią się Twoje kanały i programy</string>
     <string name="home_now_playing">Teraz odtwarzane: %1$s</string>
+    <string name="set_h_logo_size">Rozmiar logo kanału</string>
+    <string name="set_h_logo_size_expl">Logo kanału w lewym górnym rogu ekranu Główna (przewodnik ma własne, w Wyglądzie)</string>
+    <string name="set_h_logo_reset">Przywróć rozmiar logo</string>
+    <string name="set_h_logo_reset_expl">Powrót do domyślnego rozmiaru</string>
 </resources>

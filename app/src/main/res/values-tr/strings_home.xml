@@ -43,4 +43,8 @@
     <string name="set_h_clear_recent_expl">Rehberdeki Son izlenenler\'i de boşaltır</string>
     <string name="home_empty">Kanallarınızı ve programlarınızı burada görmek için izlemeye başlayın</string>
     <string name="home_now_playing">Şimdi oynatılıyor: %1$s</string>
+    <string name="set_h_logo_size">Kanal logosu boyutu</string>
+    <string name="set_h_logo_size_expl">Ana sayfanın sol üstündeki kanal logosu (TV rehberinin kendi ayarı Görünüm\'de)</string>
+    <string name="set_h_logo_reset">Logo boyutunu sıfırla</string>
+    <string name="set_h_logo_reset_expl">Varsayılan boyuta dön</string>
 </resources>

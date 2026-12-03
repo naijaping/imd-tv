@@ -43,4 +43,8 @@
     <string name="set_h_clear_recent_expl">Também limpa Vistos recentemente do guia</string>
     <string name="home_empty">Comece a ver para ter aqui os seus canais e programas</string>
     <string name="home_now_playing">A reproduzir: %1$s</string>
+    <string name="set_h_logo_size">Tamanho do logótipo do canal</string>
+    <string name="set_h_logo_size_expl">O logótipo do canal no canto superior esquerdo do Início (o guia tem o seu, em Aspeto)</string>
+    <string name="set_h_logo_reset">Repor tamanho do logótipo</string>
+    <string name="set_h_logo_reset_expl">Voltar ao tamanho predefinido</string>
 </resources>

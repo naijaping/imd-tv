@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -100,6 +101,7 @@ const val HERO_SETTLE_MS = 275L
 
 /** Where Home's rows start: the hero takes the ~45% above. */
 private val ROWS_TOP = 268.dp
+private val HERO_TOP = 84.dp
 /** Home's cards (and their focus border, progress bar and placeholders) share [cardCornerRadius]. */
 private val CardShape = RoundedCornerShape(cardCornerRadius)
 /** Landscape cards: about 4½ across the 864dp between the margins, so a row plainly goes on. */
@@ -202,8 +204,9 @@ fun HomeScreen(
         org.imdtv.iptvtv.ui.live.TopBar(settings.brandLogoPath, settings.brandLogoScale, nav, {
             org.imdtv.iptvtv.ui.TopClock(settings.showDateTime, settings.showDate && settings.datePlace == org.imdtv.iptvtv.data.settings.DatePlace.UNDER_TIME, pingMs)
         }, Modifier.padding(start = screenStartPadding, top = 22.dp, end = screenStartPadding))
-        val heroModifier = Modifier.padding(start = screenStartPadding, top = 84.dp).width(500.dp)
-        if (shownHero != null) HomeHero(shownHero, vod, live, settings.heroTitleScale, settings.heroLogoScale, heroModifier)
+        // Never taller than the room above the rows (a big logo with a long title mustn't run into the first row's title).
+        val heroModifier = Modifier.padding(start = screenStartPadding, top = HERO_TOP).width(500.dp)
+        if (shownHero != null) HomeHero(shownHero, vod, live, settings.heroTitleScale, settings.homeLogoScale, heroModifier.heightIn(max = ROWS_TOP - HERO_TOP - 6.dp))
         else if (lead == HomeLead.Empty) Text(stringResource(R.string.home_empty), fontSize = 20.sp, color = Color.White, modifier = heroModifier.padding(top = 40.dp).testTag("homeEmpty"))
 
         // The focused row sits at the same place under the hero: the card's top under its row's title at the top of the rows' area.
@@ -294,7 +297,8 @@ private fun HomeHero(card: HomeCard, vod: VodViewModel, live: LiveViewModel, tit
             Modifier.padding(bottom = org.imdtv.iptvtv.ui.HERO_LOGO_GAP))
         Text(title, fontSize = 28.sp * titleScale, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.testTag("homeHeroTitle"))
-        if (!desc.isNullOrBlank()) Text(desc, fontSize = 14.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .92f), maxLines = 2,
+        // The two largest logo sizes take a description line, so the hero still ends above the rows.
+        if (!desc.isNullOrBlank()) Text(desc, fontSize = 14.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .92f), maxLines = if (logoScale >= 1.75f) 1 else 2,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (meta.isNotEmpty()) Text(meta, fontSize = 13.sp, color = muted)

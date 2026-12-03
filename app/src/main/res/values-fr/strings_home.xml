@@ -43,4 +43,8 @@
     <string name="set_h_clear_recent_expl">Vide aussi Récemment regardées du guide</string>
     <string name="home_empty">Commencez à regarder pour voir ici vos chaînes et vos programmes</string>
     <string name="home_now_playing">En cours : %1$s</string>
+    <string name="set_h_logo_size">Taille du logo de la chaîne</string>
+    <string name="set_h_logo_size_expl">Le logo de la chaîne en haut à gauche de l\'Accueil (le guide a le sien, dans Apparence)</string>
+    <string name="set_h_logo_reset">Réinitialiser la taille du logo</string>
+    <string name="set_h_logo_reset_expl">Revenir à la taille par défaut</string>
 </resources>

@@ -43,4 +43,8 @@
     <string name="set_h_clear_recent_expl">Pastron edhe Të shikuara së fundmi në program</string>
     <string name="home_empty">Fillo të shikosh që të shohësh këtu kanalet dhe emisionet e tua</string>
     <string name="home_now_playing">Po luhet: %1$s</string>
+    <string name="set_h_logo_size">Madhësia e logos së kanalit</string>
+    <string name="set_h_logo_size_expl">Logoja e kanalit lart majtas në Kreu (udhëzuesi ka të vetën, te Pamja)</string>
+    <string name="set_h_logo_reset">Rivendos madhësinë e logos</string>
+    <string name="set_h_logo_reset_expl">Kthehu te madhësia e parazgjedhur</string>
 </resources>

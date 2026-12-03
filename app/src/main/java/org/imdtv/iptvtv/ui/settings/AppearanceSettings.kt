@@ -152,7 +152,7 @@ fun DateTimeRows(vm: SettingsViewModel, first: FocusRequester) {
 private const val IMAGE = "image/*"
 
 /** "0.75×", "1×", "1.5×". */
-private fun scaleLabel(f: Float) = (if (f % 1f == 0f) f.toInt().toString() else f.toString()) + "×"
+internal fun scaleLabel(f: Float) = (if (f % 1f == 0f) f.toInt().toString() else f.toString()) + "×"
 
 /** Header channel logo / Header title size and their reset (the guide header's top left). */
 @Composable

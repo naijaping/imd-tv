@@ -307,6 +307,8 @@ data class AppSettings(
     val brandLogoUrl: String? = null,
     /** Appearance › Live TV › Header channel logo / Header title size: multiplies the guide header's logo / title; one of [HERO_SCALES]. */
     val heroLogoScale: Float = 1f,
+    /** Settings › Home › Channel logo size: the Home hero's logo only (one of HERO_SCALES). First read: the guide's size (see SettingsRepository). */
+    val homeLogoScale: Float = 1f,
     /** Appearance › Live TV › Branding logo size: the top-left logo slot's size; one of [BRAND_SCALES]. */
     val brandLogoScale: Float = 1f,
     val heroTitleScale: Float = 1f,
@@ -382,6 +384,7 @@ data class AppSettings(
         endLateMin = endLateMin.takeIf { it in END_LATE } ?: 5,
         guideRows = guideRows.coerceIn(GUIDE_ROWS.first(), 15),
         heroLogoScale = nearestHeroScale(heroLogoScale),
+        homeLogoScale = nearestHeroScale(homeLogoScale),
         heroTitleScale = nearestHeroScale(heroTitleScale),
         brandLogoScale = BRAND_SCALES.minBy { kotlin.math.abs(it - brandLogoScale) },
     )

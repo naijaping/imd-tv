@@ -43,4 +43,8 @@
     <string name="set_h_clear_recent_expl">Leert auch „Zuletzt gesehen“ im TV-Guide</string>
     <string name="home_empty">Schau etwas an, dann erscheinen hier deine Sender und Sendungen</string>
     <string name="home_now_playing">Läuft: %1$s</string>
+    <string name="set_h_logo_size">Größe des Senderlogos</string>
+    <string name="set_h_logo_size_expl">Das Senderlogo oben links auf Home (der TV-Guide hat eine eigene unter Darstellung)</string>
+    <string name="set_h_logo_reset">Logogröße zurücksetzen</string>
+    <string name="set_h_logo_reset_expl">Zurück zur Standardgröße</string>
 </resources>

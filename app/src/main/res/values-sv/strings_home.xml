@@ -43,4 +43,8 @@
     <string name="set_h_clear_recent_expl">Tömmer även Senast sedda i tv-guiden</string>
     <string name="home_empty">Börja titta så visas dina kanaler och program här</string>
     <string name="home_now_playing">Spelas nu: %1$s</string>
+    <string name="set_h_logo_size">Storlek på kanallogotyp</string>
+    <string name="set_h_logo_size_expl">Kanallogotypen uppe till vänster på Hem (tv-guiden har en egen, under Utseende)</string>
+    <string name="set_h_logo_reset">Återställ logotypstorlek</string>
+    <string name="set_h_logo_reset_expl">Tillbaka till standardstorleken</string>
 </resources>

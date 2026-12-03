@@ -43,4 +43,8 @@
     <string name="set_h_clear_recent_expl">Golește și Vizionate recent din ghid</string>
     <string name="home_empty">Începe să urmărești ca să vezi aici canalele și emisiunile tale</string>
     <string name="home_now_playing">Rulează acum: %1$s</string>
+    <string name="set_h_logo_size">Dimensiunea siglei canalului</string>
+    <string name="set_h_logo_size_expl">Sigla canalului din stânga sus pe Acasă (ghidul are propria setare, în Aspect)</string>
+    <string name="set_h_logo_reset">Resetează dimensiunea siglei</string>
+    <string name="set_h_logo_reset_expl">Înapoi la dimensiunea implicită</string>
 </resources>

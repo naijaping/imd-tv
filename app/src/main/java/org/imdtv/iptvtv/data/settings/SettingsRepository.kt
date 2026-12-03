@@ -90,6 +90,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val brandLogoPath = stringPreferencesKey("brand_logo_path")
     private val brandLogoUrl = stringPreferencesKey("brand_logo_url")
     private val heroLogoScale = floatPreferencesKey("hero_logo_scale")
+    private val homeLogoScale = floatPreferencesKey("home_logo_scale")
     private val heroTitleScale = floatPreferencesKey("hero_title_scale")
     private val brandLogoScale = floatPreferencesKey("brand_logo_scale")
     private val startOnBoot = booleanPreferencesKey("start_on_boot")
@@ -226,6 +227,9 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             brandLogoPath = this[brandLogoPath],
             brandLogoUrl = this[brandLogoUrl],
             heroLogoScale = this[heroLogoScale] ?: d.heroLogoScale,
+            // Not saved yet (an update from when Home used the guide's size): starts at the guide's, so nothing changes.
+            // The next save of any setting stores it, and from then on the two are separate.
+            homeLogoScale = this[homeLogoScale] ?: this[heroLogoScale] ?: d.homeLogoScale,
             heroTitleScale = this[heroTitleScale] ?: d.heroTitleScale,
             brandLogoScale = this[brandLogoScale] ?: d.brandLogoScale,
             startOnBoot = this[startOnBoot] ?: d.startOnBoot,
@@ -340,6 +344,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         s.brandLogoPath?.let { this[brandLogoPath] = it } ?: remove(brandLogoPath)
         s.brandLogoUrl?.let { this[brandLogoUrl] = it } ?: remove(brandLogoUrl)
         this[heroLogoScale] = s.heroLogoScale
+        this[homeLogoScale] = s.homeLogoScale
         this[heroTitleScale] = s.heroTitleScale
         this[brandLogoScale] = s.brandLogoScale
         this[startOnBoot] = s.startOnBoot

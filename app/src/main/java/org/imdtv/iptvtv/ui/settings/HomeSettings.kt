@@ -98,6 +98,11 @@ fun HomeSettingsRows(vm: SettingsViewModel, first: Modifier) {
         if (confirm == "reset") { save(emptyList()); confirm = null; moving = null } else confirm = "reset"
     }
     SwitchRow(stringResource(R.string.set_h_hero_image), stringResource(R.string.set_h_hero_image_expl), s.homeHeroImage) { on -> vm.update { it.copy(homeHeroImage = on) } }
+    // Home's own logo size; the TV guide's is Appearance › Live TV › Header channel logo.
+    ChoiceRow(stringResource(R.string.set_h_logo_size), stringResource(R.string.set_h_logo_size_expl), org.imdtv.iptvtv.data.settings.HERO_SCALES, s.homeLogoScale,
+        { org.imdtv.iptvtv.ui.settings.scaleLabel(it) }, default = org.imdtv.iptvtv.data.settings.AppSettings().homeLogoScale) { v -> vm.update { it.copy(homeLogoScale = v) } }
+    SettingRow(stringResource(R.string.set_h_logo_reset), stringResource(R.string.set_h_logo_reset_expl), null,
+        enabled = s.homeLogoScale != org.imdtv.iptvtv.data.settings.AppSettings().homeLogoScale) { vm.update { it.copy(homeLogoScale = org.imdtv.iptvtv.data.settings.AppSettings().homeLogoScale) } }
     ChoiceRow(stringResource(R.string.set_h_items), stringResource(R.string.set_h_items_expl), HOME_ROW_ITEMS, s.homeRowItems, { it.toString() }) { n ->
         vm.update { it.copy(homeRowItems = n) }
     }
