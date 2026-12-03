@@ -15,4 +15,5 @@
     <string name="osd_live_paused">Direct en pause</string>
     <string name="osd_stop_rec_q">Arrêter l\'enregistrement ?</string>
     <string name="osd_seek_hint">◀ ▶ pour avancer</string>
+    <string name="osd_live">DIRECT</string>
 </resources>

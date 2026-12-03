@@ -15,4 +15,5 @@
     <string name="osd_live_paused">Na żywo wstrzymane</string>
     <string name="osd_stop_rec_q">Zatrzymać nagrywanie?</string>
     <string name="osd_seek_hint">◀ ▶ aby przewinąć</string>
+    <string name="osd_live">NA ŻYWO</string>
 </resources>

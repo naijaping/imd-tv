@@ -15,4 +15,5 @@
     <string name="osd_live_paused">Live gepauzeerd</string>
     <string name="osd_stop_rec_q">Opname stoppen?</string>
     <string name="osd_seek_hint">◀ ▶ om te spoelen</string>
+    <string name="osd_live">LIVE</string>
 </resources>

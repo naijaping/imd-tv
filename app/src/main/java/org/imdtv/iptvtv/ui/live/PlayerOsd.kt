@@ -74,7 +74,11 @@ const val MULTIVIEW_BUTTON = true
 const val MULTIVIEW_READY = true
 
 /** The OSD's buttons, left to right. */
-enum class OsdButton(val labelRes: Int) { RECORD(R.string.osd_record), STOP(R.string.osd_stop), PLAY(R.string.osd_play), GUIDE(R.string.osd_guide), MULTIVIEW(R.string.osd_multiview) }
+enum class OsdButton(val labelRes: Int) {
+    RECORD(R.string.osd_record), STOP(R.string.osd_stop), REWIND(R.string.live_shift_back), PLAY(R.string.osd_play), FORWARD(R.string.live_shift_forward),
+    /** Back to the live edge: only once the picture is behind it (after a pause or rewind). */ LIVE(R.string.osd_live),
+    GUIDE(R.string.osd_guide), MULTIVIEW(R.string.osd_multiview),
+}
 
 /** What the OSD shows: the channel (live), the title, the episode line, badges, and where playback is. */
 class OsdInfo(
@@ -82,12 +86,16 @@ class OsdInfo(
     /** The programme on now, for the progress row. */ val programme: GuideProgramme?,
     /** The logo's fallback when there's none. */ val channelName: String = "",
     val recording: Boolean, val recordButton: Boolean, val paused: Boolean,
+    /** Live pause works on this channel (Settings › Playback › Live pause): Rewind and Fast-forward show. */ val shift: Boolean = false,
+    /** Rewind (-) or fast-forward (+) speed, 0 = none. */ val scan: Int = 0,
+    /** How far behind live the picture is, in ms (read once a second while the OSD shows). */ val behindMs: () -> Long = { 0L },
 )
 
 /** The OSD's actions. [onMore]: the info panel OK used to open (recent channels, Settings, Restart). */
 class OsdActions(
     val onRecord: () -> Unit, val onStop: () -> Unit, val onPlayPause: () -> Unit, val onGuide: () -> Unit, val onMultiview: () -> Unit,
     val onMore: () -> Unit, val onClose: () -> Unit,
+    val onRewind: () -> Unit = {}, val onForward: () -> Unit = {}, val onLive: () -> Unit = {},
 )
 
 private val OK_KEYS = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
@@ -105,8 +113,20 @@ fun PlayerOsd(info: OsdInfo, actions: OsdActions, modifier: Modifier = Modifier)
         info.programme?.let { p -> Triple(clockTime(p.start), ((tick - p.start).toFloat() / (p.stop - p.start)).coerceIn(0f, 1f), (p.stop - tick).coerceAtLeast(0)) }
             ?: Triple("", 0f, -1L)
     }
-    val buttons = OsdButton.entries.filter { (it != OsdButton.RECORD || info.recordButton) && (it != OsdButton.MULTIVIEW || MULTIVIEW_BUTTON) }
-    val focus = remember { buttons.associateWith { FocusRequester() } }
+    // Behind live (paused, rewound): LIVE shows, with how far behind ("-0:32") under it.
+    val behind = remember(tick, info.shift, info.paused, info.scan) { if (info.shift) info.behindMs() else 0L }
+    val showLive = info.shift && (info.paused || info.scan != 0 || behind > LIVE_SLACK_MS)
+    val buttons = OsdButton.entries.filter {
+        when (it) {
+            OsdButton.RECORD -> info.recordButton
+            OsdButton.REWIND, OsdButton.FORWARD -> info.shift
+            OsdButton.LIVE -> showLive
+            OsdButton.MULTIVIEW -> MULTIVIEW_BUTTON
+            else -> true
+        }
+    }
+    // One per button that can show: LIVE comes and goes, and its requester must already be there.
+    val focus = remember { OsdButton.entries.associateWith { FocusRequester() } }
     var focused by remember { mutableStateOf<OsdButton?>(OsdButton.PLAY) }
     // Where the left block ends: the shading starts below it (the text there reads by its own shadow).
     var shadeFrom by remember { mutableStateOf(Float.NaN) }
@@ -167,6 +187,9 @@ fun PlayerOsd(info: OsdInfo, actions: OsdActions, modifier: Modifier = Modifier)
                                 if (e.type == KeyEventType.KeyUp && e.key in OK_KEYS) { when (b) {
                                     OsdButton.RECORD -> actions.onRecord(); OsdButton.STOP -> actions.onStop(); OsdButton.PLAY -> actions.onPlayPause()
                                     OsdButton.GUIDE -> actions.onGuide(); OsdButton.MULTIVIEW -> actions.onMultiview()
+                                    OsdButton.REWIND -> actions.onRewind(); OsdButton.FORWARD -> actions.onForward()
+                                    // LIVE goes once at the live edge: focus moves to Play/Pause first, so it isn't left nowhere.
+                                    OsdButton.LIVE -> { runCatching { focus.getValue(OsdButton.PLAY).requestFocus() }; actions.onLive() }
                                 }; return@onKeyEvent true }
                                 if (e.type != KeyEventType.KeyDown) return@onKeyEvent e.key in OK_KEYS
                                 when (e.key) {
@@ -178,7 +201,15 @@ fun PlayerOsd(info: OsdInfo, actions: OsdActions, modifier: Modifier = Modifier)
                             })
                         val shown by androidx.compose.animation.core.animateFloatAsState(if (focused == b) 1f else 0f, androidx.compose.animation.core.tween(150), label = "osdLabel")
                         Box(Modifier.padding(top = OsdSpacing.buttonToLabel).height(OsdSpacing.labelHeight).width(44.dp), contentAlignment = Alignment.TopCenter) {
-                            if (shown > 0f) Text(stringResource(if (b == OsdButton.PLAY && !info.paused) R.string.osd_pause else b.labelRes), fontSize = 13.sp, color = Color.White, maxLines = 1,
+                            val name = stringResource(if (b == OsdButton.PLAY && !info.paused) R.string.osd_pause else b.labelRes)
+                            val label = when (b) {
+                                // Its speed while it runs: "Rewind 3x".
+                                OsdButton.REWIND -> if (info.scan < 0) "$name ${-info.scan}x" else name
+                                OsdButton.FORWARD -> if (info.scan > 0) "$name ${info.scan}x" else name
+                                OsdButton.LIVE -> "$name  ${org.imdtv.iptvtv.ui.shiftLabel(behind)}"
+                                else -> name
+                            }
+                            if (shown > 0f) Text(label, fontSize = 13.sp, color = Color.White, maxLines = 1,
                                 softWrap = false, modifier = Modifier.wrapContentWidth(unbounded = true).graphicsLayer { alpha = shown }.testTag("osdLabel_${b.name}"))
                         }
                     }
@@ -216,8 +247,16 @@ private fun OsdCircle(b: OsdButton, info: OsdInfo, focused: Boolean, modifier: M
         .background(if (focused) Color(0x99000000) else Color(0x59000000))
         .then(if (focused) Modifier.border(2.dp, guideProgressBlue, CircleShape) else Modifier).testTag("osd_${b.name}"),
         contentAlignment = Alignment.Center) {
+        if (b == OsdButton.LIVE) {
+            val word = stringResource(R.string.osd_live)
+            Text(word, fontSize = if (word.length > 5) 8.sp else 10.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1, softWrap = false)
+            return@Box
+        }
         Canvas(Modifier.size(20.dp)) {
             when (b) {
+                OsdButton.LIVE -> Unit
+                OsdButton.REWIND -> { twin(fg, left = true); if (info.scan < 0) drawCircle(guideProgressBlue, 2.dp.toPx(), Offset(size.width / 2, size.height + 4.dp.toPx())) }
+                OsdButton.FORWARD -> { twin(fg, left = false); if (info.scan > 0) drawCircle(guideProgressBlue, 2.dp.toPx(), Offset(size.width / 2, size.height + 4.dp.toPx())) }
                 OsdButton.RECORD -> if (info.recording) { drawCircle(REC_RED, size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.5.dp.toPx())); drawCircle(REC_RED, size.minDimension / 4) }
                     else drawCircle(REC_RED, size.minDimension / 2 - 1.dp.toPx())
                 OsdButton.STOP -> drawRect(fg, Offset(size.width * .2f, size.height * .2f), Size(size.width * .6f, size.height * .6f))
@@ -230,6 +269,22 @@ private fun OsdCircle(b: OsdButton, info: OsdInfo, focused: Boolean, modifier: M
         }
     }
 }
+
+/** Two triangles side by side, pointing left (rewind) or right (fast-forward). */
+private fun DrawScope.twin(c: Color, left: Boolean) {
+    val h = size.height * .6f; val top = size.height * .2f; val w = size.width * .42f
+    for (i in 0..1) {
+        val x0 = size.width * .08f + i * w
+        drawPath(Path().apply {
+            if (left) { moveTo(x0 + w, top); lineTo(x0, top + h / 2); lineTo(x0 + w, top + h) }
+            else { moveTo(x0, top); lineTo(x0 + w, top + h / 2); lineTo(x0, top + h) }
+            close()
+        }, c)
+    }
+}
+
+/** LIVE shows once the picture is more than this behind the live edge (a stream's normal delay doesn't count). */
+private const val LIVE_SLACK_MS = 3_000L
 
 private fun DrawScope.playIcon(c: Color) = drawPath(Path().apply {
     moveTo(size.width * .28f, size.height * .15f); lineTo(size.width * .85f, size.height * .5f); lineTo(size.width * .28f, size.height * .85f); close()

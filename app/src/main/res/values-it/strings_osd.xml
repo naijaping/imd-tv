@@ -15,4 +15,5 @@
     <string name="osd_live_paused">Diretta in pausa</string>
     <string name="osd_stop_rec_q">Fermare la registrazione?</string>
     <string name="osd_seek_hint">◀ ▶ per scorrere</string>
+    <string name="osd_live">LIVE</string>
 </resources>

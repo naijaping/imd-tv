@@ -1,6 +1,8 @@
 package org.imdtv.iptvtv.ui.live
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithTag
@@ -73,5 +75,36 @@ class PlayerOsdTest {
         rule.onNodeWithTag("osd_RECORD").assertDoesNotExist()
         rule.onNodeWithTag("osd_PLAY").assertIsFocused()
         screenshot("osd-no-record")
+    }
+
+    @Test fun rewindAndForwardWithLivePauseAndLiveOnlyWhenBehind() {
+        var behind by androidx.compose.runtime.mutableStateOf(0L)
+        rule.setContent {
+            PlayerOsd(OsdInfo(null, emptyList(), "Gangs of London", null, emptyList(), null, "Sky", recording = false, recordButton = false, paused = false,
+                shift = true, behindMs = { behind }), OsdActions({}, {}, { calls += "play" }, {}, {}, {}, {}, onRewind = { calls += "rew" },
+                onForward = { calls += "ff" }, onLive = { calls += "live" }))
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("osd_REWIND").assertExists()
+        rule.onNodeWithTag("osd_FORWARD").assertExists()
+        rule.onNodeWithTag("osd_LIVE").assertDoesNotExist() // at the live edge
+        fun key(k: Key) { rule.onRoot().performKeyInput { pressKey(k) }; rule.waitForIdle() }
+        key(Key.DirectionLeft); key(Key.DirectionCenter) // Rewind
+        key(Key.DirectionRight); key(Key.DirectionRight); key(Key.DirectionCenter) // Fast-forward
+        behind = 32_000L
+        // Read on the OSD's once-a-second tick.
+        rule.waitUntil(10_000) { rule.mainClock.advanceTimeBy(250); rule.onAllNodes(androidx.compose.ui.test.hasTestTag("osd_LIVE")).fetchSemanticsNodes().isNotEmpty() }
+        key(Key.DirectionRight)
+        screenshot("osd-live-rewind")
+        key(Key.DirectionCenter) // LIVE
+        assertEquals(listOf("rew", "ff", "live"), calls)
+        rule.onNodeWithTag("osd_PLAY").assertIsFocused() // not left nowhere when LIVE goes
+    }
+
+    @Test fun noRewindWithoutLivePause() {
+        rule.setContent { PlayerOsd(info(live = true, record = false), actions()) }
+        rule.waitForIdle()
+        rule.onNodeWithTag("osd_REWIND").assertDoesNotExist()
+        rule.onNodeWithTag("osd_LIVE").assertDoesNotExist()
     }
 }

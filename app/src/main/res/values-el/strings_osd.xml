@@ -15,4 +15,5 @@
     <string name="osd_live_paused">Ζωντανό σε παύση</string>
     <string name="osd_stop_rec_q">Διακοπή εγγραφής;</string>
     <string name="osd_seek_hint">◀ ▶ για μετακίνηση</string>
+    <string name="osd_live">LIVE</string>
 </resources>

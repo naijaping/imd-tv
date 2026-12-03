@@ -15,4 +15,5 @@
     <string name="osd_live_paused">Direkti në pauzë</string>
     <string name="osd_stop_rec_q">Të ndalet regjistrimi?</string>
     <string name="osd_seek_hint">◀ ▶ për të lëvizur</string>
+    <string name="osd_live">LIVE</string>
 </resources>

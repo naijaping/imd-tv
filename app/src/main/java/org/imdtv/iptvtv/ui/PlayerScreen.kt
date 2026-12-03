@@ -93,6 +93,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     val liveHeld by player.liveHeld.collectAsState()
     // Live pause on (Settings › Playback): Play/Pause holds the picture and carries on from the buffer.
     var shiftPaused by remember { mutableStateOf(false) }
+    val scanSpeed by player.scan.collectAsState()
     BackHandler(enabled = overlay || osd) { overlay = false; osd = false }
     LaunchedEffect(overlay, osd, lastKey, menuOpen, stopRecAsk) {
         if (overlay) { if (!menuOpen) { delay(5_000); overlay = false } }
@@ -255,6 +256,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
                 episode = cur?.let { p -> if (p.season != null && p.episode != null) androidx.compose.ui.res.stringResource(R.string.osd_se, p.season, p.episode) else org.imdtv.iptvtv.ui.live.episodeLabel(p) },
                 badges = listOfNotNull(cur?.ageRating?.toString()) + org.imdtv.iptvtv.player.badges(formats),
                 programme = cur, channelName = ch?.displayName(strip).orEmpty(), recording = recId != null, recordButton = recordingOn && ch != null, paused = if (shifting) shiftPaused else liveHeld,
+                shift = shifting, scan = scanSpeed, behindMs = { player.shiftState()?.first ?: 0L },
             )
             org.imdtv.iptvtv.ui.live.PlayerOsd(info, actions = org.imdtv.iptvtv.ui.live.OsdActions(
                 onRecord = { if (recId != null) stopRecAsk = recId else if (ch != null) liveVm.recordNow(ch) },
@@ -264,6 +266,10 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
                     else if (liveHeld) { player.rejoinLive(); notice(R.string.osd_resuming_live) } else player.holdLive()
                 },
                 onGuide = { osd = false; onGuide() },
+                // Live pause: each press 2x, 3x, 4x (as the remote's keys); LIVE: back to the live edge at normal speed.
+                onRewind = { shiftPaused = false; player.shiftScan(-1) },
+                onForward = { shiftPaused = false; player.shiftScan(1) },
+                onLive = { shiftPaused = false; player.shiftToLive() },
                 onMultiview = { if (org.imdtv.iptvtv.ui.live.MULTIVIEW_READY && ch != null) { osd = false; liveVm.multiWatch.tryEmit(ch) } else notice(R.string.osd_multiview_soon) },
                 onMore = { osd = false; overlay = true },
                 onClose = { osd = false },
