@@ -21,6 +21,7 @@ import org.junit.Test
  * Dispatcharr sign-in and its Xtream Codes API, against responses shaped like Dispatcharr 0.34's
  * (apps/accounts token + users/me, apps/output/views.py xc_get_info / _xc_channel_entry).
  */
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class) // XtreamSource logs (android.util.Log)
 class DispatcharrTest {
     private val server = MockWebServer()
     private val apiKey = "k".repeat(54)

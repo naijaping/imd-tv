@@ -22,11 +22,12 @@ import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
+import org.imdtv.iptvtv.ui.setContentAfterLogo
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
+import org.imdtv.iptvtv.ui.sports.sportsBackground
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 import org.imdtv.iptvtv.ui.theme.themeOf
 import androidx.compose.ui.unit.dp
@@ -79,15 +81,29 @@ class MainActivity : ComponentActivity() {
     private val home: org.imdtv.iptvtv.ui.home.HomeViewModel by viewModels()
     private val settingsVm: SettingsViewModel by viewModels()
     private val searchVm: org.imdtv.iptvtv.ui.search.SearchViewModel by viewModels()
+    private val sportsVm: org.imdtv.iptvtv.ui.sports.SportsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        crashScreen = org.imdtv.iptvtv.data.support.CrashReport.showIfPending(this) { recreate() }
+        if (crashScreen) return
+        // Phones and tablets (#60): Android 15 draws apps under the status bar, which sat over the top of every screen.
+        // Full screen like a video app instead; a swipe from the edge shows the bars for a moment.
+        // Never fatal: uncertified boxes that report themselves as phones (Ugoos) stopped opening after 0.8.x (Reddit, #69).
+        if (!isTv(this)) runCatching { androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).run {
+            systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        } }
         CatalogueSyncWorker.runOnLaunch(this)
         lifecycleScope.launch { (application as IptvApp).container.updater.checkWhatsNew() }
         // Audio decoder (spec §4.4): the player rebuilds when idle, else from the next stream.
         lifecycleScope.launch {
             (application as IptvApp).container.settings.settings.map { it.audioDecoder }.distinctUntilChanged()
                 .collect { app.player.setAudioDecoder(it) }
+        }
+        lifecycleScope.launch {
+            (application as IptvApp).container.settings.settings.map { it.audioDelayMs to it.bufferSeconds }.distinctUntilChanged()
+                .collect { (delay, buffer) -> app.player.audioDelayMs = delay; app.player.setBufferSeconds(buffer) }
         }
         lifecycleScope.launch {
             (application as IptvApp).container.settings.settings.map { Triple(it.subtitlesOn, it.subtitleLanguage, it.liveSubtitlesOn) }.distinctUntilChanged()
@@ -98,7 +114,18 @@ class MainActivity : ComponentActivity() {
                 .collect { clockPref = it; applyClock() }
         }
         takeWatch(intent)
-        setContent {
+        lifecycleScope.launch {
+            (application as IptvApp).container.settings.settings.map { it.timeshiftMinutes }.distinctUntilChanged().collect { app.player.timeshiftMinutes = it }
+        }
+        // Cold start only: not on coming back, a language change or the crash screen.
+        opening = org.imdtv.iptvtv.ui.Opening(play = savedInstanceState == null && !opened)
+        opened = true
+        // Where to start is known a moment later (settings and playlists are read from storage).
+        if (opening.playing) lifecycleScope.launch {
+            val start = app.stack.first { it != listOf(org.imdtv.iptvtv.ui.Screen.Loading) }
+            if (!org.imdtv.iptvtv.ui.opensWithLogo(start)) opening.skip()
+        }
+        setContentAfterLogo(opening) {
             val themeId = app.settings.collectAsState().value.theme
             val themeColour = app.settings.collectAsState().value.themeColour
             val themeDark = app.settings.collectAsState().value.themeDark
@@ -112,6 +139,8 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(fit, 1f),
                 LocalTheme provides remember(themeId, themeColour, themeDark) { themeOf(themeId, themeColour, themeDark) },
                 org.imdtv.iptvtv.ui.LocalShowNumbers provides app.settings.collectAsState().value.showChannelNumbers,
+                org.imdtv.iptvtv.ui.LocalRailHoldJump provides app.settings.collectAsState().value.railHoldJump,
+                org.imdtv.iptvtv.ui.LocalLogoScale provides app.settings.collectAsState().value.logoSize.scale,
                 org.imdtv.iptvtv.ui.LocalTitleScale provides app.settings.collectAsState().value.titleSize.scale,
                 org.imdtv.iptvtv.ui.live.LocalCardCorners provides app.settings.collectAsState().value.cardCorners,
                 org.imdtv.iptvtv.ui.LocalVodTitleScale provides app.settings.collectAsState().value.vodTitleSize.scale) {
@@ -126,6 +155,12 @@ class MainActivity : ComponentActivity() {
                 val tab by app.tab.collectAsState()
                 val grid by vod.gridCategory.collectAsState()
                 val top = stack.last()
+                // #78: live full screen stays over the guide until the guide has been laid out (two frames). Building the guide takes
+                // ~200 ms on a box, and the picture froze for that long when its surface went in the same frame.
+                var lastTop by remember { mutableStateOf(top) }
+                var leaving by remember { mutableStateOf<Screen.Player?>(null) }
+                if (lastTop != top) { leaving = (lastTop as? Screen.Player)?.takeIf { it.live && top == Screen.Live }; lastTop = top }
+                LaunchedEffect(leaving) { if (leaving != null) { androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }; leaving = null } }
                 val settings by app.settings.collectAsState()
                 // Pings run only while shown and the app is in the foreground (collection stops below STARTED).
                 val lastPing by remember(settings.showPing) { if (settings.showPing) org.imdtv.iptvtv.data.net.pings() else kotlinx.coroutines.flow.emptyFlow() }
@@ -168,6 +203,7 @@ class MainActivity : ComponentActivity() {
                 }
                 BackHandler {
                     when {
+                        top == Screen.Live && app.cancelMultiPick() -> Unit
                         // Back in the live guide opens the playing channel (menu focused keeps the usual Back).
                         inGuide && settings.backToFullScreen && !menuFocused -> guideToFull()
                         top == Screen.Vod && grid != null -> vod.gridCategory.value = null
@@ -259,6 +295,7 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(themeId, tab) { if (tab == Tab.HOME && !org.imdtv.iptvtv.ui.hasHome(themeId)) selectTab(Tab.LIVE) }
                 // Recording switched off while its tab is open: back to Live.
                 LaunchedEffect(settings.recordingOn) { if (!settings.recordingOn && tab == Tab.RECORDINGS) selectTab(Tab.LIVE) }
+                LaunchedEffect(settings.sportsTab) { if (!settings.sportsTab && tab == Tab.SPORTS) selectTab(Tab.LIVE) }
                 val retroMenu = @androidx.compose.runtime.Composable { t: Tab ->
                     RetroMenuScreen(t, live, vod, selectTab,
                         recordings = if (settings.recordingOn) { { org.imdtv.iptvtv.recording.RecordingsScreen(null, app::playRecording, textColor = LocalTheme.current.colors.panel) } } else null,
@@ -295,21 +332,35 @@ class MainActivity : ComponentActivity() {
                 }) {
                     // A catch-up programme picked in a guide menu opens with the movie controls (pause, seek).
                     androidx.compose.runtime.LaunchedEffect(live) { live.openCatchUp.collect { app.playFullScreen(it, live = false) } }
+                    androidx.compose.runtime.LaunchedEffect(vod) {
+                        app.player.ended.collect { url ->
+                            if ((app.stack.value.last() as? Screen.Player)?.live != false) return@collect
+                            vod.playNext(url)?.let { (item, ep) -> app.retitlePlayer(getString(org.imdtv.iptvtv.R.string.vod_episode_title, item.name, ep.season, ep.number)) }
+                        }
+                    }
+                    androidx.compose.runtime.LaunchedEffect(live) { live.multiWatch.collect(app::addToMulti) }
                     app.resumeLive = { live.focused.value?.let(live::preview) }
                     val full: (org.imdtv.iptvtv.data.db.ChannelEntity) -> Unit = { ch ->
+                        if (!app.takeMultiPick(ch)) {
                         live.preview(ch)
                         live.watched(ch)
                         app.playFullScreen(ch.displayName(live.strip.value), live = true)
+                        }
                     }
-                    when (top) {
+                    // #65: a tile's channel full screen, as from search: Back lands on it in its own category. The paused stream isn't played again.
+                    val MultiWatchHost = @androidx.compose.runtime.Composable {
+                        val multi by app.multi.collectAsState()
+                        org.imdtv.iptvtv.ui.MultiWatchScreen(multi, live, settings.multiPip, onPip = app::setMultiPip, onMain = app::makeMultiMain, onFull = { ch -> app.leaveMulti(); searchChannel(ch) }, onRemove = app::removeFromMulti, onAdd = app::pickForMulti)
+                    }
+                    CompositionLocalProvider(org.imdtv.iptvtv.ui.live.LocalHoldPreview provides (leaving != null)) { when (top) {
                         Screen.Loading -> Unit
-                        is Screen.Setup -> Box(Modifier.fillMaxSize().background(LocalTheme.current.colors.vodBg)) { ProviderFormScreen(app, top.editId) }
+                        is Screen.Setup -> Box(Modifier.sportsBackground()) { ProviderFormScreen(app, settingsVm, top.editId) }
                         is Screen.Settings -> SettingsScreen(settingsVm, onAddPlaylist = app::addPlaylist, onEditPlaylist = app::editPlaylist,
                             onDeletePlaylist = app::deletePlaylist, onUsePlaylist = { live.resetForPlaylistSwitch(); app.usePlaylist(it) }, initialGroup = top.group)
                         Screen.Live, Screen.Vod -> if (top == Screen.Live) when (themeId) {
                             ThemeId.CELESTIAL_PLUS -> PlusGuideScreen(live, nav, full, pingMs)
                             ThemeId.CELESTIAL_RETRO -> if (live.retroGuideOpen) RetroGuideScreen(live, full) else retroMenu(Tab.LIVE)
-                            else -> LiveGuideScreen(live, liveNav, full, pingMs)
+                            else -> LiveGuideScreen(live, liveNav, full, pingMs, menuFocus)
                         }
                         else when {
                             themeId == ThemeId.CELESTIAL_RETRO && grid == null -> retroMenu(tab)
@@ -328,20 +379,39 @@ class MainActivity : ComponentActivity() {
                             themeId == ThemeId.CELESTIAL_RETRO -> retroMenu(Tab.RECORDINGS)
                             else -> org.imdtv.iptvtv.recording.RecordingsScreen(nav, app::playRecording)
                         }
+                        // SportsHub (#26): one Glass layout for every theme for now; full size where the theme has no top nav.
+                        Screen.Sports -> org.imdtv.iptvtv.ui.sports.SportsScreen(sportsVm, live, nav, { ch -> sportsVm.returning = true; full(ch) }, { g -> sportsVm.returning = true; app.openMatch(g) })
+                        is Screen.SportsMatch -> org.imdtv.iptvtv.ui.sports.MatchScreen(sportsVm, live, top.game, full)
                         is Screen.Detail -> VodDetailScreen(vod, top.item, onPlay = { url, title, episode, startMs ->
+                            // Network shares (smb://) need the app's own player; another app plays a title when chosen (Playback › External player).
+                            if (settings.externalPlayer && !url.startsWith("smb://")) vod.play(url, top.item, episode, startMs, title, external = title)
                             // Full screen once it starts: a Stremio title first shows its stream list here.
-                            vod.play(url, top.item, episode, startMs, title) { app.playFullScreen(title, live = false) }
+                            else vod.play(url, top.item, episode, startMs, title) { app.playFullScreen(title, live = false) }
                         }, onOpen = app::open)
-                        is Screen.Player -> PlayerScreen(app.player, top.title, live.takeIf { top.live }, onGuide = {
+                        Screen.MultiWatch -> MultiWatchHost()
+                        is Screen.Player -> Unit // drawn over the screens, below
+                    } }
+                    // keyed: live → catch-up (Restart) swaps one Player for another here, and PlayerScreen's live-only state calls must not be reused
+                    (top as? Screen.Player ?: leaving)?.let { p -> androidx.compose.runtime.key(p) { PlayerScreen(app.player, p.title, live.takeIf { p.live }, onGuide = {
                                 // Full screen › Guide: the TV guide on this channel's row, the stream still playing in its window.
                                 // A movie or recording is stopped (its place saved) as Back would.
-                                if (!top.live) app.back() else live.focused.value?.let(live::showInGuide)
-                                if (app.stack.value.size > 1 && app.stack.value.dropLast(1).last() == Screen.Live && top.live) app.back()
+                                if (!p.live) app.back() else live.focused.value?.let(live::showInGuide)
+                                if (app.stack.value.size > 1 && app.stack.value.dropLast(1).last() == Screen.Live && p.live) app.back()
                                 else if (app.stack.value.last() != Screen.Live) app.selectTab(Tab.LIVE)
                             }, showClock = settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.ALL ||
-                            settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.LIVE && top.live, aspect = settings.videoAspect,
-                            onStop = { app.back() }, recordingOn = settings.recordingOn)
-                    }
+                            settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.LIVE && p.live, aspect = settings.videoAspect,
+                            intro = vod.intro.collectAsState().value?.takeIf { !p.live && it.first == app.player.playingUrl.collectAsState().value }?.second,
+                            next = app.player.playingUrl.collectAsState().value?.takeIf { !p.live }?.let { url ->
+                                val auto = vod.autoplayNext.collectAsState().value
+                                val after = remember(url) { vod.nextAfter(url) }
+                                if (after == null) null else org.imdtv.iptvtv.ui.NextUp(url, auto, onStay = { vod.stayOn(url) }, onPlay = {
+                                    vod.playNext(url, pressed = true)?.let { (item, ep) -> app.retitlePlayer(getString(org.imdtv.iptvtv.R.string.vod_episode_title, item.name, ep.season, ep.number)) }
+                                })
+                            },
+                            // Plus and Retro show their categories with the guide already.
+                            onCategories = { if (themeId == ThemeId.CELESTIAL_GLASS) live.openRail = true; app.back() },
+                            onSettings = { app.openSettings(org.imdtv.iptvtv.ui.settings.SettingsGroup.PLAYLISTS) },
+                            onStop = { app.back() }, recordingOn = settings.recordingOn) } }
                     // Connection questions and recording notices, over every screen.
                     org.imdtv.iptvtv.recording.PromptHost((application as IptvApp).container.recordings) {
                         if ((app.stack.value.last() as? Screen.Player)?.live == true) app.back()
@@ -382,9 +452,39 @@ class MainActivity : ComponentActivity() {
         takeWatch(intent)
     }
 
+    private var opening = org.imdtv.iptvtv.ui.Opening(play = false)
+    /** The key that skipped the opening logo: its release mustn't reach the screen under it. */
+    private var skipKey = 0
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        val down = event.action == android.view.KeyEvent.ACTION_DOWN
+        // Not volume or media keys, which are system keys too.
+        if (opening.playing && down && (!event.isSystem || event.keyCode == android.view.KeyEvent.KEYCODE_BACK)) {
+            skipKey = event.keyCode
+            opening.end()
+            return true
+        }
+        if (skipKey != 0 && event.keyCode == skipKey) {
+            if (!down) skipKey = 0
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (opening.playing) { if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) opening.end(); return true }
+        return super.dispatchTouchEvent(event)
+    }
+
+    private companion object { /** This process has opened the app before. */ var opened = false }
+
+    /** The last start crashed (#69): only its report is shown, so nothing else may touch the view models. */
+    private var crashScreen = false
+
     override fun onStop() {
         super.onStop()
         (application as IptvApp).container.inFront = false
+        if (crashScreen) return
         // Don't keep streaming (or holding the provider's connection) after the user leaves the app.
         app.player.toBackground()
         (application as IptvApp).container.parental.relock() // "Until the app closes"
@@ -400,14 +500,25 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         (application as IptvApp).container.inFront = true
+        if (crashScreen) return
         applyClock() // the TV's 12/24-hour setting may have changed meanwhile
-        app.player.toForeground()
         // TV boxes keep the app alive for days: check on every return to it, at most once an hour.
         lifecycleScope.launch { (application as IptvApp).container.updater.check() }
         (application as IptvApp).container.sync.onForeground()
+        org.imdtv.iptvtv.work.EpgRefreshWorker.runOverdue(this)
+    }
+
+    /** Not in onStart: the "Open with" list only pauses the app, and cancelling it must bring the channel back (#77). */
+    override fun onResume() {
+        super.onResume()
+        if (crashScreen) return
+        // Multi-Watch's tiles start again by themselves; the main player's stream waits until it closes.
+        if (app.stack.value.last() != Screen.MultiWatch) app.player.toForeground()
     }
 }
 
 /** Open tabs while browsing: the highlight rests this long before its tab shows. */
 private const val MENU_PREVIEW_MS = 350L
 private val MENU_OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
+internal fun isTv(c: android.content.Context) =
+    (c.getSystemService(android.content.Context.UI_MODE_SERVICE) as? android.app.UiModeManager)?.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION

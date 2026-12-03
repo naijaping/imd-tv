@@ -41,8 +41,8 @@ abstract class ProviderDao {
     fun observeAll(): Flow<List<ProviderEntity>> = observeAllRaw().map { l -> l.map { it.opened() } }
     suspend fun all(): List<ProviderEntity> = allRaw().map { it.opened() }
     @Query("SELECT id FROM provider ORDER BY name") abstract suspend fun ids(): List<Long>
-    /** Playlists that can have live TV (not Plex, Jellyfin or Stremio), by name. */
-    @Query("SELECT id FROM provider WHERE type NOT IN ('PLEX', 'JELLYFIN', 'STREMIO') ORDER BY name") abstract suspend fun liveIds(): List<Long>
+    /** Playlists that can have live TV (not Plex, Jellyfin, Emby, Stremio or a network share), by name. */
+    @Query("SELECT id FROM provider WHERE type NOT IN ('PLEX', 'JELLYFIN', 'STREMIO', 'EMBY', 'SMB') ORDER BY name") abstract suspend fun liveIds(): List<Long>
     /** Rows whose login is still plain text (saved before encryption), as stored. */
     suspend fun unsealed(): List<ProviderEntity> = allRaw().filter { !Secrets.isEncrypted(it.url) }
     @Query("UPDATE provider SET nameStrip = :s WHERE id = :id") abstract suspend fun setNameStrip(id: Long, s: String)
@@ -96,6 +96,13 @@ abstract class CategoryDao {
     abstract suspend fun setHiddenForCountries(providerId: Long, countries: List<String>, hidden: Boolean)
     @Query("UPDATE category SET hidden = :hidden WHERE providerId = :providerId AND country IS NULL")
     abstract suspend fun setHiddenForNoCountry(providerId: Long, hidden: Boolean)
+    /** The countries a playlist's categories are from, each with its live channels; hidden = all its categories are. */
+    @Query("""SELECT c.country AS country, COUNT(ch.id) AS channels, MIN(c.hidden) AS hidden FROM category c LEFT JOIN channel ch ON ch.categoryId = c.id
+           WHERE c.providerId = :providerId GROUP BY c.country""")
+    abstract suspend fun countryCounts(providerId: Long): List<CountryCount>
+    /** Countries of every playlist's live categories. */
+    @Query("SELECT DISTINCT country FROM category WHERE kind = 'LIVE' AND country IS NOT NULL AND (:includeHidden OR hidden = 0)")
+    abstract suspend fun liveCountries(includeHidden: Boolean): List<String>
     @Query("SELECT DISTINCT country FROM category WHERE providerId = :providerId")
     abstract suspend fun countries(providerId: Long): List<String?>
 
@@ -111,10 +118,18 @@ abstract class CategoryDao {
     }
 }
 
+/** A guide channel (xmltv id) and the longest archive of the channels it is linked to. */
+data class ArchiveDays(val id: String, val days: Int)
 data class MergeCount(val id: Long, val n: Int)
 
 /** A name to search; [number] is the shown channel number (custom first). */
 data class SearchRow(val id: Long, val name: String, val customName: String?, val number: Int?, val categoryId: Long?)
+
+/** [country] as detectCountry gives it, null = none detected. */
+data class CountryCount(val country: String?, val channels: Int, val hidden: Boolean)
+
+/** A channel for [org.imdtv.iptvtv.data.catalogue.findPopular]; [country] is its category's. */
+data class PopularRow(val id: Long, val name: String, val country: String?)
 
 @Dao
 abstract class ChannelDao {
@@ -136,6 +151,17 @@ abstract class ChannelDao {
     )
     abstract fun observeByCategory(categoryId: Long): Flow<List<ChannelEntity>>
 
+    /** The channels with catch-up, of the categories shown (#75). */
+    @Query("""SELECT ch.* FROM channel ch LEFT JOIN category c ON c.id = ch.categoryId
+              WHERE ch.providerId = :providerId AND ch.archiveDays IS NOT NULL AND ch.hidden = 0 AND ch.mergedInto IS NULL AND coalesce(c.hidden, 0) = 0
+              ORDER BY ch.sortOrder IS NULL, ch.sortOrder, coalesce(ch.customNumber, ch.number) IS NULL, coalesce(ch.customNumber, ch.number), coalesce(ch.customName, ch.name)""")
+    abstract fun observeCatchUp(providerId: Long): Flow<List<ChannelEntity>>
+    @Query("SELECT * FROM channel WHERE providerId = :providerId AND archiveDays IS NOT NULL AND hidden = 0 AND mergedInto IS NULL")
+    abstract suspend fun withArchive(providerId: Long): List<ChannelEntity>
+    @Query("""SELECT count(*) FROM channel ch LEFT JOIN category c ON c.id = ch.categoryId
+              WHERE ch.providerId = :providerId AND ch.archiveDays IS NOT NULL AND ch.hidden = 0 AND ch.mergedInto IS NULL AND coalesce(c.hidden, 0) = 0""")
+    abstract fun observeCatchUpCount(providerId: Long): Flow<Int>
+
     @Query("SELECT categoryId, count(*) AS n FROM channel WHERE providerId = :providerId AND hidden = 0 AND mergedInto IS NULL GROUP BY categoryId")
     abstract suspend fun counts(providerId: Long): List<CategoryCount>
     @Query("SELECT categoryId, count(*) AS n FROM channel WHERE providerId = :providerId AND hidden = 0 AND mergedInto IS NULL GROUP BY categoryId")
@@ -156,6 +182,14 @@ abstract class ChannelDao {
     )
     abstract suspend fun searchable(providerId: Long): List<SearchRow>
 
+    /** Visible channels in visible (or no) categories, in the playlist's order. */
+    @Query(
+        """SELECT ch.id, ch.name, c.country FROM channel ch LEFT JOIN category c ON c.id = ch.categoryId
+           WHERE ch.providerId = :providerId AND ch.hidden = 0 AND ch.mergedInto IS NULL AND coalesce(c.hidden, 0) = 0
+           ORDER BY c.sortOrder, ch.id"""
+    )
+    abstract suspend fun popularRows(providerId: Long): List<PopularRow>
+
     /** Visible channels whose displayed number is [n]; a custom number comes before a provider number. */
     @Query("""SELECT ch.* FROM channel ch LEFT JOIN category cat ON cat.id = ch.categoryId
               WHERE ch.providerId = :providerId AND ch.hidden = 0 AND ch.mergedInto IS NULL AND coalesce(cat.hidden, 0) = 0 AND coalesce(ch.customNumber, ch.number) = :n
@@ -171,7 +205,7 @@ abstract class ChannelDao {
     @Update abstract suspend fun update(c: ChannelEntity)
     @Query("UPDATE channel SET builtinLogo = :path WHERE id = :id") abstract suspend fun setBuiltinLogo(id: Long, path: String?)
     @Query("""SELECT ch.* FROM channel ch JOIN epg_link l ON l.channelId = ch.id LEFT JOIN category cat ON cat.id = ch.categoryId
-              WHERE ch.providerId = :p AND ch.hidden = 0 AND ch.mergedInto IS NULL AND (cat.hidden IS NULL OR cat.hidden = 0)""")
+              WHERE ch.providerId = :p AND ch.hidden = 0 AND ch.mergedInto IS NULL AND (cat.hidden IS NULL OR cat.hidden = 0) AND l.xmltvId != ''""")
     abstract suspend fun withGuide(p: Long): List<ChannelEntity>
     @Query("UPDATE channel SET customLogo = :logo WHERE id = :id") abstract suspend fun setCustomLogo(id: Long, logo: String?)
     @Query("SELECT customLogo FROM channel WHERE customLogo IS NOT NULL") abstract suspend fun customLogos(): List<String>
@@ -389,6 +423,25 @@ abstract class ProgrammeDao {
            WHERE o.sourceId = :sourceId AND o.gen = :oldGen AND o.stop >= :from AND o.stop <= n.first"""
     )
     abstract fun carryEarlierBlocking(sourceId: Long, oldGen: Int, newGen: Int, from: Long)
+    /** Catch-up search (#75): programmes over by [now], newest first. */
+    @Query(
+        """SELECT * FROM programme WHERE epgChannelKey IN (:keys) AND stop > :from AND stop <= :now AND title LIKE :pattern ESCAPE '\'
+           AND gen = (SELECT gen FROM epg_source WHERE id = programme.sourceId) ORDER BY start DESC LIMIT :limit"""
+    )
+    abstract suspend fun searchPast(keys: List<String>, from: Long, now: Long, pattern: String, limit: Int): List<ProgrammeEntity>
+
+    /** SportsHub: as [search], but the title or the description may hold [pattern]. */
+    @Query(
+        """SELECT * FROM programme WHERE epgChannelKey IN (:keys) AND start BETWEEN :from AND :until AND stop > :now
+           AND (title LIKE :pattern ESCAPE '\' OR "desc" LIKE :pattern ESCAPE '\')
+           AND gen = (SELECT gen FROM epg_source WHERE id = programme.sourceId) ORDER BY start LIMIT :limit"""
+    )
+    abstract suspend fun searchWithDesc(keys: List<String>, now: Long, pattern: String, limit: Int, from: Long, until: Long): List<ProgrammeEntity>
+
+    /** What each of [keys] says is on at [now] ("Use guide from…"). */
+    @Query("""SELECT * FROM programme WHERE epgChannelKey IN (:keys) AND start <= :now AND stop > :now
+           AND gen = (SELECT gen FROM epg_source WHERE id = programme.sourceId)""")
+    abstract suspend fun onNow(keys: List<String>, now: Long): List<ProgrammeEntity>
 
     @Insert abstract suspend fun insertAll(list: List<ProgrammeEntity>)
     /** For use inside [androidx.room.RoomDatabase.runInTransaction] on a background thread. */
@@ -414,6 +467,10 @@ interface EpgDao {
     /** Any guide data for the playlist at all (else its first guide download is due). */
     @Query("SELECT EXISTS(SELECT 1 FROM programme WHERE sourceId IN (SELECT id FROM epg_source WHERE providerId = :providerId))")
     suspend fun hasProgrammes(providerId: Long): Boolean
+    @Query("""SELECT l.xmltvId AS id, MAX(ch.archiveDays) AS days FROM epg_link l JOIN channel ch ON ch.id = l.channelId
+              WHERE l.sourceId = :sourceId AND ch.archiveDays IS NOT NULL GROUP BY l.xmltvId""")
+    suspend fun archiveDays(sourceId: Long): List<ArchiveDays>
+
     @Insert suspend fun insertSource(s: EpgSourceEntity): Long
     @Update suspend fun updateSource(s: EpgSourceEntity)
     @Query("SELECT * FROM epg_source WHERE providerId = :providerId ORDER BY priority")
@@ -424,6 +481,7 @@ interface EpgDao {
     @Query("DELETE FROM epg_source WHERE id = :id") suspend fun deleteSource(id: Long)
     @Query("DELETE FROM epg_link WHERE sourceId = :sourceId") suspend fun deleteLinksForSource(sourceId: Long)
     @Query("UPDATE epg_source SET name = :name WHERE id = :id") suspend fun renameSource(id: Long, name: String?)
+    @Query("UPDATE epg_source SET offsetMinutes = :minutes WHERE providerId = :providerId") suspend fun setOffsetAll(providerId: Long, minutes: Int)
     @Query("UPDATE epg_source SET offsetMinutes = :minutes WHERE id = :id") suspend fun setOffset(id: Long, minutes: Int)
     @Query("UPDATE epg_source SET url = :url WHERE id = :id") suspend fun setUrl(id: Long, url: String)
 
@@ -439,6 +497,8 @@ interface EpgDao {
     suspend fun links(providerId: Long): List<EpgLinkEntity>
     @Query("SELECT * FROM epg_link WHERE channelId = :channelId") suspend fun link(channelId: Long): EpgLinkEntity?
     @Query("DELETE FROM epg_link WHERE channelId = :id") suspend fun deleteLink(id: Long)
+    @Query("DELETE FROM epg_link WHERE manual = 1 AND channelId IN (SELECT id FROM channel WHERE providerId = :providerId)")
+    suspend fun deleteManualLinks(providerId: Long)
     @Query("SELECT * FROM epg_link WHERE channelId IN (:ids)") suspend fun linksFor(ids: List<Long>): List<EpgLinkEntity>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertLinks(list: List<EpgLinkEntity>)
     /** Copies each channel's linked guide icon to channel.epgLogo; only changed rows are written. */
@@ -508,6 +568,7 @@ abstract class ProgressDao {
 @Dao
 abstract class FavouriteDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) abstract suspend fun add(f: FavouriteEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) abstract suspend fun addAll(f: List<FavouriteEntity>)
     @Query("DELETE FROM favourite WHERE providerId = :providerId") abstract suspend fun deleteForProvider(providerId: Long)
     @Query("SELECT * FROM favourite WHERE providerId = :providerId AND kind = :kind ORDER BY sortOrder, addedAt DESC")
     abstract suspend fun list(providerId: Long, kind: Kind): List<FavouriteEntity>

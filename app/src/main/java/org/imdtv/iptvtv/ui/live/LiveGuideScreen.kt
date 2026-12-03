@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.live
 
+import org.imdtv.iptvtv.ui.onTouchTap
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
@@ -52,8 +53,10 @@ import coil.compose.AsyncImage
 import org.imdtv.iptvtv.data.files.BrandLogo
 
 @Composable
-fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen: (ChannelEntity) -> Unit, pingMs: Int? = null) {
+fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen: (ChannelEntity) -> Unit, pingMs: Int? = null,
+                    menuFocus: androidx.compose.ui.focus.FocusRequester = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }) {
     val state = rememberGuideState(vm)
+    androidx.compose.runtime.LaunchedEffect(vm.openRail) { if (vm.openRail) { vm.openRail = false; state.railOpen = true } }
     val rail by vm.rail.collectAsState()
     val entry by vm.entry.collectAsState()
     val updating by vm.guideUpdating.collectAsState()
@@ -86,7 +89,8 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
             Text(stringResource(R.string.live_all_hidden), fontSize = 16.sp,
                 color = Color.White, modifier = Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 380.dp))
         }
-        Row(Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = gridTop - 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Touch: a tap on the "◀ category" line opens the rail (a remote presses Left).
+        Row(Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = gridTop - 18.dp).onTouchTap { state.railOpen = true }, verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "◀ ${entry?.titleText().orEmpty()}", fontSize = 11.sp, color = Color.White, maxLines = 1,
                 modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(colors.cellDim).padding(horizontal = 7.dp, vertical = 2.dp),
@@ -101,8 +105,8 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
         // The grid runs off the right edge and stops 12dp above the bottom, so the last row's border shows; GuideGrid splits it into 5–9 whole rows.
         val grid = GLASS_GRID.copy(gap = if (rows > 5) 2.dp else 4.dp)
         GuideGrid(vm, state, grid, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = rows,
-            modifier = Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = gridTop, bottom = 12.dp).fillMaxSize()) // no backdrop patch on the grid: the performance gate (ledger)
-        if (state.railOpen) CategoryRail(vm, state)
+            modifier = Modifier.backOpensRail(vm, state).padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = gridTop, bottom = 12.dp).fillMaxSize()) // no backdrop patch on the grid: the performance gate (ledger)
+        if (state.railOpen) CategoryRail(vm, state, menuFocus)
         GuideMenus(vm, state)
     }
 }

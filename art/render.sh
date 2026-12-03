@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 printf '<?xml version="1.0"?><fontconfig><dir>%s</dir><cachedir>%s</cachedir></fontconfig>\n' "$PWD/app/src/main/res/font" "$T" > "$T/fonts.conf"
 r() { FONTCONFIG_FILE="$T/fonts.conf" rsvg-convert -w "$2" -h "$3" "art/$1.svg" -o "$4"; }
+for l in box stand tv imd; do r opening/$l 800 680 app/src/main/res/drawable-nodpi/opening_$l.png; done  # ui/OpeningLogo.kt (upstream's opening animation)
 mkdir -p site/img
 r mark 320 272 site/img/logo.png
 r launcher 64 64 site/favicon.png

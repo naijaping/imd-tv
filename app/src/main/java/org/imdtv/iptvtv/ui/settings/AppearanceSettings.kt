@@ -46,6 +46,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import org.imdtv.iptvtv.data.settings.AppSettings
@@ -74,6 +76,14 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
     SwitchRow(stringResource(R.string.set_d_dim_menu), stringResource(R.string.set_d_dim_menu_expl), s.dimTopMenu) { on -> vm.update { it.copy(dimTopMenu = on) } }
     if (s.dimTopMenu) ChoiceRow(stringResource(R.string.set_d_dim_level), stringResource(R.string.set_d_dim_level_expl), MenuDim.entries, s.menuDim, { stringResource(it.labelRes) },
         default = AppSettings().menuDim) { d -> vm.update { it.copy(menuDim = d) } }
+    // Not an AppSettings value: Android (13+) or AppLanguage keeps it, and the screen restarts in the new language.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val activity = remember(ctx) { generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().first() }
+    ChoiceRow(stringResource(R.string.set_b_language), stringResource(R.string.set_b_language_expl), listOf("") + org.imdtv.iptvtv.ui.AppLanguage.TAGS,
+        remember(activity) { org.imdtv.iptvtv.ui.AppLanguage.get(activity).substringBefore('-').substringBefore(',') },
+        { if (it.isEmpty()) stringResource(R.string.set_b_system_default) else org.imdtv.iptvtv.ui.AppLanguage.nativeName(it) }, default = "") { tag ->
+        org.imdtv.iptvtv.ui.AppLanguage.set(activity, tag)
+    }
     val dt = ChannelPage.DATE_TIME
     SettingRow(stringResource(dt.titleRes), stringResource(dt.explanationRes), "›", Modifier.focusRequester(openers.getValue(dt))) { onOpen(dt) }
     var confirmReset by remember { mutableStateOf(false) }
@@ -101,7 +111,9 @@ fun AppearanceLiveRows(vm: SettingsViewModel, first: FocusRequester) {
     SwitchRow(stringResource(R.string.set_a_live_indicator), stringResource(R.string.set_a_live_indicator_expl), s.showLiveIndicator, if (s.glass()) Modifier else f) { on -> vm.update { it.copy(showLiveIndicator = on) } }
     SwitchRow(stringResource(R.string.set_d_hero_progress), stringResource(R.string.set_d_hero_progress_expl), s.heroProgress) { on -> vm.update { it.copy(heroProgress = on) } }
     SwitchRow(stringResource(R.string.set_a_multi_line), stringResource(R.string.set_a_multi_line_expl), s.multiLineGuide) { on -> vm.update { it.copy(multiLineGuide = on) } }
+    SwitchRow(stringResource(R.string.set_a_mark_playing), stringResource(R.string.set_a_mark_playing_expl), s.markPlaying) { on -> vm.update { it.copy(markPlaying = on) } }
     ChoiceRow(stringResource(R.string.set_a_title_size), stringResource(R.string.set_a_title_size_live_expl), TitleSize.entries, s.titleSize, { stringResource(it.labelRes) }, default = AppSettings().titleSize, onPick = { v -> vm.update { it.copy(titleSize = v) } })
+    ChoiceRow(stringResource(R.string.set_a_logo_size), stringResource(R.string.set_a_logo_size_expl), org.imdtv.iptvtv.data.settings.LogoSize.entries, s.logoSize, { stringResource(it.labelRes) }, default = AppSettings().logoSize, onPick = { v -> vm.update { it.copy(logoSize = v) } })
     ChoiceRow(stringResource(R.string.set_a_epg_text_size), stringResource(R.string.set_a_epg_text_size_expl), org.imdtv.iptvtv.data.settings.EpgTextSize.entries, s.epgTextSize, { stringResource(it.labelRes) }, default = AppSettings().epgTextSize, onPick = { v -> vm.update { it.copy(epgTextSize = v) } })
     SwitchRow(stringResource(R.string.set_a_logo_bg), stringResource(R.string.set_a_logo_bg_expl), s.guideLogoBackground) { on -> vm.update { it.copy(guideLogoBackground = on) } }
     ChoiceRow(stringResource(R.string.set_a_corners), stringResource(R.string.set_a_corners_expl), org.imdtv.iptvtv.data.settings.CardCorners.entries, s.cardCorners, { stringResource(it.labelRes) }, default = AppSettings().cardCorners, onPick = { v -> vm.update { it.copy(cardCorners = v) } })

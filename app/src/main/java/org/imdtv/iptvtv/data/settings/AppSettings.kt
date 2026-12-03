@@ -104,8 +104,57 @@ enum class EpgTextSize(@StringRes val labelRes: Int, val scale: Float) {
     XLARGE(R.string.set_a_size_xlarge, 1.2f), LARGE(R.string.set_a_size_large, 1.1f), MEDIUM(R.string.set_a_size_medium, 1f), SMALL(R.string.set_a_size_small, .88f)
 }
 
+/** Channel logo in the guide header and the info overlay (Appearance › Live TV, #80). */
+enum class LogoSize(@StringRes val labelRes: Int, val scale: Float) { MEDIUM(R.string.set_a_size_medium, 1f), LARGE(R.string.set_a_size_large, 1.35f), XLARGE(R.string.set_a_size_xlarge, 1.8f) }
+
 /** Settings › Channels › Channel display: what the TV guide's channel column shows. */
 enum class GuideChannelDisplay(@StringRes val labelRes: Int) { NAME(R.string.set_a_guide_display_name), LOGO(R.string.set_a_guide_display_logo), BOTH(R.string.set_a_guide_display_both) }
+
+/** An arrow key while live TV plays full screen (#21). */
+enum class Dpad { UP, DOWN, LEFT, RIGHT }
+
+/** What an arrow does full screen; DEFAULT = what Change channel with / View Previous Channel With set. */
+enum class DpadAction(@StringRes val labelRes: Int) {
+    DEFAULT(R.string.set_b_dpad_default),
+    /** Saved before 26 Nov: direction from the arrow; [dpadAction] turns them into the named ones below. Not offered. */
+    CHANNEL(R.string.set_b_dpad_channel), PREVIOUS(R.string.set_b_dpad_previous),
+    CHANNEL_PREV(R.string.set_b_dpad_channel_prev), CHANNEL_NEXT(R.string.set_b_dpad_channel_next),
+    WATCHED_BACK(R.string.set_b_dpad_watched_back), WATCHED_FORWARD(R.string.set_b_dpad_watched_forward),
+    GUIDE(R.string.live_tv_guide), CATEGORIES(R.string.set_a_page_categories), INFO(R.string.set_b_dpad_info),
+    SETTINGS(R.string.set_b_settings), MULTI_WATCH(R.string.multi_add), NOTHING(R.string.set_b_dpad_nothing),
+}
+
+/** "LEFT=GUIDE,UP=INFO" → the arrows set; unknown names are skipped, so an old or hand-edited value can't break the keys. */
+fun parseDpadKeys(s: String): Map<Dpad, DpadAction> = s.split(',').mapNotNull { kv ->
+    val k = Dpad.entries.find { it.name == kv.substringBefore('=') } ?: return@mapNotNull null
+    val a = DpadAction.entries.find { it.name == kv.substringAfter('=', "") } ?: return@mapNotNull null
+    k to a
+}.toMap()
+
+fun Map<Dpad, DpadAction>.encodeDpadKeys() = filterValues { it != DpadAction.DEFAULT }.entries.joinToString(",") { "${it.key.name}=${it.value.name}" }
+
+/** [key]'s action; DEFAULT becomes CHANNEL on the change-channel pair and PREVIOUS on the other, as before #21. */
+fun dpadAction(key: Dpad, zapLeftRight: Boolean, custom: Map<Dpad, DpadAction>): DpadAction =
+    when (val a = custom[key]?.takeIf { it != DpadAction.DEFAULT } ?: if ((key == Dpad.LEFT || key == Dpad.RIGHT) == zapLeftRight) DpadAction.CHANNEL else DpadAction.PREVIOUS) {
+        // Up/Left went down the list (and forward through watched channels); Down/Right up it (and back).
+        DpadAction.CHANNEL -> if (key.delta < 0) DpadAction.CHANNEL_PREV else DpadAction.CHANNEL_NEXT
+        DpadAction.PREVIOUS -> if (key.delta < 0) DpadAction.WATCHED_FORWARD else DpadAction.WATCHED_BACK
+        else -> a
+    }
+
+/** The choices offered for an arrow (the old direction-less ones are left out). */
+val DPAD_CHOICES = DpadAction.entries - DpadAction.DEFAULT - DpadAction.CHANNEL - DpadAction.PREVIOUS
+
+/** -1 for Up and Left, 1 for Down and Right (the zap and previous-channel step). */
+val Dpad.delta get() = if (this == Dpad.UP || this == Dpad.LEFT) -1 else 1
+
+/** A channel's key for [AppSettings.channelAudioDelays]: its playlist and its id there (kept across playlist updates). */
+fun channelDelayKey(providerId: Long, remoteId: String) = "$providerId:$remoteId"
+/** "key=ms" lines (M3U ids are links, which may hold "=" or ";" but never a line break). */
+fun parseChannelDelays(s: String): Map<String, Int> = s.lines().mapNotNull { l ->
+    l.substringBeforeLast('=', "").takeIf { it.isNotEmpty() }?.let { k -> l.substringAfterLast('=').toIntOrNull()?.let { k to it } }
+}.toMap()
+fun Map<String, Int>.encodeChannelDelays() = entries.joinToString("\n") { "${it.key}=${it.value}" }
 
 /** Settings › Movies & Series › Sort by: one order for every movie and series list (issue #11). */
 enum class VodSort(@StringRes val labelRes: Int) { PLAYLIST(R.string.set_b_vod_sort_playlist), AZ(R.string.set_b_vod_sort_az), ADDED(R.string.set_b_vod_sort_added) }
@@ -125,6 +174,8 @@ data class AppSettings(
     val lastLiveChannelId: Long? = null,
     val matchTvLanguage: Boolean = false,
     val logoOrder: List<LogoKind> = DEFAULT_LOGO_ORDER,
+    /** Open-source logos' countries (tv-logos folders, data.logos.LOGO_FOLDERS); null = Automatic. */
+    val logoCountries: Set<String>? = null,
     val guideOrder: List<GuideKind> = DEFAULT_GUIDE_ORDER,
     val borrowSiblingGuide: Boolean = true,
     val hideHeaderChannels: Boolean = false,
@@ -161,10 +212,24 @@ data class AppSettings(
     val showPing: Boolean = false,
     /** The "Recently watched" category in the TV guide. */
     val showRecent: Boolean = true,
-    /** Channel rows the Celestial Glass guide shows: one of [guideRowChoices] for the header size. */
+    /** Holding Up/Down in a category rail jumps to the top/bottom or the next playlist (#35); off = it scrolls row by row. */
+    val railHoldJump: Boolean = true,
+    /** Channel rows the Celestial/Liquid Glass guide shows: one of [guideRowChoices] for the header size. */
     val guideRows: Int = 5,
     /** Channel names and programme titles may wrap onto 2 lines in the guide grid. */
     val multiLineGuide: Boolean = false,
+    /** Twice the guide's channel column, and the channel name beside the header logo (#20). */
+    val wideGuideNames: Boolean = false,
+    /** #57: ▶ before the playing channel's name in the guide. */
+    val markPlaying: Boolean = false,
+    /** Series: the next episode starts when one ends (#71); the Next episode button counts down to it. */
+    val autoplayNext: Boolean = true,
+    /** Live pause (#79): minutes of the channel watched kept on disk; 0 = off. */
+    val timeshiftMinutes: Int = 0,
+    /** Multi-Watch as picture in picture (#81); off = tiles. */
+    val multiPip: Boolean = false,
+    /** Movies and series open in another video player app (#77). */
+    val externalPlayer: Boolean = false,
     /** Movies and series start with subtitles in [subtitleLanguage] when the file has that language. */
     val subtitlesOn: Boolean = false,
     /** ISO 639-1 code; null = the TV's language. */
@@ -186,8 +251,12 @@ data class AppSettings(
     val smbPassword: String = "",
     /** Live full screen: Left/Right zaps (Left = previous) instead of Up/Down. */
     val zapLeftRight: Boolean = false,
+    /** Arrow actions full screen (#21), as [encodeDpadKeys] writes them; "" = every arrow DEFAULT. */
+    val dpadKeys: String = "",
     /** Back in the live TV guide opens the playing channel full screen instead of going to the menu. */
     val backToFullScreen: Boolean = false,
+    /** Back in a guide with a category rail opens the rail; Back there goes on to the menu (#31). Only while [backToFullScreen] is off. */
+    val backToCategories: Boolean = false,
     /** Holding Back in the live TV guide does what a tap doesn't (full screen or the menu). */
     val holdBackOther: Boolean = true,
     /** Minutes without a key press in the live TV guide before the playing channel goes full screen; 0 = never. */
@@ -215,6 +284,7 @@ data class AppSettings(
     val topMenuPreview: Boolean = true,
     /** Appearance › Live TV › Channel logo background: the grey box behind the TV guide header's logo. */
     val guideLogoBackground: Boolean = true,
+    val logoSize: LogoSize = LogoSize.MEDIUM,
     val guideDisplay: GuideChannelDisplay = GuideChannelDisplay.NAME,
     val vodSort: VodSort = VodSort.PLAYLIST,
     /** Parental controls (App behaviour); [parentalPin] and [parentalWord] are hashes (Pin.hash), never the PIN itself. */
@@ -246,6 +316,28 @@ data class AppSettings(
     val guidesOff: Set<String> = emptySet(),
     /** Settings › Playlists › Update playlists every: each playlist (media servers too) is synced again once this old. */
     val playlistUpdateHours: Int = 24,
+    /** SportsHub (#26): its tab after Recordings; nothing is fetched until the screen opens. */
+    val sportsTab: Boolean = true,
+    /** Sport keys (data.sports.Sport.key) Change sport cycles through. */
+    val sports: Set<String> = org.imdtv.iptvtv.data.sports.Sport.entries.map { it.key }.toSet(),
+    /** The sport SportsHub shows. */
+    val sportsSport: String = "soccer",
+    /** Followed leagues ("soccer/eng.1") and favourite teams ("soccer:362:Aston Villa"). */
+    val sportsLeagues: Set<String> = emptySet(),
+    val sportsTeams: Set<String> = emptySet(),
+    val sportsPreviewFade: Boolean = true,
+    /** A favourite team's finished game stays in the favourites box (off: it moves to the league list). */
+    val sportsTeamResults: Boolean = false,
+    /** A SportsHub card in focus for a moment switches the preview to its game; off: only the card menu's Preview does. */
+    val sportsFocusPreview: Boolean = true,
+    /** #52 Audio sync, -1000..1000 ms in 50 ms steps; + = sound later. */
+    val audioDelayMs: Int = 0,
+    /** Audio sync per live channel, overriding [audioDelayMs]: see [parseChannelDelays]. */
+    val channelAudioDelays: String = "",
+    /** #53 Buffer before playing, seconds; 0 = default. */
+    val bufferSeconds: Int = 0,
+    /** The custom category or Favourites [lastLiveChannelId] was played from (#63); null = its own category. */
+    val lastLiveEntryKey: String? = null,
 ) {
     /** The per-theme appearance: colour, mode, guide rows, header size, preview fade. */
     fun look() = listOf(themeColour.name, themeDark, guideRows, headerSize.name, previewFade).joinToString(";")
@@ -275,10 +367,10 @@ data class AppSettings(
     /** Appearance › Reset: every Appearance setting (all themes' looks too) back to its default. */
     fun resetAppearance() = AppSettings().let { d ->
         copy(theme = d.theme, themeColour = d.themeColour, themeDark = d.themeDark, guideRows = d.guideRows, headerSize = d.headerSize,
-            previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, showDateTime = d.showDateTime,
+            previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, wideGuideNames = d.wideGuideNames, markPlaying = d.markPlaying, showDateTime = d.showDateTime,
             showDate = d.showDate, datePlace = d.datePlace, clockFollowsDevice = d.clockFollowsDevice, dimTopMenu = d.dimTopMenu, menuDim = d.menuDim,
             heroProgress = d.heroProgress, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, cardCorners = d.cardCorners, guideLogoBackground = d.guideLogoBackground,
-            showLiveIndicator = d.showLiveIndicator, heroLogoScale = d.heroLogoScale, heroTitleScale = d.heroTitleScale, brandLogoScale = d.brandLogoScale)
+            logoSize = d.logoSize, showLiveIndicator = d.showLiveIndicator, heroLogoScale = d.heroLogoScale, heroTitleScale = d.heroTitleScale, brandLogoScale = d.brandLogoScale)
     }
 
     fun clamped() = copy(

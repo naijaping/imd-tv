@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui
 
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -38,6 +40,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.tv.material3.Text
 
 /** A small D-pad menu in a dialog; Back dismisses it. Picking an item does not dismiss by itself. */
@@ -58,15 +62,21 @@ fun ContextMenu(title: String, items: List<Pair<String, () -> Unit>>, focusIndex
     }
 }
 
+/**
+ * Where menus open: null = a centred dialog; else a popup whose bottom-left corner is this far from the screen's
+ * (the live overlay's settings button, #28). Prompts stay dialogs: a text field's keyboard belongs to a dialog window.
+ */
+val LocalMenuAnchor = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.ui.unit.IntOffset?> { null }
+
 /** A one-field prompt (rename, new category). Save passes the trimmed text, which may be empty. */
 @Composable
 fun TextPrompt(title: String, initial: String, hint: String, onSave: (String) -> Unit, keyboard: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text, secret: Boolean = false, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(initial) }
-    MenuFrame(title, onDismiss) { first ->
+    androidx.compose.runtime.CompositionLocalProvider(LocalMenuAnchor provides null) { MenuFrame(title, onDismiss) { first ->
         Field(hint, text, keyboard, secret, modifier = Modifier.focusRequester(first)) { text = it }
         MenuItem(stringResource(R.string.live_save), Modifier) { onSave(text.trim()) }
         MenuItem(stringResource(R.string.live_cancel), Modifier, onClick = onDismiss)
-    }
+    } }
 }
 
 private val OK_KEYS = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
@@ -79,12 +89,16 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, radius: androidx.co
     // A long OK opens this menu while the button is still down: its repeats and release must not pick an item.
     // OK counts only from the first fresh press after opening.
     var armed by remember { mutableStateOf(false) }
-    Dialog(onDismissRequest = onDismiss) {
+    val anchor = LocalMenuAnchor.current
+    val body = @Composable {
         Column(
             Modifier.onPreviewKeyEvent { e ->
                 if (armed || e.key !in OK_KEYS) return@onPreviewKeyEvent false
                 if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) { armed = true; false } else true
-            }.width(420.dp).clip(RoundedCornerShape(radius)).background(Color(0xF2101A3A)).padding(20.dp)
+            }.width(420.dp)
+                // A popup isn't kept on screen as a dialog is: a long list (catch-up) scrolls below the screen's top.
+                .then(if (anchor != null) Modifier.heightIn(max = 540.dp - with(androidx.compose.ui.platform.LocalDensity.current) { (-anchor.y).toDp() } - 24.dp) else Modifier)
+                .clip(RoundedCornerShape(radius)).background(Color(0xF2101A3A)).padding(20.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(2.dp), // compact: the channel menu's 13 items fit a 1080p screen unscrolled
         ) {
@@ -93,16 +107,27 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, radius: androidx.co
             content(first)
         }
     }
+    if (anchor == null) Dialog(onDismissRequest = onDismiss) { body() }
+    else Popup(Alignment.BottomStart, anchor, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) { body() }
 }
 
 @Composable
-internal fun MenuItem(label: String, modifier: Modifier, enabled: Boolean = true, more: Boolean = false, radius: androidx.compose.ui.unit.Dp = 8.dp, onClick: () -> Unit) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+internal fun MenuItem(label: String, modifier: Modifier, enabled: Boolean = true, more: Boolean = false, /** A second, smaller line. */ note: String? = null,
+                      radius: androidx.compose.ui.unit.Dp = 8.dp, onClick: () -> Unit) {
     // Disabled: still focusable so it reads as unavailable, greyed, OK does nothing.
     FocusBox(onClick = { if (enabled) onClick() }, modifier = modifier) { f ->
         val fg = if (!enabled) Color(0x80FFFFFF).let { if (f) Color(0x99000000) else it } else if (f) Color.Black else Color.White
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(radius)).background(if (f) Color.White else Color.Transparent)
+        // The menu's first focus lands before the dialog has its size, so a current choice far down a long list (Audio sync)
+        // stayed below the edge: scroll to it once laid out.
+        val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+        if (f) LaunchedEffect(Unit) { withFrameNanos { }; bring.bringIntoView() }
+        Row(Modifier.fillMaxWidth().bringIntoViewRequester(bring).clip(RoundedCornerShape(radius)).background(if (f) Color.White else Color.Transparent)
             .padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, fontSize = 15.sp, color = fg, modifier = Modifier.weight(1f))
+            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                Text(label, fontSize = 15.sp, color = fg)
+                if (note != null) Text(note, fontSize = 12.sp, color = fg.copy(alpha = .7f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
             if (more) Text("›", fontSize = 18.sp, color = fg, modifier = Modifier.padding(start = 12.dp))
         }
     }

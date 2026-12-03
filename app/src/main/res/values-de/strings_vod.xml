@@ -51,6 +51,7 @@
     <string name="vod_btn_resume_from">"▶  Fortsetzen ab %1$s"</string>
     <string name="vod_btn_from_start">"↺  Von vorn"</string>
     <string name="vod_btn_play">"▶  Abspielen"</string>
+    <string name="vod_btn_choose_source">Quelle wählen</string>
     <string name="vod_btn_favourited">"★  Favorit"</string>
     <string name="vod_btn_favourite">"☆  Favorit"</string>
     <string name="vod_btn_watched">"✓  Gesehen"</string>
@@ -178,4 +179,7 @@
     <string name="vod_search_no_programmes">Keine Sendungen gefunden</string>
     <string name="vod_search_on_now">Läuft jetzt</string>
     <string name="vod_stremio_no_stream">Kein abspielbarer Stream: Die Add-ons dieses Titels bieten nur Torrents oder nichts an</string>
+    <string name="vod_external_none">Keine App auf diesem Gerät kann das abspielen</string>
+    <string name="vod_skip_intro">Intro überspringen</string>
+    <string name="vod_next_episode">Nächste Folge</string>
 </resources>

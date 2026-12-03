@@ -93,6 +93,8 @@
     <string name="set_a_title_size">Textgröße</string>
     <string name="set_a_multi_line">Mehrzeilige Namen</string>
     <string name="set_a_multi_line_expl">Sendernamen und Sendungstitel im Programm auf 2 Zeilen umbrechen. In Celestial Glass braucht das höhere Zeilen: 5 Sender im Programm (oder 6 in Celestial Glass)</string>
+    <string name="set_a_wide_names">Breite Sendernamen</string>
+    <string name="set_a_wide_names_expl">Doppelt so viel Platz für Sendernamen im Programm, weniger für die Sendungen. Celestial Glass und Liquid Glass zeigen den Sendernamen oben auch neben dem Logo</string>
     <string name="set_a_reset_appearance">Darstellung zurücksetzen</string>
     <string name="set_a_reset_appearance_confirm">OK erneut drücken, um alle Darstellungseinstellungen zurückzusetzen</string>
     <string name="set_a_reset_appearance_expl">Design, Farben, Programmlayout und Uhr auf Standard</string>
@@ -160,6 +162,7 @@
     <string name="set_a_past_days_keep_expl">Tage vergangener Sendungen, die bei jeder Aktualisierung gespeichert werden</string>
     <string name="set_a_add_source">Quelle hinzufügen</string>
     <string name="set_a_add_source_expl">XMLTV-Programm-URL einfügen oder eingeben</string>
+    <string name="set_a_phone_epg_done">Gesendet. Die Programmquelle ist jetzt auf dem Fernseher hinzugefügt.</string>
     <string name="set_a_use_source">%1$s verwenden</string>
     <string name="set_a_use_source_expl">Aus behält sie in der Liste, lädt oder nutzt sie aber nie</string>
     <string name="set_a_rename">Umbenennen</string>
@@ -174,6 +177,8 @@
     <string name="set_a_channel_numbers_expl">Nummer neben dem Sendernamen anzeigen</string>
     <string name="set_a_recently_watched">Zuletzt gesehen</string>
     <string name="set_a_recently_watched_expl">Kategorie „Zuletzt gesehen“ im TV-Programm anzeigen</string>
+    <string name="set_a_rail_hold_jump">Zum Springen halten</string>
+    <string name="set_a_rail_hold_jump_expl">Halten von Hoch oder Runter in der Kategorienliste springt zum Anfang, zum Ende oder zur nächsten Playlist. Aus: Es wird eine Zeile nach der anderen gescrollt</string>
     <string name="set_a_matching_logos">Open-Source-Logos werden deinen Sendern zugeordnet…</string>
     <string name="set_a_my_logo_pack">Mein Logopaket</string>
     <string name="set_a_show_all">Alle einblenden</string>
@@ -269,7 +274,7 @@
         <item quantity="other">%d Serien · OK zum Ein-/Ausblenden · OK halten zum Verschieben</item>
     </plurals>
     <string name="set_a_page_app">App</string>
-    <string name="set_a_page_app_expl">Design, Farben, Datum und Uhrzeit</string>
+    <string name="set_a_page_app_expl">Design, Farben, Sprache, Datum und Uhrzeit</string>
     <string name="set_a_page_live_tv_expl">Programmzeilen, Kopfzeile und Titel</string>
     <string name="set_a_page_vod_expl">Zeilen und Titel</string>
     <string name="set_a_title_size_live_expl">Größe von Sendernamen und Sendungstiteln</string>
@@ -318,4 +323,15 @@
     <string name="set_a_corners_rounded">Abgerundet</string>
     <string name="set_a_logo_bg">Hintergrund des Senderlogos</string>
     <string name="set_a_logo_bg_expl">Der graue Kasten hinter dem Senderlogo im TV-Guide-Kopf</string>
+    <string name="set_a_mark_playing">Laufenden Sender markieren</string>
+    <string name="set_a_mark_playing_expl">Ein ▶ vor dem Namen des laufenden Senders, damit Sie ihn nach dem Blättern im Programmführer wiederfinden</string>
+    <string name="set_a_account">Konto</string>
+    <string name="set_a_account_unavailable">Der Anbieter hat nicht geantwortet. OK versucht es erneut.</string>
+    <string name="set_a_account_expires">Läuft ab am %1$s</string>
+    <string name="set_a_account_no_expiry">Kein Ablaufdatum</string>
+    <string name="set_a_account_connections">%1$d von %2$d Verbindungen in Benutzung</string>
+    <string name="set_a_time_offset_all">Zeitversatz: alle Programmführer</string>
+    <string name="set_a_time_offset_all_expl">Setzt alle Quellen unten auf denselben Versatz. Ein Sender mit eigenem Versatz behält ihn</string>
+    <string name="set_a_logo_size">Senderlogo-Größe</string>
+    <string name="set_a_logo_size_expl">Logo im Kopf des Programms und in der Vollbild-Info. Ein mittlerer Kopf zeigt jede Größe etwas kleiner, ein kleiner bleibt bei Mittel</string>
 </resources>

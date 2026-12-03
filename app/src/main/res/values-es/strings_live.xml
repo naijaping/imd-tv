@@ -58,6 +58,11 @@
     <string name="live_menu_record">Grabar</string>
     <string name="live_menu_record_later">Grabar un programa posterior</string>
     <string name="live_menu_record_now">Grabar ahora</string>
+    <string name="live_menu_remind">Recordármelo</string>
+    <string name="live_menu_cancel_reminder">Cancelar recordatorio</string>
+    <string name="live_reminder_title">Recordatorio</string>
+    <string name="live_reminder_body">%1$s empieza a las %2$s en %3$s</string>
+    <string name="live_reminder_dismiss">Descartar</string>
     <string name="live_menu_record_on">Grabar en %1$s</string>
     <string name="live_menu_remove_from_group">Quitar de %1$s</string>
     <string name="live_menu_rename">Renombrar</string>
@@ -76,6 +81,7 @@
     <string name="live_overlay_restart">Reiniciar</string>
     <string name="live_overlay_settings">Ajustes</string>
     <string name="live_picker_automatic">Usar guía automática</string>
+    <string name="live_picker_remove_guide">Quitar guía</string>
     <string name="live_picker_none_match">Ningún canal con guía coincide</string>
     <string name="live_picker_none_same">Ningún canal con el mismo nombre tiene guía — busca uno</string>
     <string name="live_picker_search">Buscar canales</string>
@@ -133,4 +139,24 @@
     <string name="live_offset_current">%1$s  ✓ actual</string>
     <string name="live_offset_current_guide">%1$s  ✓ actual · de la guía</string>
     <string name="live_offset_from_guide">%1$s (de la guía)</string>
+    <string name="live_menu_audio_sync">Sincronización de audio: %1$s</string>
+    <string name="live_menu_audio_sync_settings">Como en Ajustes (%1$s)</string>
+    <!-- #65 Multi-Watch, #69 startup crash -->
+    <string name="multi_add">Añadir a Multi-Watch</string>
+    <string name="multi_remove">Quitar de Multi-Watch</string>
+    <string name="multi_hint">OK en un recuadro › Añadir canal · Atrás para salir</string>
+    <string name="multi_add_channel">Añadir canal</string>
+    <string name="multi_locked">Bloqueado</string>
+    <string name="crash_title">IMD TV se detuvo al iniciarse. Copia los detalles de abajo en una incidencia de GitHub.</string>
+    <string name="crash_copy">Copiar</string>
+    <string name="crash_open_anyway">Abrir de todos modos</string>
+    <string name="live_picker_now">Ahora: %1$s</string>
+    <string name="multi_layout_pip">Diseño: imagen en imagen</string>
+    <string name="multi_layout_grid">Diseño: mosaico</string>
+    <string name="multi_make_main">Poner como imagen principal</string>
+    <string name="live_paused">En pausa</string>
+    <string name="live_shift_pause">Pausa</string>
+    <string name="live_shift_play">Reproducir</string>
+    <string name="live_shift_back">Retroceder</string>
+    <string name="live_shift_forward">Avanzar</string>
 </resources>

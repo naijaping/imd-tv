@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.data.backup
 
+import org.imdtv.iptvtv.data.repo.SyncStage
 import org.imdtv.iptvtv.data.security.Login
 import org.imdtv.iptvtv.data.security.m3uBackupUrl
 import org.imdtv.iptvtv.data.security.m3uLogin
@@ -8,6 +9,7 @@ import org.imdtv.iptvtv.data.security.withLogin
 import androidx.room.withTransaction
 import kotlinx.coroutines.flow.first
 import org.imdtv.iptvtv.data.db.AppDatabase
+import org.imdtv.iptvtv.data.db.EpgLinkEntity
 import org.imdtv.iptvtv.data.db.EpgSourceEntity
 import org.imdtv.iptvtv.data.db.FavouriteEntity
 import org.imdtv.iptvtv.data.db.ORIGIN_PLAYLIST
@@ -20,6 +22,9 @@ import org.imdtv.iptvtv.data.settings.SettingsRepository
 
 /** [applied]/[skipped] count categories, group members and favourites; skipped = remoteId no longer in the playlist. */
 data class RestoreResult(val applied: Int, val skipped: Int)
+
+/** [failed]: playlists not restored, each with why. */
+class BackupResult(val applied: Int, val skipped: Int, val failed: List<String>)
 
 /**
  * [added]: new playlists' ids (they need a guide import); [failed]: playlists that couldn't be downloaded, with why;
@@ -68,7 +73,9 @@ class BackupRepository(
             groups = db.customGroupDao().observe(p.id).first().map { BGroup(it.name, it.sortOrder, db.customGroupDao().memberRemoteIds(it.id), it.placement.name, it.sortBy.name) },
             favourites = favourites, categoryStrip = p.categoryStrip, channelOrder = channelOrder, contentOff = p.contentOff, enabled = p.enabled, channelNumbers = channelNumbers, lockedChannels = chans.filter { it.parentalLock }.map { it.remoteId },
             hiddenChannels = chans.filter { it.hidden }.map { it.remoteId },
-            channelEdits = chans.filter { it.customName != null || it.epgOffsetMinutes != null }.map { BChannelEdit(it.remoteId, it.customName, it.epgOffsetMinutes) },
+            channelEdits = chans.filter { it.customName != null || it.epgOffsetMinutes != null || webLogo(it.customLogo) != null }
+                .map { BChannelEdit(it.remoteId, it.customName, it.epgOffsetMinutes, webLogo(it.customLogo)) },
+            guideLinks = guideLinks(p, own, login, remoteOf),
             merges = chans.filter { !it.mergedAuto }.mapNotNull { c -> c.mergedInto?.let(remoteOf::get)?.let { BMerge(c.remoteId, it) } }, mergeOn = p.mergeOn,
             progress = db.progressDao().all(p.id).let { rows ->
                 val movies = rows.filter { it.kind == Kind.MOVIE }.map { it.itemId }.distinct().chunked(900).flatMap { db.movieDao().byIds(it) }.associate { it.id to it.remoteId }
@@ -79,12 +86,57 @@ class BackupRepository(
         )
     }
 
+    private fun webLogo(logo: String?) = logo?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
+
+    /** Hand-picked guides by source address ("own:N" for the playlist's own); a source whose address holds a login is left out. */
+    private suspend fun guideLinks(p: ProviderEntity, own: List<String>, login: List<String>, remoteOf: Map<Long, String>): List<BGuideLink> {
+        val urls = db.epgDao().sources(p.id).associate { it.id to it.url }
+        return db.epgDao().links(p.id).filter { it.manual }.mapNotNull { l ->
+            val ch = remoteOf[l.channelId] ?: return@mapNotNull null
+            if (l.isNoGuide) return@mapNotNull BGuideLink(ch, "", "")
+            val url = urls[l.sourceId] ?: return@mapNotNull null
+            val i = own.indexOf(url)
+            BGuideLink(ch, if (i >= 0) "own:$i" else url.takeUnless { org.imdtv.iptvtv.data.security.urlHoldsAny(it, login) } ?: return@mapNotNull null, l.xmltvId)
+        }
+    }
+
     /**
      * Finds the playlist by (type, url) or adds it, sets the login and name strip, replaces its own EPG sources,
      * syncs, then applies categories, groups and favourites by remoteId. Throws what the sync throws.
      */
-    suspend fun restorePlaylist(b: BPlaylist, username: String?, password: String?, onProgress: (String) -> Unit): RestoreResult =
-        put(b, username, password, mirror = false, onProgress).second
+    suspend fun restorePlaylist(b: BPlaylist, username: String?, password: String?, onStage: (SyncStage) -> Unit = {}, onProgress: (String) -> Unit): RestoreResult =
+        put(b, username, password, mirror = false, onStage, onProgress).second
+
+    /** Every playlist of [b] (one that needs a login and has none, here or in [logins] by index, is left out), then its settings. One that fails is named by [message]. */
+    suspend fun restore(
+        b: Backup, logins: Map<Int, Pair<String, String>>, hasLogin: (BPlaylist) -> Boolean, message: (Exception) -> String,
+        onPlaylist: (BPlaylist) -> Unit = {}, onStage: (SyncStage) -> Unit = {}, onProgress: (BPlaylist, String) -> Unit = { _, _ -> }, after: suspend (Long) -> Unit = {},
+        /** The login to save from the one typed: Dispatcharr's own login gives the XC login the playlist keeps. */
+        xcLogin: suspend (BPlaylist, Pair<String, String>) -> Pair<String, String> = { _, l -> l },
+    ): BackupResult {
+        var applied = 0
+        var skipped = 0
+        val failed = mutableListOf<String>()
+        b.playlists.forEachIndexed { i, pl ->
+            val login = logins[i]
+            if (needsLogin(pl) && login == null && !hasLogin(pl)) return@forEachIndexed
+            onPlaylist(pl)
+            try {
+                val xc = login?.let { xcLogin(pl, it) }
+                val r = restorePlaylist(pl, xc?.first, xc?.second, onStage) { onProgress(pl, it) }
+                db.providerDao().all().find { it.url == pl.url && it.type.name == pl.type }?.let { after(it.id) }
+                applied += r.applied; skipped += r.skipped
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                failed += "${pl.name} (${message(e)})"
+            }
+        }
+        restoreSettings(b.settings)
+        // The first one added is in use, and may be one the backup has switched off.
+        val all = db.providerDao().all()
+        if (all.find { it.id == providers.activeProviderId.first() }?.enabled == false) all.filter { it.enabled }.minByOrNull { it.type.mediaServer }?.let { providers.setActive(it.id) }
+        return BackupResult(applied, skipped, failed)
+    }
 
     /** The backup plus each playlist's login (M3U: the one in its address), for a sync follower. */
     suspend fun syncSnapshot(): org.imdtv.iptvtv.data.sync.SyncSnapshot {
@@ -105,13 +157,14 @@ class BackupRepository(
      * favourites, groups and channel order are replaced, not merged; playlists [s] lacks are removed. A playlist that
      * can't be downloaded here (e.g. a localhost address) is left out and named in [MirrorResult.failed]; the rest go on.
      */
-    suspend fun mirror(s: org.imdtv.iptvtv.data.sync.SyncSnapshot, onProgress: (String) -> Unit): MirrorResult {
+    suspend fun mirror(s: org.imdtv.iptvtv.data.sync.SyncSnapshot, onPlaylist: (BPlaylist) -> Unit = {}, onStage: (SyncStage) -> Unit = {}, onProgress: (String) -> Unit): MirrorResult {
         val before = db.providerDao().ids().toSet()
         val failed = mutableListOf<String>()
         val guideBefore = guideInputs()
         val wasActive = providers.activeProviderId.first()
         val ids = s.backup.playlists.mapIndexedNotNull { i, b ->
-            try { s.logins.getOrNull(i).let { i to put(b, it?.username, it?.password, mirror = true, onProgress).first } }
+            onPlaylist(b)
+            try { s.logins.getOrNull(i).let { i to put(b, it?.username, it?.password, mirror = true, onStage, onProgress).first } }
             catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 failed += "${b.name} (${e.message ?: e::class.simpleName})"; null
@@ -129,7 +182,7 @@ class BackupRepository(
     private suspend fun guideInputs(): List<Any> = settings.settings.first().let { listOf(it.guideOrder, it.borrowSiblingGuide, it.guidesOff) } +
         db.providerDao().ids().map { id -> id to db.epgDao().sources(id).map { it.url to it.priority }.sortedBy { it.first } }
 
-    private suspend fun put(b: BPlaylist, username: String?, password: String?, mirror: Boolean, onProgress: (String) -> Unit): Pair<Long, RestoreResult> {
+    private suspend fun put(b: BPlaylist, username: String?, password: String?, mirror: Boolean, onStage: (SyncStage) -> Unit, onProgress: (String) -> Unit): Pair<Long, RestoreResult> {
         val type = ProviderType.entries.find { it.name == b.type } ?: throw BackupException("Unknown playlist type ${b.type}")
         val format = StreamFormat.entries.find { it.name == b.streamFormat } ?: StreamFormat.TS
         val existing = db.providerDao().all().find { it.type == type && (it.url == b.url || m3uBackupUrl(it.url) == b.url) }
@@ -151,13 +204,15 @@ class BackupRepository(
         db.providerDao().setContentOff(id, b.contentOff) // before the sync below, which follows it
         db.providerDao().setEnabled(id, b.enabled)
         restoreEpgSources(id, b.epgSources)
-        if (!mirror || existing?.lastSync == null || existing.contentOff != b.contentOff) providers.syncNow(id, onProgress)
+        if (!mirror || existing?.lastSync == null || existing.contentOff != b.contentOff) providers.syncNow(id, onStage, onProgress)
         return id to db.withTransaction {
             if (mirror) {
                 db.favouriteDao().deleteForProvider(id)
                 db.customGroupDao().deleteForProvider(id)
                 db.channelDao().clearSortOrders(id)
                 db.channelDao().clearUserEdits(id) // hidden, renamed, numbers, offsets, locks, hand merges: the master's replace them
+                db.epgDao().deleteManualLinks(id)
+                // shortcut: a logo the master drops stays on followers (theirs may be a file on that box), clear it by hand there.
             }
             applyUserData(id, b)
         }
@@ -203,7 +258,20 @@ class BackupRepository(
         channels.let { m -> b.hiddenChannels.mapNotNull(m::get) }.chunked(900).forEach { db.channelDao().setHiddenForIds(it, true) }
         b.hiddenChannels.forEach { if (it in channels) applied++ else skipped++ }
         b.channelEdits.forEach { e -> channels[e.channel]?.let { cid ->
-            e.name?.let { db.channelDao().setCustomName(cid, it) }; e.offsetMinutes?.let { db.channelDao().setEpgOffset(cid, it) }; applied++ } ?: skipped++ }
+            e.name?.let { db.channelDao().setCustomName(cid, it) }; e.offsetMinutes?.let { db.channelDao().setEpgOffset(cid, it) }
+            e.logo?.let { db.channelDao().setCustomLogo(cid, it) }; applied++ } ?: skipped++ }
+        if (b.guideLinks.isNotEmpty()) {
+            val own = providers.ownEpgUrls(db.providerDao().get(id)!!)
+            val sourceIds = db.epgDao().sources(id).associate { it.url to it.id }
+            val links = b.guideLinks.mapNotNull { g ->
+                val cid = channels[g.channel] ?: return@mapNotNull null
+                if (g.xmltvId.isEmpty()) return@mapNotNull EpgLinkEntity.noGuide(cid)
+                val url = if (g.source.startsWith("own:")) own.getOrNull(g.source.removePrefix("own:").toIntOrNull() ?: -1) else g.source
+                // An open-source guide the follower hasn't listed yet: picked up by a later sync.
+                sourceIds[url]?.let { EpgLinkEntity(cid, it, g.xmltvId, manual = true) }
+            }
+            db.epgDao().upsertLinks(links); applied += links.size; skipped += b.guideLinks.size - links.size
+        }
         b.merges.groupBy { it.head }.forEach { (head, ms) ->
             val into = channels[head]
             val members = ms.mapNotNull { channels[it.member] }

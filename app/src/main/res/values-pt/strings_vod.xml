@@ -51,6 +51,7 @@
     <string name="vod_btn_resume_from">"▶  Retomar de %1$s"</string>
     <string name="vod_btn_from_start">"↺  Do início"</string>
     <string name="vod_btn_play">"▶  Reproduzir"</string>
+    <string name="vod_btn_choose_source">Escolher fonte</string>
     <string name="vod_btn_favourited">"★  Nos favoritos"</string>
     <string name="vod_btn_favourite">"☆  Favorito"</string>
     <string name="vod_btn_watched">"✓  Visto"</string>
@@ -178,4 +179,7 @@
     <string name="vod_search_no_programmes">Nenhum programa encontrado</string>
     <string name="vod_search_on_now">A transmitir agora</string>
     <string name="vod_stremio_no_stream">Nenhum stream reproduzível: os complementos deste título oferecem apenas torrents ou nada</string>
+    <string name="vod_external_none">Nenhuma aplicação neste dispositivo consegue reproduzir isto</string>
+    <string name="vod_skip_intro">Saltar introdução</string>
+    <string name="vod_next_episode">Próximo episódio</string>
 </resources>

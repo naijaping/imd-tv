@@ -93,6 +93,8 @@
     <string name="set_a_title_size">Tekstgrootte</string>
     <string name="set_a_multi_line">Namen over meerdere regels</string>
     <string name="set_a_multi_line_expl">Laat zendernamen en programmatitels in de gids over 2 regels lopen. In Celestial Glass vraagt dit hogere rijen: 5 zenders in de gids (of 6 in Celestial Glass)</string>
+    <string name="set_a_wide_names">Brede zendernamen</string>
+    <string name="set_a_wide_names_expl">Twee keer zoveel ruimte voor zendernamen in de gids, minder voor de programma\'s. Celestial Glass en Liquid Glass tonen de zendernaam bovenaan ook naast het logo</string>
     <string name="set_a_reset_appearance">Weergave resetten</string>
     <string name="set_a_reset_appearance_confirm">Druk nogmaals op OK om alle weergave-instellingen terug te zetten naar standaard</string>
     <string name="set_a_reset_appearance_expl">Thema, kleuren, gidsindeling en klok terug naar standaard</string>
@@ -160,6 +162,7 @@
     <string name="set_a_past_days_keep_expl">Aantal dagen afgelopen programma\'s dat bij elke update wordt opgeslagen</string>
     <string name="set_a_add_source">Bron toevoegen</string>
     <string name="set_a_add_source_expl">Plak of typ een XMLTV-gids-URL</string>
+    <string name="set_a_phone_epg_done">Verzonden. De gidsbron is nu toegevoegd op de tv.</string>
     <string name="set_a_use_source">%1$s gebruiken</string>
     <string name="set_a_use_source_expl">Uit houdt de bron in de lijst, maar downloadt of gebruikt hem nooit</string>
     <string name="set_a_rename">Hernoemen</string>
@@ -174,6 +177,8 @@
     <string name="set_a_channel_numbers_expl">Toon het nummer naast de zendernamen</string>
     <string name="set_a_recently_watched">Onlangs bekeken</string>
     <string name="set_a_recently_watched_expl">Toon de categorie Onlangs bekeken in de TV-gids</string>
+    <string name="set_a_rail_hold_jump">Ingedrukt houden om te springen</string>
+    <string name="set_a_rail_hold_jump_expl">Omhoog of omlaag ingedrukt houden in de categorielijst springt naar boven, naar onder of naar de volgende playlist. Uit: scrolt één rij per keer</string>
     <string name="set_a_matching_logos">Open-sourcelogo\'s koppelen aan je zenders…</string>
     <string name="set_a_my_logo_pack">Mijn logopakket</string>
     <string name="set_a_show_all">Alles tonen</string>
@@ -269,7 +274,7 @@
         <item quantity="other">%d series · OK om te tonen/verbergen · houd OK ingedrukt om te verplaatsen</item>
     </plurals>
     <string name="set_a_page_app">App</string>
-    <string name="set_a_page_app_expl">Thema, kleuren, datum en tijd</string>
+    <string name="set_a_page_app_expl">Thema, kleuren, taal, datum en tijd</string>
     <string name="set_a_page_live_tv_expl">Gidsrijen, koptekst en titels</string>
     <string name="set_a_page_vod_expl">Rijen en titels</string>
     <string name="set_a_title_size_live_expl">Grootte van zendernamen en programmatitels</string>
@@ -318,4 +323,15 @@
     <string name="set_a_corners_rounded">Afgerond</string>
     <string name="set_a_logo_bg">Achtergrond zenderlogo</string>
     <string name="set_a_logo_bg_expl">Het grijze vak achter het zenderlogo bovenaan de tv-gids</string>
+    <string name="set_a_mark_playing">Spelende zender markeren</string>
+    <string name="set_a_mark_playing_expl">Een ▶ voor de naam van de zender die speelt, zodat je hem terugvindt na het scrollen door de gids</string>
+    <string name="set_a_account">Account</string>
+    <string name="set_a_account_unavailable">De provider gaf geen antwoord. OK probeert opnieuw.</string>
+    <string name="set_a_account_expires">Verloopt op %1$s</string>
+    <string name="set_a_account_no_expiry">Geen vervaldatum</string>
+    <string name="set_a_account_connections">%1$d van %2$d verbindingen in gebruik</string>
+    <string name="set_a_time_offset_all">Tijdverschuiving: alle gidsen</string>
+    <string name="set_a_time_offset_all_expl">Geeft alle gidsen hieronder dezelfde verschuiving. Een zender met een eigen verschuiving houdt die</string>
+    <string name="set_a_logo_size">Grootte zenderlogo</string>
+    <string name="set_a_logo_size_expl">Logo in de kop van de gids en de info op volledig scherm. Een middelgrote kop toont elke grootte iets kleiner; een kleine blijft Gemiddeld</string>
 </resources>

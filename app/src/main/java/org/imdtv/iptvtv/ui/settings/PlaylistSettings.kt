@@ -44,7 +44,7 @@ fun updatedLabel(lastSync: Long?): String {
     return stringResource(R.string.set_a_updated_at, (if (t.toLocalDate() == LocalDate.now()) (if (use24Hour) time24 else time) else (if (use24Hour) dayTime24 else dayTime)).format(t).lowercase(Locale.UK))
 }
 
-private fun ProviderEntity.typeLabel() = when (type) { ProviderType.XTREAM -> "Xtream"; ProviderType.M3U -> "M3U"; ProviderType.STALKER -> "Stalker"; ProviderType.PLEX -> "Plex"; ProviderType.JELLYFIN -> "Jellyfin"; ProviderType.STREMIO -> "Stremio"; ProviderType.DISPATCHARR -> "Dispatcharr" }
+private fun ProviderEntity.typeLabel() = when (type) { ProviderType.XTREAM -> "Xtream"; ProviderType.M3U -> "M3U"; ProviderType.STALKER -> "Stalker"; ProviderType.PLEX -> "Plex"; ProviderType.JELLYFIN -> "Jellyfin"; ProviderType.STREMIO -> "Stremio"; ProviderType.DISPATCHARR -> "Dispatcharr"; ProviderType.EMBY -> "Emby"; ProviderType.SMB -> "SMB" }
 
 /** The Playlists group: Add playlist, then one row per playlist opening its page. */
 @Composable
@@ -53,7 +53,7 @@ fun PlaylistGroupRows(vm: SettingsViewModel, first: Modifier, openers: MutableMa
     val activeId by vm.providerId.collectAsState()
     SettingRow(stringResource(R.string.set_a_add_playlist), stringResource(R.string.set_a_add_playlist_expl), null, first, onClick = onAdd)
     PlaylistUpdateRow(vm)
-    providers.forEach { p ->
+    providers.filter { it.type !in SERVER_TYPES }.forEach { p -> // media servers live under Media servers
         SettingRow(p.name, stringResource(if (p.id == activeId) R.string.set_a_playlist_row_in_use else R.string.set_a_playlist_row, p.typeLabel(), updatedLabel(p.lastSync)), "›",
             Modifier.focusRequester(openers.getOrPut(p.id) { FocusRequester() })) { onOpen(p.id) }
     }
@@ -92,13 +92,29 @@ fun PlaylistPage(
         Text(p.name, fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
         val plex = p.type.mediaServer // Plex, Jellyfin: no form to edit (signed in under Media servers), no live
         if (!plex) SettingRow(stringResource(R.string.set_a_edit), stringResource(R.string.set_a_edit_expl), null, Modifier.focusRequester(first)) { onEdit(id) }
+        // Media servers: edited here, not deleted and added again (user, 26 Nov). Plex/Jellyfin/Emby/Stremio sign-ins stay as they are.
+        if (plex) {
+            EditRow(stringResource(R.string.set_a_name_hint), "", p.name, p.name, Modifier.focusRequester(first)) { n -> if (n.isNotBlank()) vm.editServer(id, false) { it.copy(name = n.trim()) } }
+            if (p.type != org.imdtv.iptvtv.data.db.ProviderType.STREMIO)
+                EditRow(stringResource(R.string.set_b_jf_address_row), "", p.url, p.url, keyboard = androidx.compose.ui.text.input.KeyboardType.Uri) { u ->
+                    if (u.isNotBlank()) vm.editServer(id, true) { it.copy(url = u.trim()) }
+                }
+            if (p.url == STREMIO_ADDONS_URL) EditRow(stringResource(R.string.set_b_stremio_addon_another), "", null, "https://", keyboard = androidx.compose.ui.text.input.KeyboardType.Uri) { u ->
+                org.imdtv.iptvtv.data.source.addonManifest(u)?.let { url -> vm.editServer(id, true) { it.copy(password = it.password.orEmpty().lines().plus(url).distinct().joinToString("\n")) } }
+            }
+            if (p.type == org.imdtv.iptvtv.data.db.ProviderType.SMB) {
+                EditRow(stringResource(R.string.set_b_username), "", p.username.orEmpty().ifEmpty { null }, p.username.orEmpty()) { u -> vm.editServer(id, true) { it.copy(username = u.trim()) } }
+                EditRow(stringResource(R.string.set_b_password), "", if (p.password.isNullOrEmpty()) null else "••••", "", secret = true) { pw -> vm.editServer(id, true) { it.copy(password = pw) } }
+            }
+        }
         // Off leaves it out of the categories list's other playlists. The one in use hands over to another switched-on
         // playlist first; when it's the only one, it stays on.
         SwitchRow(stringResource(R.string.set_a_use_playlist), stringResource(when { !p.enabled -> R.string.set_a_use_playlist_off; activeId == id -> R.string.set_a_use_playlist_on; else -> R.string.set_a_use_playlist_listed }),
-            p.enabled, if (plex) Modifier.focusRequester(first) else Modifier) { on ->
+            p.enabled) { on ->
             if (on || activeId != id) vm.setEnabled(id, on)
             else providers.filter { it.id != id && it.enabled }.minByOrNull { it.type.mediaServer }?.let { vm.setEnabled(id, false); onUse(it.id) }
         }
+        if (p.type == org.imdtv.iptvtv.data.db.ProviderType.XTREAM) AccountRow(vm, p)
         SettingRow(stringResource(R.string.set_a_update_playlist), update[id] ?: updatedLabel(p.lastSync), null) { vm.updatePlaylist(id) }
         listOf(org.imdtv.iptvtv.data.model.Kind.LIVE to R.string.set_a_kind_live, org.imdtv.iptvtv.data.model.Kind.MOVIE to R.string.set_a_kind_movies, org.imdtv.iptvtv.data.model.Kind.SERIES to R.string.set_a_kind_series).filter { !plex || it.first != org.imdtv.iptvtv.data.model.Kind.LIVE }.forEach { (kind, labelRes) ->
             val on = p.loads(kind)
@@ -116,3 +132,22 @@ fun PlaylistPage(
 
     }
 }
+
+/** #74: the Xtream login's name, status, expiry and connections, as the provider reports them; OK asks again. */
+@Composable
+private fun AccountRow(vm: SettingsViewModel, p: ProviderEntity) {
+    var asked by remember { mutableStateOf(0) }
+    var loading by remember { mutableStateOf(true) }
+    val a by androidx.compose.runtime.produceState<org.imdtv.iptvtv.data.source.XUserInfo?>(null, p.id, asked) { loading = true; value = vm.account(p); loading = false }
+    val text = a.let { a -> when {
+        loading -> stringResource(R.string.live_looking)
+        a == null -> stringResource(R.string.set_a_account_unavailable)
+        else -> listOfNotNull(p.username, a.status,
+            a.expDate?.toLongOrNull()?.takeIf { it > 0 }?.let { stringResource(R.string.set_a_account_expires, fullDate(it * 1000)) } ?: stringResource(R.string.set_a_account_no_expiry),
+            a.maxConnections?.takeIf { it > 0 }?.let { stringResource(R.string.set_a_account_connections, a.activeConnections ?: 0, it) }).joinToString("  ·  ")
+    } }
+    SettingRow(stringResource(R.string.set_a_account), text, null) { asked++ }
+}
+
+private fun fullDate(t: Long): String = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", org.imdtv.iptvtv.ui.namesLocale)
+    .format(java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.systemDefault()))

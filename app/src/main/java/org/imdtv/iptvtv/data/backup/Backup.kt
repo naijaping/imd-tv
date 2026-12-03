@@ -61,10 +61,21 @@ data class BPlaylist(
     val merges: List<BMerge> = emptyList(),
     /** Merge channels for this playlist (older backups: on). */
     val mergeOn: Boolean = true,
+    /** Guides picked or removed by hand per channel (older backups have none). */
+    val guideLinks: List<BGuideLink> = emptyList(),
 )
 
 @Serializable
-data class BChannelEdit(val channel: String, val name: String? = null, val offsetMinutes: Int? = null)
+data class BChannelEdit(val channel: String, val name: String? = null, val offsetMinutes: Int? = null,
+                        /** A logo picked by its web address (a file on this box can't travel; older backups have none, #62). */
+                        val logo: String? = null)
+
+/**
+ * "Use guide from…" / "Remove guide" on a channel (#62): [source] = the guide's address, or "own:N" for the playlist's
+ * own guide N (its address carries the login); [xmltvId] "" = no guide.
+ */
+@Serializable
+data class BGuideLink(val channel: String, val source: String, val xmltvId: String)
 
 /** [member] plays through [head]; both remote ids. */
 @Serializable
@@ -130,10 +141,20 @@ data class BSettings(
     val smbFolder: String = "",
     val smbUser: String = "",
     val playlistUpdateHours: Int = AppSettings().playlistUpdateHours,
+    val sportsTab: Boolean = AppSettings().sportsTab,
+    val sports: List<String> = AppSettings().sports.toList(),
+    val sportsSport: String = AppSettings().sportsSport,
+    val sportsLeagues: List<String> = emptyList(),
+    val sportsTeams: List<String> = emptyList(),
+    val sportsPreviewFade: Boolean = AppSettings().sportsPreviewFade,
+    val sportsTeamResults: Boolean = AppSettings().sportsTeamResults,
+    val sportsFocusPreview: Boolean = AppSettings().sportsFocusPreview,
     val guideRows: Int = AppSettings().guideRows,
     val multiLineGuide: Boolean = AppSettings().multiLineGuide,
     val zapLeftRight: Boolean = AppSettings().zapLeftRight,
+    val dpadKeys: String = AppSettings().dpadKeys,
     val backToFullScreen: Boolean = AppSettings().backToFullScreen,
+    val backToCategories: Boolean = AppSettings().backToCategories,
     val showChannelNumbers: Boolean = AppSettings().showChannelNumbers,
     val clock24h: Boolean = AppSettings().clock24h,
     /** Before Live TV only / Universal (true = Universal); read only when [playerClockMode] is absent. */
@@ -149,10 +170,12 @@ data class BSettings(
     val topMenu: String = "",
     val themeLooks: Map<String, String> = emptyMap(),
     val guidesOff: List<String> = emptyList(),
+    val logoCountries: List<String>? = null,
     val liveSubtitlesOn: Boolean = AppSettings().liveSubtitlesOn,
     val videoAspect: String? = null,
     val vodTwoRows: Boolean = AppSettings().vodTwoRows,
     val titleSize: String? = null,
+    val logoSize: String? = null,
     val vodTitleSize: String? = null,
     val epgTextSize: String? = null,
     val guideLogos: Boolean = false, // old backups only
@@ -169,6 +192,12 @@ data class BSettings(
     val guideTimeoutMin: Int = AppSettings().guideTimeoutMin,
     val favouritesSortBy: String? = null,
     val showRecent: Boolean = AppSettings().showRecent,
+    val railHoldJump: Boolean = AppSettings().railHoldJump,
+    val wideGuideNames: Boolean = AppSettings().wideGuideNames,
+    val markPlaying: Boolean = AppSettings().markPlaying,
+    val multiPip: Boolean = AppSettings().multiPip,
+    val autoplayNext: Boolean = AppSettings().autoplayNext,
+    val externalPlayer: Boolean = AppSettings().externalPlayer,
     val headerSize: String = AppSettings().headerSize.name,
     val previewFade: Boolean = AppSettings().previewFade,
     val showLiveIndicator: Boolean = AppSettings().showLiveIndicator,
@@ -193,13 +222,15 @@ data class BSettings(
             audioDecoder = AudioDecoder.entries.find { it.name == audioDecoder } ?: d.audioDecoder,
             lastChannelOnStart = lastChannelOnStart,
             confirmExit = confirmExit,
-            zapLeftRight = zapLeftRight, backToFullScreen = backToFullScreen, showChannelNumbers = showChannelNumbers, clock24h = clock24h,
+            zapLeftRight = zapLeftRight, dpadKeys = dpadKeys, backToFullScreen = backToFullScreen, backToCategories = backToCategories, showChannelNumbers = showChannelNumbers, clock24h = clock24h,
             playerClock = PlayerClock.entries.find { it.name == playerClockMode } ?: if (playerClock) PlayerClock.ALL else PlayerClock.OFF,
             showDate = showDate, datePlace = org.imdtv.iptvtv.data.settings.DatePlace.entries.find { it.name == datePlace } ?: d.datePlace,
             clockFollowsDevice = clockFollowsDevice, dimTopMenu = dimTopMenu, menuDim = org.imdtv.iptvtv.data.settings.MenuDim.entries.find { it.name == menuDim } ?: d.menuDim,
             heroProgress = heroProgress, topMenu = org.imdtv.iptvtv.data.settings.TopMenu.decode(topMenu.ifEmpty { null }), themeLooks = themeLooks, guidesOff = guidesOff.toSet(), liveSubtitlesOn = liveSubtitlesOn, showRecent = showRecent,
+            logoCountries = logoCountries?.toSet(), railHoldJump = railHoldJump, wideGuideNames = wideGuideNames, markPlaying = markPlaying, multiPip = multiPip, autoplayNext = autoplayNext, externalPlayer = externalPlayer,
             videoAspect = org.imdtv.iptvtv.data.settings.VideoAspect.entries.find { it.name == videoAspect } ?: org.imdtv.iptvtv.data.settings.VideoAspect.AUTO,
             vodTwoRows = vodTwoRows,
+            logoSize = org.imdtv.iptvtv.data.settings.LogoSize.entries.find { it.name == logoSize } ?: org.imdtv.iptvtv.data.settings.LogoSize.MEDIUM,
             titleSize = org.imdtv.iptvtv.data.settings.TitleSize.entries.find { it.name == titleSize } ?: org.imdtv.iptvtv.data.settings.TitleSize.LARGE,
             vodTitleSize = org.imdtv.iptvtv.data.settings.TitleSize.entries.find { it.name == vodTitleSize } ?: org.imdtv.iptvtv.data.settings.TitleSize.LARGE,
             epgTextSize = org.imdtv.iptvtv.data.settings.EpgTextSize.entries.find { it.name == epgTextSize } ?: org.imdtv.iptvtv.data.settings.EpgTextSize.MEDIUM,
@@ -239,6 +270,8 @@ data class BSettings(
             keepAwake = keepAwake,
             smbServer = smbServer, smbShare = smbShare, smbFolder = smbFolder, smbUser = smbUser,
             playlistUpdateHours = playlistUpdateHours,
+            sportsTab = sportsTab, sports = sports.toSet(), sportsSport = sportsSport, sportsLeagues = sportsLeagues.toSet(),
+            sportsTeams = sportsTeams.toSet(), sportsPreviewFade = sportsPreviewFade, sportsTeamResults = sportsTeamResults, sportsFocusPreview = sportsFocusPreview,
         ).clamped()
     }
 
@@ -249,12 +282,14 @@ data class BSettings(
             s.epgPastDays, s.matchTvLanguage, s.logoOrder.map { it.name }, s.guideOrder.map { it.name },
             s.borrowSiblingGuide, s.hideHeaderChannels, s.showDateTime, s.showPing, s.subtitlesOn, s.subtitleLanguage,
             guideRows = s.guideRows, multiLineGuide = s.multiLineGuide,
-            zapLeftRight = s.zapLeftRight, backToFullScreen = s.backToFullScreen, showChannelNumbers = s.showChannelNumbers, clock24h = s.clock24h,
-            playerClockMode = s.playerClock.name, showDate = s.showDate, datePlace = s.datePlace.name, clockFollowsDevice = s.clockFollowsDevice, dimTopMenu = s.dimTopMenu, menuDim = s.menuDim.name, heroProgress = s.heroProgress, topMenu = if (s.topMenu.isEmpty()) "" else org.imdtv.iptvtv.data.settings.TopMenu.encode(s.topMenu), themeLooks = s.themeLooks, guidesOff = s.guidesOff.toList(), liveSubtitlesOn = s.liveSubtitlesOn, showRecent = s.showRecent, videoAspect = s.videoAspect.name, vodTwoRows = s.vodTwoRows, titleSize = s.titleSize.name, vodTitleSize = s.vodTitleSize.name, epgTextSize = s.epgTextSize.name, guideDisplay = s.guideDisplay.name, vodSort = s.vodSort.name, parentalOn = s.parentalOn, parentalPin = s.parentalPin, parentalWord = s.parentalWord, ageLimit = s.ageLimit.name, unlockFor = s.unlockFor.name, catchUpOn = s.catchUpOn, holdBackOther = s.holdBackOther, guideTimeoutMin = s.guideTimeoutMin, favouritesSortBy = s.favouritesSortBy?.name,
+            zapLeftRight = s.zapLeftRight, dpadKeys = s.dpadKeys, backToFullScreen = s.backToFullScreen, backToCategories = s.backToCategories, showChannelNumbers = s.showChannelNumbers, clock24h = s.clock24h,
+            playerClockMode = s.playerClock.name, showDate = s.showDate, datePlace = s.datePlace.name, clockFollowsDevice = s.clockFollowsDevice, dimTopMenu = s.dimTopMenu, menuDim = s.menuDim.name, heroProgress = s.heroProgress, topMenu = if (s.topMenu.isEmpty()) "" else org.imdtv.iptvtv.data.settings.TopMenu.encode(s.topMenu), themeLooks = s.themeLooks, guidesOff = s.guidesOff.toList(), logoCountries = s.logoCountries?.toList(), liveSubtitlesOn = s.liveSubtitlesOn, showRecent = s.showRecent, railHoldJump = s.railHoldJump, wideGuideNames = s.wideGuideNames, markPlaying = s.markPlaying, multiPip = s.multiPip, autoplayNext = s.autoplayNext, externalPlayer = s.externalPlayer, videoAspect = s.videoAspect.name, vodTwoRows = s.vodTwoRows, titleSize = s.titleSize.name, logoSize = s.logoSize.name, vodTitleSize = s.vodTitleSize.name, epgTextSize = s.epgTextSize.name, guideDisplay = s.guideDisplay.name, vodSort = s.vodSort.name, parentalOn = s.parentalOn, parentalPin = s.parentalPin, parentalWord = s.parentalWord, ageLimit = s.ageLimit.name, unlockFor = s.unlockFor.name, catchUpOn = s.catchUpOn, holdBackOther = s.holdBackOther, guideTimeoutMin = s.guideTimeoutMin, favouritesSortBy = s.favouritesSortBy?.name,
             headerSize = s.headerSize.name, previewFade = s.previewFade, showLiveIndicator = s.showLiveIndicator, heroLogoScale = s.heroLogoScale, heroTitleScale = s.heroTitleScale, brandLogoScale = s.brandLogoScale, themeDark = s.themeDark, guideKinds = s.guideOrder.map { it.name },
             removeNameSymbols = s.removeNameSymbols, mergeChannels = s.mergeChannels, mergeAcross = s.mergeAcross, mergeBy = s.mergeBy.name,
             recordingOn = s.recordingOn, recordTo = s.recordTo.name, startEarlyMin = s.startEarlyMin, endLateMin = s.endLateMin,
             keepAwake = s.keepAwake, smbServer = s.smbServer, smbShare = s.smbShare, smbFolder = s.smbFolder, smbUser = s.smbUser, playlistUpdateHours = s.playlistUpdateHours,
+            sportsTab = s.sportsTab, sports = s.sports.toList(), sportsSport = s.sportsSport, sportsLeagues = s.sportsLeagues.toList(),
+            sportsTeams = s.sportsTeams.toList(), sportsPreviewFade = s.sportsPreviewFade, sportsTeamResults = s.sportsTeamResults, sportsFocusPreview = s.sportsFocusPreview,
         )
     }
 }
@@ -284,3 +319,8 @@ fun decodeBackup(s: String): Backup {
         throw BackupException("Not a readable backup file", R.string.set_b_backup_unreadable)
     }
 }
+
+/** Xtream and Stalker (MAC) always; M3U when its backed-up address had its login taken out. */
+fun needsLogin(p: BPlaylist) = p.type == org.imdtv.iptvtv.data.db.ProviderType.XTREAM.name || p.type == org.imdtv.iptvtv.data.db.ProviderType.STALKER.name ||
+    p.type == org.imdtv.iptvtv.data.db.ProviderType.DISPATCHARR.name ||
+    (p.type == org.imdtv.iptvtv.data.db.ProviderType.M3U.name && org.imdtv.iptvtv.data.security.hasLoginPlaceholders(p.url))

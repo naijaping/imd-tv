@@ -93,6 +93,8 @@
     <string name="set_a_title_size">Taille du texte</string>
     <string name="set_a_multi_line">Noms sur plusieurs lignes</string>
     <string name="set_a_multi_line_expl">Permet aux noms de chaînes et aux titres de programmes de passer sur 2 lignes dans le guide. Dans Celestial Glass, cela demande des lignes plus hautes : 5 chaînes dans le guide (ou 6 dans Celestial Glass)</string>
+    <string name="set_a_wide_names">Noms de chaînes larges</string>
+    <string name="set_a_wide_names_expl">Deux fois plus de place pour les noms de chaînes dans le guide, moins pour les programmes. Celestial Glass et Liquid Glass affichent aussi le nom de la chaîne à côté de son logo en haut</string>
     <string name="set_a_reset_appearance">Réinitialiser l\'apparence</string>
     <string name="set_a_reset_appearance_confirm">Appuyez de nouveau sur OK pour remettre tous les réglages d\'apparence par défaut</string>
     <string name="set_a_reset_appearance_expl">Thème, couleurs, disposition du guide et horloge par défaut</string>
@@ -160,6 +162,7 @@
     <string name="set_a_past_days_keep_expl">Nombre de jours de programmes passés stockés à chaque mise à jour</string>
     <string name="set_a_add_source">Ajouter une source</string>
     <string name="set_a_add_source_expl">Collez ou saisissez une URL de guide XMLTV</string>
+    <string name="set_a_phone_epg_done">Envoyé. La source du guide est maintenant ajoutée sur la TV.</string>
     <string name="set_a_use_source">Utiliser %1$s</string>
     <string name="set_a_use_source_expl">Désactivée, elle reste dans la liste mais n\'est jamais téléchargée ni utilisée</string>
     <string name="set_a_rename">Renommer</string>
@@ -174,6 +177,8 @@
     <string name="set_a_channel_numbers_expl">Affiche le numéro à côté du nom des chaînes</string>
     <string name="set_a_recently_watched">Regardées récemment</string>
     <string name="set_a_recently_watched_expl">Affiche la catégorie Regardées récemment dans le guide TV</string>
+    <string name="set_a_rail_hold_jump">Maintenir pour sauter</string>
+    <string name="set_a_rail_hold_jump_expl">Maintenir haut ou bas dans la liste des catégories saute au début, à la fin ou à la playlist suivante. Désactivée : défilement d\'une ligne à la fois</string>
     <string name="set_a_matching_logos">Association des logos open source à vos chaînes…</string>
     <string name="set_a_my_logo_pack">Mon pack de logos</string>
     <string name="set_a_show_all">Tout afficher</string>
@@ -269,7 +274,7 @@
         <item quantity="other">%d séries · OK pour afficher/masquer · OK long pour déplacer</item>
     </plurals>
     <string name="set_a_page_app">Application</string>
-    <string name="set_a_page_app_expl">Thème, couleurs, date et heure</string>
+    <string name="set_a_page_app_expl">Thème, couleurs, langue, date et heure</string>
     <string name="set_a_page_live_tv_expl">Lignes du guide, en-tête et titres</string>
     <string name="set_a_page_vod_expl">Lignes et titres</string>
     <string name="set_a_title_size_live_expl">Taille des noms de chaînes et des titres de programmes</string>
@@ -318,4 +323,15 @@
     <string name="set_a_corners_rounded">Arrondis</string>
     <string name="set_a_logo_bg">Fond du logo de la chaîne</string>
     <string name="set_a_logo_bg_expl">Le cadre gris derrière le logo de la chaîne en haut du guide TV</string>
+    <string name="set_a_mark_playing">Marquer la chaîne en cours</string>
+    <string name="set_a_mark_playing_expl">Un ▶ devant le nom de la chaîne en cours de lecture, pour la retrouver après avoir fait défiler le guide</string>
+    <string name="set_a_account">Compte</string>
+    <string name="set_a_account_unavailable">Le fournisseur n’a pas répondu. OK pour réessayer.</string>
+    <string name="set_a_account_expires">Expire le %1$s</string>
+    <string name="set_a_account_no_expiry">Pas de date d’expiration</string>
+    <string name="set_a_account_connections">%1$d connexions utilisées sur %2$d</string>
+    <string name="set_a_time_offset_all">Décalage horaire : tous les guides</string>
+    <string name="set_a_time_offset_all_expl">Applique le même décalage à tous les guides ci-dessous. Une chaîne ayant son propre décalage le garde</string>
+    <string name="set_a_logo_size">Taille du logo de la chaîne</string>
+    <string name="set_a_logo_size_expl">Logo dans l\'en-tête du guide et les infos plein écran. Un en-tête moyen affiche chaque taille un peu plus petite ; un petit reste à Moyen</string>
 </resources>

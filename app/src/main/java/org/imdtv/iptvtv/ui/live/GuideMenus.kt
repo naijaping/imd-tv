@@ -55,6 +55,8 @@ internal sealed interface GuideMenu {
     data class PickDay(val ch: ChannelEntity, val windowMin: Int) : GuideMenu
     /** The full-screen overlay's Settings card: subtitles, record, favourite, add to category. */
     data class Player(val ch: ChannelEntity) : GuideMenu
+    /** Player menu › Audio sync: this channel's own, or Settings' (user, 26 Nov). */
+    data class AudioSync(val ch: ChannelEntity) : GuideMenu
     /** OK on a later programme highlighted in the guide. */
     data class Programme(val ch: ChannelEntity, val p: org.imdtv.iptvtv.data.repo.GuideProgramme) : GuideMenu
     data class CancelRecording(val ch: ChannelEntity, val p: org.imdtv.iptvtv.data.repo.GuideProgramme) : GuideMenu
@@ -83,6 +85,7 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
     val recordingOn by vm.recordingOn.collectAsState()
     val recordingOnChannel by vm.recordingOnChannel.collectAsState()
     val marks by vm.marks.collectAsState()
+    val reminders by vm.reminderMarks.collectAsState()
     when (m) {
         is GuideMenu.Channel -> {
             // Items opening another menu (a ›): Add to category, Recording, Catch-up, Guide options, Merge options, Change logo.
@@ -100,6 +103,7 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
             }
             if (recordingOn) add(stringResource(R.string.live_menu_recording) to { state.menu = GuideMenu.Recording(m.ch) })
             if (m.ch.hasCatchUp) add(stringResource(R.string.live_menu_catchup) to { state.menu = GuideMenu.CatchUp(m.ch) })
+            if (vm.settings.value.externalPlayer && m.ch.drmType == null) add(stringResource(R.string.set_b_external_player) to { vm.openExternally(m.ch); state.menu = null })
             add(stringResource(R.string.live_menu_guide_options) to { state.menu = GuideMenu.GuideOptions(m.ch) })
             if (state.hasGrid || m.ch.mergeHead) add(stringResource(R.string.live_menu_merge_options) to { state.menu = GuideMenu.MergeOptions(m.ch) })
             add(stringResource(R.string.live_menu_change_logo) to { state.menu = GuideMenu.ChangeLogo(m.ch) })
@@ -107,7 +111,7 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
             if (vm.settings.value.parentalOn) add(stringResource(if (m.ch.parentalLock) R.string.live_menu_parental_off else R.string.live_menu_parental_on) to {
                 vm.setChannelLock(m.ch, !m.ch.parentalLock); state.menu = null })
             // Picks the channel up in place, as categories move: arrows carry it, OK drops, Back cancels.
-            if (state.hasGrid && entry != null && entry != RailEntry.Recent) add(stringResource(R.string.live_menu_move) to {
+            if (state.hasGrid && entry != null && entry != RailEntry.Recent && entry != RailEntry.CatchUp) add(stringResource(R.string.live_menu_move) to {
                 if (vm.selectedSort.value == SortBy.MANUAL) { state.rowMove = RowMove(m.ch, vm.channels.value); state.menu = null } else entry?.let { state.menu = GuideMenu.ToManual(m.ch, it) }
             })
             add(stringResource(R.string.live_menu_rename) to { state.menu = GuideMenu.Rename(m.ch) })
@@ -139,6 +143,8 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
                     else add(stringResource(R.string.live_menu_record_now) to { vm.recordNow(m.ch); state.menu = null })
                 }
                 if (m.ch.hasCatchUp) add(stringResource(R.string.live_menu_catchup) to { state.menu = GuideMenu.CatchUp(m.ch) })
+                add(stringResource(R.string.multi_add) to { vm.multiWatch.tryEmit(m.ch); state.menu = null })
+                add(stringResource(R.string.live_menu_audio_sync, syncLabel(vm.channelAudioDelay(m.ch) ?: vm.settings.collectAsState().value.audioDelayMs)) to { state.menu = GuideMenu.AudioSync(m.ch) })
                 val fav = m.ch.id in favourites
                 add((if (fav) stringResource(R.string.live_menu_fav_remove) else stringResource(R.string.live_menu_fav_add)) to { vm.toggleFavourite(m.ch); state.menu = null })
                 add(stringResource(R.string.live_menu_add_to_category) to { state.menu = GuideMenu.AddTo(m.ch) })
@@ -196,7 +202,16 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
                 steps.map { s -> offsetText(s, none).let { if (s == off.inUse) stringResource(mark, it) else it } to { vm.setEpgOffset(m.ch, s); state.menu = null } }
             ContextMenu(stringResource(R.string.live_menu_epg_offset_title, m.ch.displayName(strip)), items, steps.indexOf(off.inUse) + 1) { state.menu = null }
         }
-        is GuideMenu.CatchUp -> {
+        is GuideMenu.AudioSync -> {
+            val own = vm.channelAudioDelay(m.ch)
+            val values = (-1000..1000 step 50).toList()
+            val global = vm.settings.collectAsState().value.audioDelayMs
+            fun mark(on: Boolean) = if (on) "✓  " else "     "
+            ContextMenu(stringResource(R.string.set_b_audio_sync), listOf(mark(own == null) + stringResource(R.string.live_menu_audio_sync_settings, syncLabel(global)) to { vm.setChannelAudioDelay(m.ch, null); state.menu = null }) +
+                values.map { v -> mark(own == v) + syncLabel(v) to { vm.setChannelAudioDelay(m.ch, v); state.menu = null } },
+                own?.let { values.indexOf(it) + 1 } ?: 0) { state.menu = null }
+        }
+                is GuideMenu.CatchUp -> {
             val list by androidx.compose.runtime.produceState<List<org.imdtv.iptvtv.data.repo.GuideProgramme>?>(null, m.ch) { value = vm.catchUpProgrammes(m.ch) }
             val progs = list ?: return
             val today = org.imdtv.iptvtv.ui.dayDate(System.currentTimeMillis())
@@ -222,9 +237,14 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
         is GuideMenu.Programme -> {
             val marked = (m.ch.id to m.p.start) in marks
             val day = org.imdtv.iptvtv.ui.dayDate(m.p.start).takeIf { it != org.imdtv.iptvtv.ui.dayDate(System.currentTimeMillis()) }?.let { "$it " }.orEmpty()
-            ContextMenu("$day${org.imdtv.iptvtv.ui.clockTime(m.p.start)}  ${m.p.title}", listOf(
-                if (marked) stringResource(R.string.live_menu_cancel_recording) to { vm.cancelRecording(m.ch, m.p); state.menu = null }
+            val reminded = (m.ch.id to m.p.start) in reminders
+            ContextMenu("$day${org.imdtv.iptvtv.ui.clockTime(m.p.start)}  ${m.p.title}", listOfNotNull(
+                if (!recordingOn) null
+                else if (marked) stringResource(R.string.live_menu_cancel_recording) to { vm.cancelRecording(m.ch, m.p); state.menu = null }
                 else stringResource(R.string.live_menu_record) to { vm.schedule(m.ch, m.p); state.menu = null },
+                // A popup shortly before the start, while the app is in front (#18).
+                if (reminded) stringResource(R.string.live_menu_cancel_reminder) to { vm.cancelReminder(m.ch, m.p); state.menu = null }
+                else stringResource(R.string.live_menu_remind) to { vm.remind(m.ch, m.p); state.menu = null },
             )) { state.menu = null }
         }
         is GuideMenu.Future -> FutureProgrammeDialog(vm, m.ch, m.p) { state.menu = null }
@@ -354,3 +374,7 @@ fun MergedChannelsMenu(head: ChannelEntity, strip: List<String>, load: suspend (
         }
     }
 }
+
+/** "Off", "+250 ms", "-100 ms": as Settings › Playback › Audio sync shows it. */
+@Composable
+private fun syncLabel(ms: Int) = if (ms == 0) stringResource(R.string.set_b_audio_sync_off) else stringResource(R.string.set_b_audio_sync_ms, (if (ms > 0) "+" else "") + ms)

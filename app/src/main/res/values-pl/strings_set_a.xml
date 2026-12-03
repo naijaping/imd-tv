@@ -93,6 +93,8 @@
     <string name="set_a_title_size">Rozmiar tekstu</string>
     <string name="set_a_multi_line">Nazwy wielowierszowe</string>
     <string name="set_a_multi_line_expl">Pozwala zawijać nazwy kanałów i tytuły audycji do 2 wierszy w przewodniku. W Celestial Glass wymaga to wyższych wierszy: 5 kanałów w przewodniku (lub 6 w Celestial Glass)</string>
+    <string name="set_a_wide_names">Szerokie nazwy kanałów</string>
+    <string name="set_a_wide_names_expl">Dwa razy więcej miejsca na nazwy kanałów w przewodniku, mniej na audycje. Celestial Glass i Liquid Glass pokazują też nazwę kanału obok logo na górze</string>
     <string name="set_a_reset_appearance">Przywróć wygląd</string>
     <string name="set_a_reset_appearance_confirm">Naciśnij OK ponownie, aby przywrócić domyślne wszystkie ustawienia wyglądu</string>
     <string name="set_a_reset_appearance_expl">Motyw, kolory, układ przewodnika i zegar wracają do domyślnych</string>
@@ -160,6 +162,7 @@
     <string name="set_a_past_days_keep_expl">Liczba dni minionych audycji zapisywanych przy każdej aktualizacji</string>
     <string name="set_a_add_source">Dodaj źródło</string>
     <string name="set_a_add_source_expl">Wklej lub wpisz adres URL przewodnika XMLTV</string>
+    <string name="set_a_phone_epg_done">Wysłano. Źródło przewodnika zostało dodane na telewizorze.</string>
     <string name="set_a_use_source">Użyj: %1$s</string>
     <string name="set_a_use_source_expl">Wyłączone zostaje na liście, ale nigdy nie jest pobierane ani używane</string>
     <string name="set_a_rename">Zmień nazwę</string>
@@ -174,6 +177,8 @@
     <string name="set_a_channel_numbers_expl">Pokazuj numer obok nazwy kanału</string>
     <string name="set_a_recently_watched">Ostatnio oglądane</string>
     <string name="set_a_recently_watched_expl">Pokazuj kategorię Ostatnio oglądane w przewodniku TV</string>
+    <string name="set_a_rail_hold_jump">Przytrzymaj, by przeskoczyć</string>
+    <string name="set_a_rail_hold_jump_expl">Przytrzymanie strzałki w górę lub w dół na liście kategorii przeskakuje na początek, na koniec lub do następnej playlisty. Wył.: przewijanie po jednym wierszu</string>
     <string name="set_a_matching_logos">Dopasowywanie logo open source do Twoich kanałów…</string>
     <string name="set_a_my_logo_pack">Mój pakiet logo</string>
     <string name="set_a_show_all">Pokaż wszystkie</string>
@@ -289,7 +294,7 @@
         <item quantity="other">%d serialu · OK – pokaż/ukryj · przytrzymaj OK – przenieś</item>
     </plurals>
     <string name="set_a_page_app">Aplikacja</string>
-    <string name="set_a_page_app_expl">Motyw, kolory, data i godzina</string>
+    <string name="set_a_page_app_expl">Motyw, kolory, język, data i godzina</string>
     <string name="set_a_page_live_tv_expl">Wiersze przewodnika, nagłówek i tytuły</string>
     <string name="set_a_page_vod_expl">Wiersze i tytuły</string>
     <string name="set_a_title_size_live_expl">Rozmiar nazw kanałów i tytułów programów</string>
@@ -340,4 +345,15 @@
     <string name="set_a_corners_rounded">Zaokrąglone</string>
     <string name="set_a_logo_bg">Tło logo kanału</string>
     <string name="set_a_logo_bg_expl">Szare pole za logo kanału w nagłówku przewodnika</string>
+    <string name="set_a_mark_playing">Oznacz odtwarzany kanał</string>
+    <string name="set_a_mark_playing_expl">▶ przed nazwą odtwarzanego kanału, aby łatwo go znaleźć po przewinięciu przewodnika</string>
+    <string name="set_a_account">Konto</string>
+    <string name="set_a_account_unavailable">Dostawca nie odpowiedział. OK próbuje ponownie.</string>
+    <string name="set_a_account_expires">Wygasa %1$s</string>
+    <string name="set_a_account_no_expiry">Brak daty wygaśnięcia</string>
+    <string name="set_a_account_connections">Połączenia w użyciu: %1$d z %2$d</string>
+    <string name="set_a_time_offset_all">Przesunięcie czasu: wszystkie przewodniki</string>
+    <string name="set_a_time_offset_all_expl">Ustawia to samo przesunięcie dla wszystkich źródeł poniżej. Kanał z własnym przesunięciem je zachowuje</string>
+    <string name="set_a_logo_size">Rozmiar logo kanału</string>
+    <string name="set_a_logo_size_expl">Logo w nagłówku przewodnika i w informacjach na pełnym ekranie. Średni nagłówek pokazuje każdy rozmiar nieco mniejszy; mały pozostaje przy Średnim</string>
 </resources>

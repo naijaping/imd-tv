@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.live
 
+import org.imdtv.iptvtv.ui.onSwipe
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
@@ -8,6 +9,7 @@ import androidx.compose.runtime.getValue
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -53,6 +57,9 @@ import org.imdtv.iptvtv.data.repo.RailItem
 import org.imdtv.iptvtv.ui.FocusBox
 import org.imdtv.iptvtv.ui.keepsFocus
 
+// Bounded, like the guide's names: an endless marquee kept the Thomson redrawing ~40 fps while idle.
+private const val RAIL_MARQUEE_TIMES = 3
+
 /** Rail move mode (spec §4.3): Up/Down moves, OK drops, Back puts it back. [entry] is a provider or your category. */
 internal class RailMove(val entry: RailEntry, val from: Int)
 
@@ -63,6 +70,8 @@ internal fun Rail(
     keepKey: String?, focusKey: String?, onFocusKeyDone: () -> Unit,
     onPick: (RailEntry) -> Unit, onLongPress: (RailEntry) -> Unit, onMove: (Int) -> Unit, onMoveEnd: (cancel: Boolean) -> Unit,
     onClose: () -> Unit,
+    /** Back; by default it closes the rail as Left does. */
+    onBack: () -> Unit = onClose,
     others: List<org.imdtv.iptvtv.data.repo.OtherPlaylist> = emptyList(), expanded: Set<Long> = emptySet(),
     onToggle: (Long) -> Unit = {}, onPickOther: (org.imdtv.iptvtv.data.db.CategoryEntity) -> Unit = {},
     /** The highlight moved onto this playlist's category [RailEntry] (the guide previews it). */
@@ -89,7 +98,7 @@ internal fun Rail(
         }
     }
     Column(
-        Modifier.fillMaxHeight().width(260.dp)
+        Modifier.fillMaxHeight().width(260.dp).railFocusTrap()
             .shadow(30.dp).background(LocalTheme.current.colors.panel)
             .padding(horizontal = 20.dp, vertical = 35.dp)
             .onFocusChanged { onFocus(it.hasFocus) }
@@ -109,7 +118,8 @@ internal fun Rail(
                 }
                 if (railKeys.onKey(e)) return@onPreviewKeyEvent true
                 // Left only on a fresh press: the repeats of the hold that opened the rail would close it again at once.
-                if (down && (e.key == Key.Back || e.key == Key.DirectionLeft && e.nativeKeyEvent.repeatCount == 0)) { onClose(); true } else false
+                if (down && e.key == Key.Back) { onBack(); true }
+                else if (down && e.key == Key.DirectionLeft && e.nativeKeyEvent.repeatCount == 0) { onClose(); true } else false
             },
     ) {
         Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -117,7 +127,7 @@ internal fun Rail(
                 modifier = Modifier.weight(1f))
             AppLogo(Modifier.size(60.dp))
         }
-        if (move == null) Text(stringResource(R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
+        if (move == null && org.imdtv.iptvtv.ui.LocalRailHoldJump.current) Text(stringResource(R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
             modifier = Modifier.padding(bottom = 8.dp))
         if (move != null) Text(stringResource(R.string.live_rail_move_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
             modifier = Modifier.padding(bottom = 8.dp))
@@ -125,14 +135,14 @@ internal fun Rail(
             itemsIndexed(items, key = { _, c -> c.entry.key }) { i, rc ->
                 val isMoving = rc.entry.key == movingKey
                 FocusBox(
-                    onClick = { onPick(rc.entry) },
+                    onClick = { if (move != null) onMoveEnd(false) else onPick(rc.entry) }, // touch: a tap drops a move
                     onFocused = { if (move == null) onHighlight(rc.entry) },
                     modifier = (if (i == start) Modifier.focusRequester(focus) else Modifier)
-                        .then(if (isMoving) Modifier.focusRequester(moveFocus) else Modifier)
+                        .then(if (isMoving) Modifier.focusRequester(moveFocus).onSwipe(horizontal = false) { _, dy -> onMove(dy) } else Modifier)
                         .then(if (rc.entry.key == focusKey) Modifier.focusRequester(keyFocus) else Modifier)
                         .then(track(rc.entry.key))
                         // Every entry but Recently watched has a menu.
-                        .then(if (rc.entry != RailEntry.Recent) Modifier.onLongOk { onLongPress(rc.entry) } else Modifier)
+                        .then(if (rc.entry != RailEntry.Recent && rc.entry != RailEntry.CatchUp) Modifier.onLongOk { onLongPress(rc.entry) } else Modifier)
                         .onPreviewKeyEvent { e -> if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) { onPick(rc.entry); true } else false },
                 ) { f ->
                     Row(
@@ -142,7 +152,8 @@ internal fun Rail(
                     ) {
                         val fg = if (f || isMoving) LocalTheme.current.colors.onFocus else Color.White
                         Text((if (isMoving) "↕ " else "") + rc.entry.titleText(), fontSize = 14.sp, color = fg, maxLines = 1,
-                            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            overflow = if (f) TextOverflow.Clip else TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f).then(if (f) Modifier.basicMarquee(RAIL_MARQUEE_TIMES) else Modifier))
                         Text(rc.count.toString(), fontSize = 11.sp, color = if (f || isMoving) fg else LocalTheme.current.colors.muted)
                     }
                 }
@@ -159,6 +170,11 @@ internal fun railLeftUnexpectedly(open: Boolean, menuOpen: Boolean, moving: Bool
 
 /** How long the highlight rests on a category before the guide shows it (spec: ~250–300ms). */
 internal const val CATEGORY_PREVIEW_MS = 275L
+/** Up/Down past the rail's ends stay in it: Up from the top row went to the nav bar and left the rail open (26 Nov). */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+internal fun Modifier.railFocusTrap() = focusProperties {
+    exit = { if (it == androidx.compose.ui.focus.FocusDirection.Up || it == androidx.compose.ui.focus.FocusDirection.Down) FocusRequester.Cancel else FocusRequester.Default }
+}.focusGroup()
 
 /** Ends move mode; Back (cancel) puts the category back where it started. */
 internal fun endRailMove(vm: LiveViewModel, state: GuideState, rail: List<RailItem>, cancel: Boolean) {
@@ -179,7 +195,7 @@ internal fun railMenu(e: RailEntry, horizontal: Boolean = false): GuideMenu? = w
 
 /** The category rail wired to the guide: pick, long-press Move up/down/Hide, move mode, close (spec §4.3). */
 @Composable
-fun CategoryRail(vm: LiveViewModel, state: GuideState, modifier: Modifier = Modifier) {
+fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui.focus.FocusRequester, modifier: Modifier = Modifier) {
     val rail by vm.rail.collectAsState()
     val entry by vm.entry.collectAsState()
     val others by vm.otherPlaylists.collectAsState()
@@ -222,6 +238,8 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, modifier: Modifier = Modi
             onMove = { d -> state.railMove?.let { vm.moveRail(it.entry, d) } },
             onMoveEnd = { cancel -> endRailMove(vm, state, rail.orEmpty(), cancel) },
             onClose = { close() },
+            // Back in TV guide › Go to the categories: Back here goes on to the menu, so it never loops with the grid's Back.
+            onBack = if (backOpensRail(vm)) { { state.heldFocus = menu; state.railOpen = false } } else { { close() } },
             onHighlight = { highlighted = it },
             onFocus = { has ->
                 // Safety net: should focus ever leave the open panel some other way (nothing but its own keys and its
@@ -237,6 +255,21 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, modifier: Modifier = Modi
     }
 }
 
+/** Back in TV guide › Go to the categories (#31), which applies, as the other choices do, while a channel is playing. */
+@Composable
+private fun backOpensRail(vm: LiveViewModel) = vm.settings.collectAsState().value.backToCategories && vm.previewingId.collectAsState().value != null
+
+/**
+ * For the guide grid of a layout with a [CategoryRail]: Back there opens the rail when the setting says so (Back in the
+ * rail then focuses the menu through [GuideState.heldFocus], which focus coming back to the grid clears).
+ */
+@Composable
+internal fun Modifier.backOpensRail(vm: LiveViewModel, state: GuideState): Modifier {
+    var focused by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = focused && !state.railOpen && backOpensRail(vm)) { state.railOpen = true }
+    return onFocusChanged { focused = it.hasFocus; if (focused) state.heldFocus = null }
+}
+
 /** A playlist header or nested category row in a rail's playlist sections; Right acts like OK, as on the other rows. */
 @Composable
 internal fun SectionRowBox(title: String, trailing: String, header: Boolean, nested: Boolean, onClick: () -> Unit, focusBg: Color, focusFg: Color) {
@@ -249,7 +282,8 @@ internal fun SectionRowBox(title: String, trailing: String, header: Boolean, nes
         ) {
             val fg = if (f) focusFg else Color.White
             Text(title, fontSize = 14.sp, fontWeight = if (header) FontWeight.SemiBold else FontWeight.Normal, color = fg, maxLines = 1,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                overflow = if (f) TextOverflow.Clip else TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).then(if (f) Modifier.basicMarquee(RAIL_MARQUEE_TIMES) else Modifier))
             Text(trailing, fontSize = if (header) 14.sp else 11.sp, color = if (f) fg else LocalTheme.current.colors.muted)
         }
     }

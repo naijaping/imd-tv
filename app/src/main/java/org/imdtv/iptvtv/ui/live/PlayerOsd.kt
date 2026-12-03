@@ -69,9 +69,9 @@ import org.imdtv.iptvtv.ui.home.guideProgressBlue
 import org.imdtv.iptvtv.ui.home.hm
 import org.imdtv.iptvtv.ui.screenStartPadding
 
-/** Multiview isn't built yet: the button shows "coming soon". Set [MULTIVIEW_BUTTON] false to hide it, [MULTIVIEW_READY] once it exists. */
+/** The Multi-Watch button: [MULTIVIEW_BUTTON] false hides it; [MULTIVIEW_READY] false makes it say "coming soon" instead. */
 const val MULTIVIEW_BUTTON = true
-const val MULTIVIEW_READY = false
+const val MULTIVIEW_READY = true
 
 /** The OSD's buttons, left to right. */
 enum class OsdButton(val labelRes: Int) { RECORD(R.string.osd_record), STOP(R.string.osd_stop), PLAY(R.string.osd_play), GUIDE(R.string.osd_guide), MULTIVIEW(R.string.osd_multiview) }

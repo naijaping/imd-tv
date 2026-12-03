@@ -1,5 +1,10 @@
 package org.imdtv.iptvtv.ui
 
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.ui.input.pointer.pointerInput
+import org.imdtv.iptvtv.data.settings.delta
 import org.imdtv.iptvtv.ui.hasCatchUp
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -18,6 +23,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -49,17 +56,21 @@ import org.imdtv.iptvtv.ui.live.LiveViewModel
 private val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
 /**
- * Full-screen playback. OK opens the OSD (PlayerOsd: Record, Stop, Play/Pause, Guide, Multiview; Back or 5 s without a
- * key closes it). Down on its buttons opens the full panel it replaced on OK: live, the info overlay (recent channels,
- * Settings, Restart); VOD, the player's own controls (subtitles, tracks). So does Info or Menu while it's closed.
- * Live also zaps with Up/Down (or Left/Right).
+ * Full-screen playback. Live ([liveVm] set): OK opens the OSD (PlayerOsd: Record, Stop, Play/Pause, Guide, Multi-Watch;
+ * Back or 5 s without a key closes it); Down on its buttons, or the Info arrow action, opens the info overlay (recent
+ * channels, Settings, rewind / fast-forward / LIVE with live pause). Not live: the player's own controls.
  */
 @Composable
 fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = null, onGuide: () -> Unit = {}, showClock: Boolean = false,
-                 aspect: VideoAspect = VideoAspect.AUTO, onStop: () -> Unit = {}, recordingOn: Boolean = false) {
+                 aspect: VideoAspect = VideoAspect.AUTO, onCategories: () -> Unit = onGuide, onSettings: () -> Unit = {},
+                 /** Where the episode's intro is, in ms: Skip intro shows while inside it (#71). */ intro: LongRange? = null,
+                 /** The episode playing has one after it (#71): its button shows near the end. */ next: NextUp? = null,
+                 onStop: () -> Unit = {}, recordingOn: Boolean = false) {
     val live = liveVm != null
     val context = androidx.compose.ui.platform.LocalContext.current
     val zapLeftRight = liveVm?.settings?.collectAsState()?.value?.zapLeftRight == true
+    val dpadKeys = liveVm?.settings?.collectAsState()?.value?.dpadKeys.orEmpty()
+    val dpad = remember(dpadKeys) { org.imdtv.iptvtv.data.settings.parseDpadKeys(dpadKeys) }
     val focused = liveVm?.focused?.collectAsState()?.value
     val name = focused?.displayName(liveVm.strip.collectAsState().value) ?: title
     // Kept with the channel it is for: a stream that fails inside play() reports before a zap's effects run.
@@ -74,11 +85,14 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     var lastKey by remember { mutableLongStateOf(0L) }
     var menuOpen by remember { mutableStateOf(false) }
     var stopRecAsk by remember { mutableStateOf<Long?>(null) }
-    val held by player.liveHeld.collectAsState()
     val keys = remember { FocusRequester() }
     val leftHeld = remember { BooleanArray(1) }
     val c = (context.applicationContext as org.imdtv.iptvtv.IptvApp).container
     fun notice(res: Int) { c.recordings.prompt.value = org.imdtv.iptvtv.recording.Prompt.Notice("", res = res) }
+    // Live paused without live pause (it's off, or the stream can't be kept): the stream let go, rejoined at the live edge.
+    val liveHeld by player.liveHeld.collectAsState()
+    // Live pause on (Settings › Playback): Play/Pause holds the picture and carries on from the buffer.
+    var shiftPaused by remember { mutableStateOf(false) }
     BackHandler(enabled = overlay || osd) { overlay = false; osd = false }
     LaunchedEffect(overlay, osd, lastKey, menuOpen, stopRecAsk) {
         if (overlay) { if (!menuOpen) { delay(5_000); overlay = false } }
@@ -87,18 +101,54 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     }
     val recordingOnChannel = liveVm?.recordingOnChannel?.collectAsState()?.value.orEmpty()
 
+    var inIntro by remember { mutableStateOf(false) }
+    LaunchedEffect(intro) {
+        inIntro = false
+        if (intro != null) while (true) { inIntro = player.player.currentPosition.let { it >= intro.first && it < intro.last - 1_000 }; delay(500) }
+    }
+    // Read while drawing only: the shade moves ten times a second.
+    var shade by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    var nextShown by remember { mutableStateOf(false) }
+    var stayed by remember(next?.url) { mutableStateOf(false) }
+    LaunchedEffect(next?.url) {
+        nextShown = false
+        if (next != null) while (true) {
+            val at = org.imdtv.iptvtv.player.nextShade(player.player.currentPosition, player.player.duration)
+            shade = at ?: 0f
+            nextShown = at != null
+            delay(if (at == null) 500 else 100)
+        }
+    }
+    val offerNext = next != null && nextShown && !stayed && error == null
+    BackHandler(enabled = offerNext) { stayed = true; next?.onStay?.invoke() }
+    val skip = androidx.compose.runtime.rememberUpdatedState(if (inIntro && intro != null) ({ player.player.seekTo(intro.last); inIntro = false }) else if (offerNext) next!!.onPlay else null)
+
+    // Live pause (#79): the remote's media keys; without them, the overlay's buttons.
+    val shifting = player.shifting.collectAsState().value && live
+    val held = remember { ScanHold() }
+    fun mediaKey(e: androidx.compose.ui.input.key.KeyEvent): Boolean {
+        if (e.key == Key.MediaRewind || e.key == Key.MediaFastForward) return held.key(e, if (e.key == Key.MediaRewind) -1 else 1, player)
+        val act: () -> Unit = when (e.key) {
+            Key.MediaPlayPause -> ({ player.shiftPause(player.player.playWhenReady) })
+            Key.MediaPause -> ({ player.shiftPause(true) })
+            Key.MediaPlay -> ({ player.shiftPause(false) })
+            else -> return false
+        }
+        if (e.type == KeyEventType.KeyDown) act()
+        return true
+    }
+    // Leaving full screen: the channel plays on (behind live) in the guide's preview.
+    androidx.compose.runtime.DisposableEffect(live) { onDispose { if (live) player.shiftPause(false) } }
+
     Box(
         Modifier.fillMaxSize().background(Color.Black)
-            .onPreviewKeyEvent { lastKey = System.nanoTime(); liveVm?.numberKey(it, true) == true },
+            .onPreviewKeyEvent { lastKey = System.nanoTime(); shifting && mediaKey(it) || liveVm?.numberKey(it, true) == true },
     ) {
         // 16:9 / 4:3: the view is boxed to that shape and the picture stretched to fill it; Fill zooms and crops.
         val box = when (aspect) { VideoAspect.WIDE -> 16f / 9; VideoAspect.STANDARD -> 4f / 3; else -> null }
         AndroidView(
-            factory = { ctx -> PlayerView(ctx).also {
-                // Not live (movies, episodes, addons, Plex/Jellyfin, recordings, catch-up): the player's own controls,
-                // as before the live OSD (seek bar, rewind/forward, subtitles, tracks). Live: the OSD below instead.
+            factory = { ctx -> VodPlayerView(ctx) { skip.value }.also {
                 it.useController = !live
-                if (live) it.setKeepContentOnPlayerReset(true) // live paused: the last frame stays
                 if (!live) { insetControls(it); it.setShowSubtitleButton(true); keepFocusWhenControlsHide(it) } // shown beside the cog only when the file has subtitles
                 player.attach(it)
                 if (live) it.isFocusable = false else it.requestFocus()
@@ -111,37 +161,85 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
             onRelease = { player.detach(it) },
             modifier = if (box == null) Modifier.fillMaxSize() else Modifier.align(Alignment.Center).fillMaxHeight().aspectRatio(box, matchHeightConstraintsFirst = true),
         )
-        // Live only. Key target while the OSD and panels are closed. OK opens on key-up, so the same press can't also click the TV guide card.
-        if (liveVm != null) Box(Modifier.fillMaxSize().focusRequester(keys).focusable().onKeyEvent { e ->
-            if (overlay || osd) return@onKeyEvent false
-            if (e.key == Key.Info || e.key == Key.Menu) { if (e.type == KeyEventType.KeyUp) overlay = true; return@onKeyEvent true }
-            if (e.key == Key.MediaPlayPause || e.key == Key.MediaPlay || e.key == Key.MediaPause) {
-                if (e.type == KeyEventType.KeyDown) { if (held) player.rejoinLive() else player.holdLive() }
-                return@onKeyEvent true
+        if (inIntro && intro != null) Text(androidx.compose.ui.res.stringResource(org.imdtv.iptvtv.R.string.vod_skip_intro), fontSize = 15.sp, color = Color.Black,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 110.dp).background(Color.White, RoundedCornerShape(8.dp))
+                .onTouchTap { skip.value?.invoke() }.padding(horizontal = 18.dp, vertical = 9.dp))
+        // A lighter shade sweeps across as the last seconds run out; with Auto-play off there's nothing to count down to.
+        else if (offerNext) Text(androidx.compose.ui.res.stringResource(R.string.vod_next_episode), fontSize = 15.sp, color = Color.Black,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 110.dp).clip(RoundedCornerShape(8.dp))
+                .drawBehind {
+                    drawRect(if (next!!.countdown) Color(0xFFA6ACB8) else Color.White)
+                    if (next.countdown) drawRect(Color.White, size = androidx.compose.ui.geometry.Size(size.width * shade, size.height))
+                }
+                .onTouchTap { skip.value?.invoke() }.padding(horizontal = 18.dp, vertical = 9.dp))
+        if (liveVm != null) {
+            // Key target while the overlay is closed. OK opens on key-up, so the same press can't also click the TV guide card.
+            // An arrow's action (#21): zaps repeat while held; the others act once, on the first press.
+            fun arrow(k: org.imdtv.iptvtv.data.settings.Dpad, first: Boolean) {
+                when (org.imdtv.iptvtv.data.settings.dpadAction(k, zapLeftRight, dpad)) {
+                    org.imdtv.iptvtv.data.settings.DpadAction.CHANNEL_PREV -> liveVm.zapBy(-1)
+                    org.imdtv.iptvtv.data.settings.DpadAction.CHANNEL_NEXT -> liveVm.zapBy(1)
+                    org.imdtv.iptvtv.data.settings.DpadAction.WATCHED_BACK -> liveVm.toPreviousChannel(1)
+                    org.imdtv.iptvtv.data.settings.DpadAction.WATCHED_FORWARD -> liveVm.toPreviousChannel(-1)
+                    org.imdtv.iptvtv.data.settings.DpadAction.GUIDE -> if (first) onGuide()
+                    org.imdtv.iptvtv.data.settings.DpadAction.CATEGORIES -> if (first) onCategories()
+                    org.imdtv.iptvtv.data.settings.DpadAction.INFO -> if (first) overlay = true
+                    org.imdtv.iptvtv.data.settings.DpadAction.SETTINGS -> if (first) onSettings()
+                    org.imdtv.iptvtv.data.settings.DpadAction.MULTI_WATCH -> if (first) focused?.let { liveVm.multiWatch.tryEmit(it) }
+                    else -> Unit
+                }
             }
-            run {
+            Box(Modifier.fillMaxSize().focusRequester(keys).focusable().pointerInput(focused, overlay) {
+                // Touch (#29): tap = OK (the overlay; again closes it), swipe = that arrow's action, long press on catch-up = hold Left.
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    var last = down.position
+                    fun moved() = (last - down.position).getDistance() > viewConfiguration.touchSlop
+                    val lifted = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                        do { val e = awaitPointerEvent(); e.changes.firstOrNull()?.let { last = it.position } } while (e.changes.any { it.pressed })
+                        true
+                    }
+                    val long = lifted == null && !moved()
+                    if (lifted == null) do { val e = awaitPointerEvent(); e.changes.firstOrNull()?.let { last = it.position } } while (e.changes.any { it.pressed })
+                    val d = last - down.position
+                    val swipe = 48.dp.toPx()
+                    when {
+                        long -> if (focused?.hasCatchUp == true) liveVm.jumpBack(focused)
+                        overlay || osd -> { overlay = false; osd = false }
+                        kotlin.math.abs(d.y) > swipe && kotlin.math.abs(d.y) > kotlin.math.abs(d.x) ->
+                            arrow(if (d.y < 0) org.imdtv.iptvtv.data.settings.Dpad.UP else org.imdtv.iptvtv.data.settings.Dpad.DOWN, first = true)
+                        kotlin.math.abs(d.x) > swipe -> arrow(if (d.x < 0) org.imdtv.iptvtv.data.settings.Dpad.LEFT else org.imdtv.iptvtv.data.settings.Dpad.RIGHT, first = true)
+                        !moved() -> liveVm.lockedChannel.value?.let { liveVm.preview(it) } ?: run { osd = true }
+                    }
+                }
+            }.onKeyEvent { e ->
+                if (overlay || osd) return@onKeyEvent false
+                val k = when (e.key) {
+                    Key.DirectionUp -> org.imdtv.iptvtv.data.settings.Dpad.UP; Key.DirectionDown -> org.imdtv.iptvtv.data.settings.Dpad.DOWN
+                    Key.DirectionLeft -> org.imdtv.iptvtv.data.settings.Dpad.LEFT; Key.DirectionRight -> org.imdtv.iptvtv.data.settings.Dpad.RIGHT
+                    else -> null
+                }
                 when {
-                    // A parental-locked channel: OK asks for the PIN again instead of opening the OSD.
+                    // A parental-locked channel: OK asks for the PIN again instead of opening the overlay.
                     e.key in OK -> { if (e.type == KeyEventType.KeyUp) liveVm.lockedChannel.value?.let { liveVm.preview(it) } ?: run { osd = true }; true }
                     // Catch-up channel: Left acts on key-up, and held it jumps 30 s back into catch-up of the programme on now.
                     e.key == Key.DirectionLeft && focused?.hasCatchUp == true -> {
                         if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0) { if (!leftHeld[0]) { leftHeld[0] = true; liveVm.jumpBack(focused) } }
                         else if (e.type == KeyEventType.KeyUp) {
-                            if (!leftHeld[0]) zapDelta(e.key, zapLeftRight)?.let(liveVm::zapBy) ?: zapDelta(e.key, !zapLeftRight)?.let(liveVm::toPreviousChannel)
+                            if (!leftHeld[0]) arrow(org.imdtv.iptvtv.data.settings.Dpad.LEFT, first = true)
                             leftHeld[0] = false
                         }
                         true
                     }
-                    // The other pair of arrows steps through the channels watched before (Playback › View Previous Channel With).
-                    zapDelta(e.key, !zapLeftRight) != null -> { if (e.type == KeyEventType.KeyDown) zapDelta(e.key, !zapLeftRight)?.let(liveVm::toPreviousChannel); true }
-                    zapDelta(e.key, zapLeftRight) != null -> { if (e.type == KeyEventType.KeyDown) zapDelta(e.key, zapLeftRight)?.let(liveVm::zapBy); true }
+                    // By default one pair zaps and the other steps through the channels watched before (Playback › View Previous Channel With).
+                    k != null -> { if (e.type == KeyEventType.KeyDown) arrow(k, e.nativeKeyEvent.repeatCount == 0); true }
                     // The remote's Channel Up/Down zap whatever the arrow setting (Up = next channel).
                     e.key == Key.ChannelUp || e.key == Key.ChannelDown -> { if (e.type == KeyEventType.KeyDown) liveVm.zapBy(if (e.key == Key.ChannelUp) 1 else -1); true }
                     else -> false
                 }
-            }
-        })
-        if (liveVm != null && overlay) LiveOverlay(liveVm, onGuide = onGuide, onPick = { liveVm.switchTo(it); overlay = false }, onMenuOpen = { menuOpen = it })
+            })
+            if (overlay) LiveOverlay(liveVm, onGuide = onGuide, onPick = { liveVm.switchTo(it); overlay = false }, onMenuOpen = { menuOpen = it })
+        }
         if (osd && liveVm != null) {
             val ch = focused
             val strip = liveVm?.strip?.collectAsState()?.value.orEmpty()
@@ -156,14 +254,17 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
                 title = cur?.title ?: ch?.displayName(strip) ?: title,
                 episode = cur?.let { p -> if (p.season != null && p.episode != null) androidx.compose.ui.res.stringResource(R.string.osd_se, p.season, p.episode) else org.imdtv.iptvtv.ui.live.episodeLabel(p) },
                 badges = listOfNotNull(cur?.ageRating?.toString()) + org.imdtv.iptvtv.player.badges(formats),
-                programme = cur, channelName = ch?.displayName(strip).orEmpty(), recording = recId != null, recordButton = recordingOn && ch != null, paused = held,
+                programme = cur, channelName = ch?.displayName(strip).orEmpty(), recording = recId != null, recordButton = recordingOn && ch != null, paused = if (shifting) shiftPaused else liveHeld,
             )
             org.imdtv.iptvtv.ui.live.PlayerOsd(info, actions = org.imdtv.iptvtv.ui.live.OsdActions(
                 onRecord = { if (recId != null) stopRecAsk = recId else if (ch != null) liveVm.recordNow(ch) },
                 onStop = { osd = false; player.stop(); onStop() },
-                onPlayPause = { if (held) { player.rejoinLive(); notice(R.string.osd_resuming_live) } else player.holdLive() },
+                onPlayPause = {
+                    if (shifting) { shiftPaused = !shiftPaused; player.shiftPause(shiftPaused) }
+                    else if (liveHeld) { player.rejoinLive(); notice(R.string.osd_resuming_live) } else player.holdLive()
+                },
                 onGuide = { osd = false; onGuide() },
-                onMultiview = { notice(R.string.osd_multiview_soon) },
+                onMultiview = { if (org.imdtv.iptvtv.ui.live.MULTIVIEW_READY && ch != null) { osd = false; liveVm.multiWatch.tryEmit(ch) } else notice(R.string.osd_multiview_soon) },
                 onMore = { osd = false; overlay = true },
                 onClose = { osd = false },
             ))
@@ -174,9 +275,13 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
                 )) { stopRecAsk = null }
             }
         }
-        if (held && !osd) Text(androidx.compose.ui.res.stringResource(R.string.osd_live_paused), fontSize = 14.sp, color = Color.White,
+        if (liveHeld && !osd) Text(androidx.compose.ui.res.stringResource(R.string.osd_live_paused), fontSize = 14.sp, color = Color.White,
             modifier = Modifier.align(Alignment.TopEnd).padding(top = 27.dp, end = 48.dp).background(Color(0x99000000), RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 4.dp))
         if (player.buffering.collectAsState().value && error == null) Spinner(Modifier.align(Alignment.Center), size = 40.dp)
+        // Playing behind live, the badge shows only for a while after a key or the overlay (#79): the overlay's LIVE button still tells.
+        var recent by remember { mutableStateOf(true) }
+        LaunchedEffect(lastKey, overlay) { recent = true; delay(5_000); recent = false }
+        if (shifting && !overlay && !osd) ShiftBadge(player, recent, Modifier.align(Alignment.TopStart).padding(top = 27.dp, start = 48.dp))
         if (showClock) PlayerClock(Modifier.align(Alignment.TopEnd).padding(top = 27.dp, end = 48.dp))
         error?.let {
             Text(it, color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color(0xCC000000)).padding(24.dp))
@@ -190,6 +295,54 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
                 modifier = Modifier.align(Alignment.Center).background(Color(0xCC000000), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(24.dp))
         }
     }
+}
+
+/** The next episode: [url] is the one playing. [countdown]: it starts by itself at the end. */
+class NextUp(val url: String, val countdown: Boolean, val onPlay: () -> Unit, val onStay: () -> Unit)
+
+/** One press of rewind or fast forward on live TV. */
+/**
+ * Rewind / fast-forward keys (#79): held = 2x until let go; a press (acted on when let go) = 2x, 3x, 4x.
+ * Repeats come while held, so the first press can't tell yet.
+ */
+internal class ScanHold {
+    private var holding = false
+    fun key(e: androidx.compose.ui.input.key.KeyEvent, dir: Int, player: PlayerManager): Boolean {
+        when (e.type) {
+            KeyEventType.KeyDown -> if (e.nativeKeyEvent.repeatCount > 0 && !holding) { holding = true; player.setScan(2 * dir) }
+            KeyEventType.KeyUp -> if (holding) { holding = false; player.setScan(0) } else player.shiftScan(dir)
+        }
+        return true
+    }
+}
+
+/** "◀◀ 2x" / "2x ▶▶"; null at normal speed. */
+internal fun scanLabel(speed: Int): String? = when { speed < 0 -> "◀◀ ${-speed}x"; speed > 0 -> "${speed}x ▶▶"; else -> null }
+/** Nearer live than this counts as live. */
+internal const val SHIFT_LIVE = 10_000L
+
+/** (paused, ms behind live), twice a second; null = no live pause on this channel. */
+@Composable
+internal fun shiftNow(player: PlayerManager): Pair<Boolean, Long>? = androidx.compose.runtime.produceState(shiftRead(player), player) {
+    while (true) { delay(500); value = shiftRead(player) }
+}.value
+
+private fun shiftRead(player: PlayerManager) = player.shiftState()?.let { (behind, _) -> !player.player.playWhenReady to behind / 1000 * 1000 }
+
+/** "-2:35", "-1:02:35". */
+internal fun shiftLabel(ms: Long): String = (ms / 1000).let { s -> if (s >= 3600) "-%d:%02d:%02d".format(s / 3600, s % 3600 / 60, s % 60) else "-%d:%02d".format(s / 60, s % 60) }
+
+/** Paused, scanning, or behind live and [recent]. */
+internal fun shiftBadgeShown(paused: Boolean, behind: Long, scanning: Boolean, recent: Boolean) = paused || scanning || recent && behind >= SHIFT_LIVE
+
+/** Full screen while paused or scanning, and for a few seconds after a key while behind live. */
+@Composable
+private fun ShiftBadge(player: PlayerManager, recent: Boolean, modifier: Modifier) {
+    val (paused, behind) = shiftNow(player) ?: return
+    val scan = scanLabel(player.scan.collectAsState().value)
+    if (!shiftBadgeShown(paused, behind, scan != null, recent)) return
+    Text((scan?.let { "$it  " } ?: if (paused) androidx.compose.ui.res.stringResource(R.string.live_paused) + "  " else "") + shiftLabel(behind), fontSize = 14.sp, color = Color.White,
+        modifier = modifier.background(Color(0x99000000), RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 4.dp))
 }
 
 /** Its own composable, so the minute tick recomposes only this Text. */
@@ -222,8 +375,19 @@ fun keepFocusWhenControlsHide(view: PlayerView) {
     })
 }
 
-/** Full screen zap keys: Up/Down, or Left/Right (Left = previous) by the setting; null for any other key. */
-fun zapDelta(key: Key, leftRight: Boolean): Int? = when {
-    leftRight -> when (key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> null }
-    else -> when (key) { Key.DirectionUp -> -1; Key.DirectionDown -> 1; else -> null }
+
+
+/** OK presses [skip] while it's offered and the controls are hidden: the view keeps the focus, which the D-pad needs to bring the controls back. */
+private class VodPlayerView(context: android.content.Context, private val skip: () -> (() -> Unit)?) : PlayerView(context) {
+    private var swallowUp = false
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        val ok = event.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == android.view.KeyEvent.KEYCODE_ENTER || event.keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
+        if (ok && event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            swallowUp = false
+            // At the end the player shows its controls by itself (focus on replay): OK still takes the button.
+            if (!isControllerFullyVisible || player?.playbackState == androidx.media3.common.Player.STATE_ENDED) skip()?.let { it(); swallowUp = true; return true }
+        }
+        if (ok && swallowUp) { if (event.action == android.view.KeyEvent.ACTION_UP) swallowUp = false; return true }
+        return super.dispatchKeyEvent(event)
+    }
 }

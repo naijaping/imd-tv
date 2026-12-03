@@ -19,10 +19,15 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val themeColour = stringPreferencesKey("theme_colour")
     private val autoplay = booleanPreferencesKey("autoplay_on_scroll")
     private val decoder = stringPreferencesKey("audio_decoder")
+    private val audioDelay = intPreferencesKey("audio_delay_ms")
+    private val channelAudioDelays = stringPreferencesKey("channel_audio_delays")
+    private val bufferSeconds = intPreferencesKey("buffer_seconds")
     private val lastChannelOnStart = booleanPreferencesKey("last_channel_on_start")
     private val confirmExit = booleanPreferencesKey("confirm_exit")
     private val zapLeftRight = booleanPreferencesKey("zap_left_right")
+    private val dpadKeys = stringPreferencesKey("dpad_keys")
     private val backToFullScreen = booleanPreferencesKey("back_to_full_screen")
+    private val backToCategories = booleanPreferencesKey("back_to_categories")
     private val showChannelNumbers = booleanPreferencesKey("show_channel_numbers")
     private val themeDark = booleanPreferencesKey("theme_dark")
     private val clock24h = booleanPreferencesKey("clock_24h")
@@ -42,12 +47,23 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val homeRowItems = androidx.datastore.preferences.core.intPreferencesKey("home_row_items")
     private val themeLooks = stringPreferencesKey("theme_looks")
     private val guidesOff = androidx.datastore.preferences.core.stringSetPreferencesKey("guides_off")
+    private val sportsTab = booleanPreferencesKey("sports_tab")
+    private val sports = androidx.datastore.preferences.core.stringSetPreferencesKey("sports")
+    /** The sports that existed when [sports] was saved: one added since starts switched on. */
+    private val sportsKnown = androidx.datastore.preferences.core.stringSetPreferencesKey("sports_known")
+    private val sportsSport = stringPreferencesKey("sports_sport")
+    private val sportsLeagues = androidx.datastore.preferences.core.stringSetPreferencesKey("sports_leagues")
+    private val sportsTeams = androidx.datastore.preferences.core.stringSetPreferencesKey("sports_teams")
+    private val sportsPreviewFade = booleanPreferencesKey("sports_preview_fade")
+    private val sportsTeamResults = booleanPreferencesKey("sports_team_results")
+    private val sportsFocusPreview = booleanPreferencesKey("sports_focus_preview")
     private val liveSubtitlesOn = booleanPreferencesKey("live_subtitles_on")
     private val videoAspect = stringPreferencesKey("video_aspect")
     private val mergeChannels = booleanPreferencesKey("merge_channels")
     private val mergeAcross = booleanPreferencesKey("merge_across")
     private val mergeBy = stringPreferencesKey("merge_by")
     private val vodTwoRows = booleanPreferencesKey("vod_two_rows")
+    private val logoSize = stringPreferencesKey("logo_size")
     private val titleSize = stringPreferencesKey("title_size")
     private val cardCorners = stringPreferencesKey("card_corners")
     private val remindBeforeMin = androidx.datastore.preferences.core.intPreferencesKey("remind_before_min")
@@ -84,8 +100,10 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val daysToKeep = intPreferencesKey("epg_days_to_keep")
     private val pastDays = intPreferencesKey("epg_past_days")
     private val lastChannel = longPreferencesKey("last_live_channel_id")
+    private val lastEntry = stringPreferencesKey("last_live_entry_key")
     private val matchLanguage = booleanPreferencesKey("match_tv_language")
     private val logoOrder = stringPreferencesKey("logo_order")
+    private val logoCountries = androidx.datastore.preferences.core.stringSetPreferencesKey("logo_countries")
     private val guideOrder = stringPreferencesKey("guide_order")
     /** Since "Your EPG sources" became a kind: an order here may leave it out on purpose; one under [guideOrder] predates it. */
     private val guideKinds = stringPreferencesKey("guide_kinds")
@@ -98,6 +116,13 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val showDateTime = booleanPreferencesKey("show_date_time")
     private val showPing = booleanPreferencesKey("show_ping")
     private val showRecent = booleanPreferencesKey("show_recent")
+    private val railHoldJump = booleanPreferencesKey("rail_hold_jump")
+    private val wideGuideNames = booleanPreferencesKey("wide_guide_names")
+    private val multiPip = booleanPreferencesKey("multi_pip")
+    private val timeshiftMinutes = intPreferencesKey("timeshift_minutes")
+    private val markPlaying = booleanPreferencesKey("mark_playing")
+    private val autoplayNext = booleanPreferencesKey("autoplay_next_episode")
+    private val externalPlayer = booleanPreferencesKey("external_player")
     private val guideRows = intPreferencesKey("guide_rows")
     private val multiLineGuide = booleanPreferencesKey("multi_line_guide")
     private val subtitlesOn = booleanPreferencesKey("subtitles_on")
@@ -136,10 +161,15 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             themeColour = ThemeColour.entries.find { it.name == this[themeColour] } ?: d.themeColour,
             autoplayOnScroll = this[autoplay] ?: d.autoplayOnScroll,
             audioDecoder = this[decoder]?.let { n -> AudioDecoder.entries.find { it.name == n } } ?: d.audioDecoder,
+            audioDelayMs = this[audioDelay] ?: d.audioDelayMs,
+            channelAudioDelays = this[channelAudioDelays] ?: d.channelAudioDelays,
+            bufferSeconds = this[bufferSeconds] ?: d.bufferSeconds,
             lastChannelOnStart = this[lastChannelOnStart] ?: d.lastChannelOnStart,
             confirmExit = this[confirmExit] ?: d.confirmExit,
             zapLeftRight = this[zapLeftRight] ?: d.zapLeftRight,
+            dpadKeys = this[dpadKeys] ?: d.dpadKeys,
             backToFullScreen = this[backToFullScreen] ?: d.backToFullScreen,
+            backToCategories = this[backToCategories] ?: d.backToCategories,
             showChannelNumbers = this[showChannelNumbers] ?: d.showChannelNumbers,
             themeDark = this[themeDark] ?: d.themeDark,
             clock24h = this[clock24h] ?: d.clock24h,
@@ -160,6 +190,10 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             homeHeroImage = this[homeHeroImage] ?: d.homeHeroImage,
             homeRowItems = this[homeRowItems]?.takeIf { it in HOME_ROW_ITEMS } ?: d.homeRowItems,
             guidesOff = this[guidesOff].orEmpty(),
+            sportsTab = this[sportsTab] ?: d.sportsTab, sports = this[sports]?.let { it + (d.sports - (this[sportsKnown] ?: SPORTS_0_7)) } ?: d.sports, sportsSport = this[sportsSport] ?: d.sportsSport,
+            sportsLeagues = this[sportsLeagues] ?: d.sportsLeagues, sportsTeams = this[sportsTeams] ?: d.sportsTeams,
+            sportsPreviewFade = this[sportsPreviewFade] ?: d.sportsPreviewFade, sportsTeamResults = this[sportsTeamResults] ?: d.sportsTeamResults,
+            sportsFocusPreview = this[sportsFocusPreview] ?: d.sportsFocusPreview,
             themeLooks = this[themeLooks]?.split('|')?.mapNotNull { e -> e.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }?.toMap().orEmpty(),
             liveSubtitlesOn = this[liveSubtitlesOn] ?: d.liveSubtitlesOn,
             videoAspect = VideoAspect.entries.find { it.name == this[videoAspect] } ?: d.videoAspect,
@@ -167,6 +201,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             mergeAcross = this[mergeAcross] ?: d.mergeAcross,
             mergeBy = MergeBy.entries.find { it.name == this[mergeBy] } ?: d.mergeBy,
             vodTwoRows = this[vodTwoRows] ?: d.vodTwoRows,
+            logoSize = LogoSize.entries.find { it.name == this[logoSize] } ?: d.logoSize,
             titleSize = TitleSize.entries.find { it.name == this[titleSize] } ?: d.titleSize,
             cardCorners = CardCorners.entries.find { it.name == this[cardCorners] } ?: d.cardCorners,
             topMenuPreview = this[topMenuPreview] ?: d.topMenuPreview,
@@ -201,8 +236,10 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             epgDaysToKeep = this[daysToKeep] ?: d.epgDaysToKeep,
             epgPastDays = this[pastDays] ?: d.epgPastDays,
             lastLiveChannelId = this[lastChannel],
+            lastLiveEntryKey = this[lastEntry],
             matchTvLanguage = this[matchLanguage] ?: d.matchTvLanguage,
             logoOrder = order(this[logoOrder] ?: this[oldLogoSource]?.let(OLD_LOGO::get), LogoKind.entries) ?: d.logoOrder,
+            logoCountries = this[logoCountries],
             guideOrder = order(this[guideKinds], GuideKind.entries)
                 ?: order(this[guideOrder] ?: this[oldGuideSource]?.let(OLD_GUIDE::get), GuideKind.entries)?.let(::withUserGuides)
                 ?: d.guideOrder,
@@ -212,6 +249,12 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             showDateTime = this[showDateTime] ?: d.showDateTime,
             showPing = this[showPing] ?: d.showPing,
             showRecent = this[showRecent] ?: d.showRecent,
+            railHoldJump = this[railHoldJump] ?: d.railHoldJump,
+            wideGuideNames = this[wideGuideNames] ?: d.wideGuideNames,
+            multiPip = this[multiPip] ?: d.multiPip,
+            timeshiftMinutes = this[timeshiftMinutes] ?: d.timeshiftMinutes,
+            markPlaying = this[markPlaying] ?: d.markPlaying,
+            autoplayNext = this[autoplayNext] ?: d.autoplayNext, externalPlayer = this[externalPlayer] ?: d.externalPlayer,
             guideRows = this[guideRows] ?: d.guideRows,
             multiLineGuide = this[multiLineGuide] ?: d.multiLineGuide,
             subtitlesOn = this[subtitlesOn] ?: d.subtitlesOn,
@@ -236,10 +279,15 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[themeColour] = s.themeColour.name
         this[autoplay] = s.autoplayOnScroll
         this[decoder] = s.audioDecoder.name
+        this[audioDelay] = s.audioDelayMs
+        this[channelAudioDelays] = s.channelAudioDelays
+        this[bufferSeconds] = s.bufferSeconds
         this[lastChannelOnStart] = s.lastChannelOnStart
         this[confirmExit] = s.confirmExit
         this[zapLeftRight] = s.zapLeftRight
+        this[dpadKeys] = s.dpadKeys
         this[backToFullScreen] = s.backToFullScreen
+        this[backToCategories] = s.backToCategories
         this[showChannelNumbers] = s.showChannelNumbers
         this[themeDark] = s.themeDark
         this[clock24h] = s.clock24h
@@ -257,6 +305,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[homeHeroImage] = s.homeHeroImage
         this[homeRowItems] = s.homeRowItems
         this[guidesOff] = s.guidesOff
+        this[sportsTab] = s.sportsTab; this[sports] = s.sports; this[sportsKnown] = AppSettings().sports; this[sportsSport] = s.sportsSport
+        this[sportsLeagues] = s.sportsLeagues; this[sportsTeams] = s.sportsTeams; this[sportsPreviewFade] = s.sportsPreviewFade; this[sportsTeamResults] = s.sportsTeamResults; this[sportsFocusPreview] = s.sportsFocusPreview
         this[themeLooks] = s.themeLooks.entries.joinToString("|") { "${it.key}=${it.value}" }
         this[liveSubtitlesOn] = s.liveSubtitlesOn
         this[videoAspect] = s.videoAspect.name
@@ -269,6 +319,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[remindBeforeMin] = s.remindBeforeMin
         this[topMenuPreview] = s.topMenuPreview
         this[guideLogoBackground] = s.guideLogoBackground
+        this[logoSize] = s.logoSize.name
         this[vodTitleSize] = s.vodTitleSize.name
         this[epgTextSize] = s.epgTextSize.name
         this[guideDisplay] = s.guideDisplay.name
@@ -300,6 +351,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[pastDays] = s.epgPastDays
         this[matchLanguage] = s.matchTvLanguage
         this[logoOrder] = s.logoOrder.joinToString(",") { it.name }
+        s.logoCountries?.let { this[logoCountries] = it } ?: this.remove(logoCountries)
         this[guideKinds] = s.guideOrder.joinToString(",") { it.name }
         this[borrowSibling] = s.borrowSiblingGuide
         this[hideHeaders] = s.hideHeaderChannels
@@ -307,12 +359,19 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[showDateTime] = s.showDateTime
         this[showPing] = s.showPing
         this[showRecent] = s.showRecent
+        this[railHoldJump] = s.railHoldJump
+        this[wideGuideNames] = s.wideGuideNames
+        this[markPlaying] = s.markPlaying
+        this[timeshiftMinutes] = s.timeshiftMinutes
+        this[multiPip] = s.multiPip
+        this[autoplayNext] = s.autoplayNext; this[externalPlayer] = s.externalPlayer
         this[subtitlesOn] = s.subtitlesOn
         this[guideRows] = s.guideRows
         this[multiLineGuide] = s.multiLineGuide
         s.subtitleLanguage?.let { this[subtitleLanguage] = it } ?: remove(subtitleLanguage)
         s.backupFolder?.let { this[backupFolder] = it } ?: remove(backupFolder)
         s.lastLiveChannelId?.let { this[lastChannel] = it } ?: remove(lastChannel)
+        s.lastLiveEntryKey?.let { this[lastEntry] = it } ?: remove(lastEntry)
         this[recordingOn] = s.recordingOn
         this[recordTo] = s.recordTo.name
         s.recordUsbPath?.let { this[recordUsbPath] = it } ?: remove(recordUsbPath)
@@ -339,3 +398,6 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             s?.split(',')?.mapNotNull { n -> all.find { it.name == n.trim() } }?.distinct()?.takeIf { it.isNotEmpty() }
     }
 }
+
+/** The sports before "sports_known" was saved (0.7.x). */
+private val SPORTS_0_7 = setOf("soccer", "football", "basketball", "hockey", "rugby", "cricket")

@@ -93,6 +93,8 @@
     <string name="set_a_title_size">Μέγεθος κειμένου</string>
     <string name="set_a_multi_line">Ονόματα σε πολλές γραμμές</string>
     <string name="set_a_multi_line_expl">Τα ονόματα καναλιών και οι τίτλοι εκπομπών μπορούν να χωρίζονται σε 2 γραμμές στον οδηγό. Στα Celestial Glass χρειάζονται ψηλότερες γραμμές: 5 κανάλια στον οδηγό (ή 6 στο Celestial Glass)</string>
+    <string name="set_a_wide_names">Φαρδιά ονόματα καναλιών</string>
+    <string name="set_a_wide_names_expl">Διπλάσιος χώρος για τα ονόματα καναλιών στον οδηγό, λιγότερος για τις εκπομπές. Στα Celestial Glass και Liquid Glass το όνομα του καναλιού εμφανίζεται και δίπλα στο λογότυπο επάνω</string>
     <string name="set_a_reset_appearance">Επαναφορά εμφάνισης</string>
     <string name="set_a_reset_appearance_confirm">Πατήστε ξανά OK για να επανέλθουν όλες οι ρυθμίσεις εμφάνισης στις προεπιλογές</string>
     <string name="set_a_reset_appearance_expl">Θέμα, χρώματα, διάταξη οδηγού και ρολόι στις προεπιλογές</string>
@@ -160,6 +162,7 @@
     <string name="set_a_past_days_keep_expl">Ημέρες παλαιότερων εκπομπών που αποθηκεύονται σε κάθε ενημέρωση</string>
     <string name="set_a_add_source">Προσθήκη πηγής</string>
     <string name="set_a_add_source_expl">Επικολλήστε ή πληκτρολογήστε ένα URL οδηγού XMLTV</string>
+    <string name="set_a_phone_epg_done">Εστάλη. Η πηγή οδηγού προστέθηκε στην τηλεόραση.</string>
     <string name="set_a_use_source">Χρήση του %1$s</string>
     <string name="set_a_use_source_expl">Αν είναι ανενεργό, μένει στη λίστα αλλά δεν λαμβάνεται ούτε χρησιμοποιείται</string>
     <string name="set_a_rename">Μετονομασία</string>
@@ -174,6 +177,8 @@
     <string name="set_a_channel_numbers_expl">Εμφάνιση του αριθμού δίπλα στα ονόματα καναλιών</string>
     <string name="set_a_recently_watched">Πρόσφατες προβολές</string>
     <string name="set_a_recently_watched_expl">Εμφάνιση της κατηγορίας Πρόσφατες προβολές στον οδηγό TV</string>
+    <string name="set_a_rail_hold_jump">Παρατεταμένο πάτημα για άλμα</string>
+    <string name="set_a_rail_hold_jump_expl">Το παρατεταμένο πάτημα πάνω ή κάτω στη λίστα κατηγοριών μεταφέρει στην αρχή, στο τέλος ή στην επόμενη λίστα. Ανενεργό: κύλιση μίας γραμμής τη φορά</string>
     <string name="set_a_matching_logos">Αντιστοίχιση λογοτύπων ανοιχτού κώδικα με τα κανάλια σας…</string>
     <string name="set_a_my_logo_pack">Το πακέτο λογοτύπων μου</string>
     <string name="set_a_show_all">Εμφάνιση όλων</string>
@@ -269,7 +274,7 @@
         <item quantity="other">%d σειρές · OK για εμφάνιση/απόκρυψη · κρατήστε OK για μετακίνηση</item>
     </plurals>
     <string name="set_a_page_app">Εφαρμογή</string>
-    <string name="set_a_page_app_expl">Θέμα, χρώματα, ημερομηνία και ώρα</string>
+    <string name="set_a_page_app_expl">Θέμα, χρώματα, γλώσσα, ημερομηνία και ώρα</string>
     <string name="set_a_page_live_tv_expl">Γραμμές οδηγού, επικεφαλίδα και τίτλοι</string>
     <string name="set_a_page_vod_expl">Γραμμές και τίτλοι</string>
     <string name="set_a_title_size_live_expl">Μέγεθος ονομάτων καναλιών και τίτλων εκπομπών</string>
@@ -318,4 +323,15 @@
     <string name="set_a_corners_rounded">Στρογγυλεμένες</string>
     <string name="set_a_logo_bg">Φόντο λογότυπου καναλιού</string>
     <string name="set_a_logo_bg_expl">Το γκρι πλαίσιο πίσω από το λογότυπο του καναλιού στην κεφαλίδα του οδηγού</string>
+    <string name="set_a_mark_playing">Σήμανση του καναλιού που παίζει</string>
+    <string name="set_a_mark_playing_expl">Ένα ▶ πριν από το όνομα του καναλιού που παίζει, για να το βρίσκετε ξανά μετά την κύλιση του οδηγού</string>
+    <string name="set_a_account">Λογαριασμός</string>
+    <string name="set_a_account_unavailable">Ο πάροχος δεν απάντησε. Το OK δοκιμάζει ξανά.</string>
+    <string name="set_a_account_expires">Λήγει %1$s</string>
+    <string name="set_a_account_no_expiry">Χωρίς ημερομηνία λήξης</string>
+    <string name="set_a_account_connections">%1$d από %2$d συνδέσεις σε χρήση</string>
+    <string name="set_a_time_offset_all">Χρονική μετατόπιση: όλοι οι οδηγοί</string>
+    <string name="set_a_time_offset_all_expl">Ορίζει την ίδια μετατόπιση σε όλους τους παρακάτω οδηγούς. Ένα κανάλι με δική του μετατόπιση τη διατηρεί</string>
+    <string name="set_a_logo_size">Μέγεθος λογότυπου καναλιού</string>
+    <string name="set_a_logo_size_expl">Λογότυπο στην κεφαλίδα του οδηγού και στις πληροφορίες πλήρους οθόνης. Η μεσαία κεφαλίδα δείχνει κάθε μέγεθος λίγο μικρότερο· η μικρή μένει στο Μεσαίο</string>
 </resources>

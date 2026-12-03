@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.settings
 
+import org.imdtv.iptvtv.data.settings.encodeDpadKeys
 import androidx.compose.ui.draw.alpha
 import org.imdtv.iptvtv.R
 import androidx.annotation.StringRes
@@ -51,13 +52,13 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import org.imdtv.iptvtv.data.settings.AudioDecoder
 import org.imdtv.iptvtv.ui.AppLogo
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import org.imdtv.iptvtv.ui.FocusBox
 
 enum class SettingsGroup(val title: String, @StringRes val labelRes: Int) {
     PLAYLISTS("Playlists", R.string.set_b_group_playlists), MEDIA_SERVERS("Media servers", R.string.set_b_group_media_servers), ADDONS("Addons", R.string.set_c_group_addons), CHANNELS("Channels & categories", R.string.set_b_group_channels),
     EPG("TV guide (EPG)", R.string.set_b_group_epg), VOD("Movies & Series", R.string.set_b_group_vod), PLAYBACK("Playback", R.string.set_b_group_playback),
     APPEARANCE("Appearance", R.string.set_b_group_appearance), HOME("Home", R.string.set_h_group), TOP_MENU("Top menu", R.string.set_e_group), BEHAVIOUR("App behaviour", R.string.set_b_group_behaviour),
+    SPORTS("SportsHub", R.string.live_tab_sports),
     BACKUP("Backup & sync", R.string.set_b_group_backup), ABOUT("About", R.string.set_b_group_about),
 }
 
@@ -69,7 +70,9 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     val s by vm.settings.collectAsState()
     // Back from Edit playlist (Settings left composition meanwhile): reopen that playlist's page.
     val editedPlaylist = remember { vm.playlistToReopen.also { vm.playlistToReopen = null } }
-    var group by remember { mutableStateOf(if (editedPlaylist != null) SettingsGroup.PLAYLISTS else initialGroup) }
+    // A media server's playlist is edited from (and reopens under) its Media servers page; it isn't listed in Playlists.
+    val editedServer = remember { vm.providers.value.firstOrNull { it.id == editedPlaylist }?.type?.takeIf { it in SERVER_TYPES } }
+    var group by remember { mutableStateOf(if (editedServer != null) SettingsGroup.MEDIA_SERVERS else if (editedPlaylist != null) SettingsGroup.PLAYLISTS else initialGroup) }
     var inRows by remember { mutableStateOf(false) }
     // Focus parked on the group while a page swaps: don't draw it focused (it flashed white).
     var parked by remember { mutableStateOf(false) }
@@ -95,7 +98,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     var reopenSources by remember { mutableStateOf(false) }
     val sourcesOpener = remember { FocusRequester() }
     var reopenPlaylist by remember { mutableStateOf<Long?>(null) }
-    var server by remember { mutableStateOf<org.imdtv.iptvtv.data.db.ProviderType?>(null) } // Media servers › Plex / Jellyfin
+    var server by remember { mutableStateOf(editedServer) } // Media servers › Plex / Jellyfin
     var reopenServer by remember { mutableStateOf<org.imdtv.iptvtv.data.db.ProviderType?>(null) }
     val serverOpeners = remember { SERVER_TYPES.associateWith { FocusRequester() } }
     val openers = remember { ChannelPage.entries.associateWith { FocusRequester() } }
@@ -166,22 +169,8 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { if (initialGroup != SettingsGroup.PLAYLISTS || editedPlaylist != null) rowsFocus.requestFocus() else groupFocus.requestFocus() } }
     BackHandler(enabled = inRows) { runCatching { groupFocus.requestFocus() } }
 
-    // How far the open page has scrolled (px, <= 0): the logo shows only at the top, so rows never pass under it.
-    // Every page's list reports through nested scroll; a new page starts at the top.
-    val scrolled = remember { mutableStateOf(0f) }
-    LaunchedEffect(group, page, playlist, sourcesOpen, recordingOpen, syncOpen, backupOpen, server) { scrolled.value = 0f }
-    val scrollWatch = remember {
-        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
-            override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset,
-                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
-                scrolled.value = (scrolled.value + consumed.y).coerceAtMost(0f)
-                return androidx.compose.ui.geometry.Offset.Zero
-            }
-        }
-    }
-
     Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
-        Row(Modifier.fillMaxSize().padding(48.dp).nestedScroll(scrollWatch), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+        Row(Modifier.fillMaxSize().padding(48.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             // Scrolls: Xcube's short frame clipped the last group (About).
             Column(Modifier.width(260.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.set_b_settings), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(bottom = 16.dp))
@@ -257,11 +246,27 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         ChoiceRow(stringResource(R.string.set_b_audio_decoder), stringResource(R.string.set_b_audio_decoder_expl),
                             listOf(AudioDecoder.SOFTWARE, AudioDecoder.HARDWARE), s.audioDecoder,
                             { if (it == AudioDecoder.HARDWARE) stringResource(R.string.set_b_hardware) else stringResource(R.string.set_b_software) }, default = AppSettings().audioDecoder) { d -> vm.update { it.copy(audioDecoder = d) } }
-                        ChoiceRow(stringResource(R.string.set_b_change_channel), stringResource(R.string.set_b_change_channel_expl),
-                            listOf(false, true), s.zapLeftRight, { if (it) stringResource(R.string.set_b_left_right) else stringResource(R.string.set_b_up_down) }, default = AppSettings().zapLeftRight) { v -> vm.update { it.copy(zapLeftRight = v) } }
-                        // Always the other pair of arrows: picking one here flips Change channel with.
-                        ChoiceRow(stringResource(R.string.set_b_prev_channel), stringResource(R.string.set_b_prev_channel_expl),
-                            listOf(true, false), !s.zapLeftRight, { if (it) stringResource(R.string.set_b_left_right) else stringResource(R.string.set_b_up_down) }, default = !AppSettings().zapLeftRight) { v -> vm.update { it.copy(zapLeftRight = !v) } }
+                        ChoiceRow(stringResource(R.string.set_b_audio_sync), stringResource(R.string.set_b_audio_sync_expl), (-1000..1000 step 50).toList(), s.audioDelayMs,
+                            { if (it == 0) stringResource(R.string.set_b_audio_sync_off) else stringResource(R.string.set_b_audio_sync_ms, (if (it > 0) "+" else "") + it) },
+                            default = AppSettings().audioDelayMs) { v -> vm.update { it.copy(audioDelayMs = v) } }
+                        ChoiceRow(stringResource(R.string.set_b_buffer), stringResource(R.string.set_b_buffer_expl), listOf(0, 5, 10, 15, 30), s.bufferSeconds,
+                            { if (it == 0) stringResource(R.string.set_b_buffer_default) else stringResource(R.string.set_b_buffer_s, it) },
+                            ) { v -> vm.update { it.copy(bufferSeconds = v) } } // no "(Default)" tag: the option is already called Default
+                        ChoiceRow(stringResource(R.string.set_b_timeshift), stringResource(R.string.set_b_timeshift_expl), listOf(0, 15, 30, 60), s.timeshiftMinutes,
+                            { if (it == 0) stringResource(R.string.set_b_off) else stringResource(R.string.set_b_timeshift_min, it) }, default = AppSettings().timeshiftMinutes) { v -> vm.update { it.copy(timeshiftMinutes = v) } }
+                        // Each arrow's own action (#21). The old "Change channel with" pair is gone: a saved choice still shows
+                        // here as the arrow's action, and the default pair is tagged (Default).
+                        val dpad = org.imdtv.iptvtv.data.settings.parseDpadKeys(s.dpadKeys)
+                        listOf(org.imdtv.iptvtv.data.settings.Dpad.UP to R.string.set_b_dpad_up, org.imdtv.iptvtv.data.settings.Dpad.DOWN to R.string.set_b_dpad_down,
+                            org.imdtv.iptvtv.data.settings.Dpad.LEFT to R.string.set_b_dpad_left, org.imdtv.iptvtv.data.settings.Dpad.RIGHT to R.string.set_b_dpad_right).forEach { (k, title) ->
+                            ChoiceRow(stringResource(title), stringResource(R.string.set_b_dpad_expl), org.imdtv.iptvtv.data.settings.DPAD_CHOICES,
+                                org.imdtv.iptvtv.data.settings.dpadAction(k, s.zapLeftRight, dpad), { stringResource(it.labelRes) },
+                                default = org.imdtv.iptvtv.data.settings.dpadAction(k, AppSettings().zapLeftRight, emptyMap())) { a ->
+                                vm.update { it.copy(dpadKeys = (org.imdtv.iptvtv.data.settings.parseDpadKeys(it.dpadKeys) + (k to a)).encodeDpadKeys()) }
+                            }
+                        }
+                        SwitchRow(stringResource(R.string.set_b_autoplay_next), stringResource(R.string.set_b_autoplay_next_expl), s.autoplayNext) { on -> vm.update { it.copy(autoplayNext = on) } }
+                        SwitchRow(stringResource(R.string.set_b_external_player), stringResource(R.string.set_b_external_player_expl), s.externalPlayer) { on -> vm.update { it.copy(externalPlayer = on) } }
                         SettingRow(stringResource(R.string.set_b_recording), stringResource(R.string.set_b_recording_expl),
                             if (s.recordingOn) stringResource(R.string.set_b_on_arrow) else stringResource(R.string.set_b_off_arrow), Modifier.focusRequester(recordingOpener)) { park(); recordingOpen = true }
                         SwitchRow(stringResource(R.string.set_b_catch_up), stringResource(R.string.set_b_catch_up_expl), s.catchUpOn) { on -> vm.update { it.copy(catchUpOn = on) } }
@@ -276,21 +281,15 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                             vm.update { it.copy(lastChannelOnStart = on) }
                         }
                         ChoiceRow(stringResource(R.string.set_b_back_guide), stringResource(R.string.set_b_back_guide_expl),
-                            listOf(false, true), s.backToFullScreen, { if (it) stringResource(R.string.set_b_go_fullscreen) else stringResource(R.string.set_b_go_menu) }, default = AppSettings().backToFullScreen) { v -> vm.update { it.copy(backToFullScreen = v) } }
+                            listOf(0, 1, 2), if (s.backToFullScreen) 2 else if (s.backToCategories) 1 else 0,
+                            { stringResource(when (it) { 2 -> R.string.set_b_go_fullscreen; 1 -> R.string.set_b_go_categories; else -> R.string.set_b_go_menu }) }, default = 0) { v ->
+                            vm.update { it.copy(backToFullScreen = v == 2, backToCategories = v == 1) } }
                         SwitchRow(stringResource(R.string.set_b_hold_back), stringResource(R.string.set_b_hold_back_expl), s.holdBackOther) { on -> vm.update { it.copy(holdBackOther = on) } }
                         ChoiceRow(stringResource(R.string.set_b_guide_timeout), stringResource(R.string.set_b_guide_timeout_expl), listOf(0, 1, 2, 5, 10, 30), s.guideTimeoutMin,
                             { if (it == 0) stringResource(R.string.set_b_off) else stringResource(R.string.set_b_minutes, it) }, default = 0) { v -> vm.update { it.copy(guideTimeoutMin = v) } }
                         // Programme reminders (OK on a later programme in the TV guide): how early they go off.
                         ChoiceRow(stringResource(R.string.set_rem_before), stringResource(R.string.set_rem_before_expl), org.imdtv.iptvtv.reminder.REMIND_BEFORE, s.remindBeforeMin,
                             { if (it == 0) stringResource(R.string.set_rem_at_start) else stringResource(R.string.set_rem_min_before, it) }, default = AppSettings().remindBeforeMin) { v -> vm.update { it.copy(remindBeforeMin = v) } }
-                        // Not an AppSettings value: Android (13+) or AppLanguage keeps it, and the screen restarts in the new language.
-                        val ctx = androidx.compose.ui.platform.LocalContext.current
-                        val activity = remember(ctx) { generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().first() }
-                        ChoiceRow(stringResource(R.string.set_b_language), stringResource(R.string.set_b_language_expl), listOf("") + org.imdtv.iptvtv.ui.AppLanguage.TAGS,
-                            remember(activity) { org.imdtv.iptvtv.ui.AppLanguage.get(activity).substringBefore('-').substringBefore(',') },
-                            { if (it.isEmpty()) stringResource(R.string.set_b_system_default) else org.imdtv.iptvtv.ui.AppLanguage.nativeName(it) }, default = "") { tag ->
-                            org.imdtv.iptvtv.ui.AppLanguage.set(activity, tag)
-                        }
                         // Once on, the page itself takes the PIN (or backup word): it can turn the controls off.
                         val parental = ChannelPage.PARENTAL
                         val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -312,6 +311,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         SettingRow(stringResource(R.string.set_b_sync), stringResource(R.string.set_b_sync_expl),
                             syncRoleLabel(syncNow.role) + " ›", Modifier.focusRequester(syncOpener)) { park(); syncOpen = true }
                     }
+                    SettingsGroup.SPORTS -> org.imdtv.iptvtv.ui.sports.SportsSettingsRows(s, vm::update, first)
                     SettingsGroup.ABOUT -> AboutRows(first)
                 }
             }
@@ -322,7 +322,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
         // The same bar as Manage channels' "5 channels hidden"; not focusable, so it never takes focus from the rows.
         notice?.let { androidx.compose.ui.window.Popup(alignment = Alignment.BottomCenter) { org.imdtv.iptvtv.ui.InfoBar(it, Modifier.padding(bottom = 40.dp)) } }
         // Drawn last so a glass pane (Liquid Glass) never covers it.
-        if (scrolled.value > -1f) AppLogo(Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 48.dp).size(64.dp))
+        AppLogo(Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 48.dp).size(64.dp))
     }
 }
 
@@ -358,14 +358,17 @@ fun SettingRow(
     /** Picked up to move: the gold row of every move in Settings (as provider categories). */
     moving: Boolean = false,
     /** False: greyed out, still focusable (so the list scrolls past it), OK does nothing. */
-    enabled: Boolean = true, onClick: () -> Unit,
+    enabled: Boolean = true,
+    /** Text, not a button: a darker card, never drawn focused. The caller keeps focus off it (focusProperties). */
+    info: Boolean = false, onClick: () -> Unit,
 ) {
-    FocusBox(onClick = { if (enabled) onClick() }, modifier = modifier.then(if (enabled) Modifier else Modifier.alpha(.4f))) { focused ->
-        val f = focused || moving
+    // Always the alpha modifier, so enabled flipping keeps the same focus node (a focused row losing it threw focus to the groups).
+    FocusBox(onClick = { if (enabled && !info) onClick() }, modifier = modifier.alpha(if (enabled) 1f else .4f)) { focused ->
+        val f = (focused && !info) || moving
         androidx.compose.foundation.layout.BoxWithConstraints {
         val valueMax = minOf(320.dp, maxWidth * .45f)
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (moving) MOVING else if (f) Color.White else Color(0x14FFFFFF))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (moving) MOVING else if (f) Color.White else if (info) Color(0x40000000) else Color(0x14FFFFFF))
                 .padding(horizontal = 18.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

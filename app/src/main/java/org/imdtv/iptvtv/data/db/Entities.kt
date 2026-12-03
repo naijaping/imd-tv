@@ -11,11 +11,11 @@ import org.imdtv.iptvtv.data.model.StreamFormat
 enum class ProviderType {
     XTREAM, M3U, STALKER, PLEX, JELLYFIN, STREMIO,
     /** A Dispatcharr server: signed in with its own login, then loaded through its Xtream Codes API (DispatcharrAuth). */
-    DISPATCHARR;
+    DISPATCHARR, EMBY, SMB;
     /** Loaded through player_api.php with username + password (Dispatcharr's are the user's XC password). */
     val xtream get() = this == XTREAM || this == DISPATCHARR
     /** Added under Settings › Media servers: Movies + Series only, no form, not in file backups. */
-    val mediaServer get() = this == PLEX || this == JELLYFIN || this == STREMIO
+    val mediaServer get() = this == PLEX || this == JELLYFIN || this == STREMIO || this == EMBY || this == SMB
 }
 
 /** Where a user category sits in the category list (Your categories › Options › Priority). */
@@ -276,7 +276,11 @@ data class EpgLinkEntity(
     val sourceId: Long,
     val xmltvId: String,
     val manual: Boolean,
-)
+) {
+    /** #54 Remove guide: a manual link to nothing, so the matcher and sibling borrowing leave the channel without a guide. */
+    val isNoGuide get() = xmltvId.isEmpty()
+    companion object { fun noGuide(channelId: Long) = EpgLinkEntity(channelId, 0, "", manual = true) }
+}
 
 @Entity(
     tableName = "name_rule",

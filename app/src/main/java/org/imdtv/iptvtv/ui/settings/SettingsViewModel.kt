@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -35,6 +36,7 @@ import org.imdtv.iptvtv.data.backup.BackupException
 import org.imdtv.iptvtv.data.backup.decodeBackup
 import org.imdtv.iptvtv.data.backup.encodeBackup
 import org.imdtv.iptvtv.data.backup.listBackups
+import org.imdtv.iptvtv.data.backup.needsLogin
 import org.imdtv.iptvtv.data.backup.readBackup
 import org.imdtv.iptvtv.data.backup.writeBackup
 import org.imdtv.iptvtv.data.catalogue.countryLabel
@@ -65,6 +67,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val c = (app as IptvApp).container
     val plex = PlexAddFlow(c, viewModelScope)
     val jellyfin = JellyfinAddFlow(c, viewModelScope)
+    val emby = JellyfinAddFlow(c, viewModelScope, emby = true)
+    val smb = SmbAddFlow(c, viewModelScope)
     val stremio = StremioAddFlow(c, viewModelScope)
     val deletingPlaylists = c.providerRepository.removing
     val sync get() = c.sync
@@ -118,6 +122,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun renameSource(id: Long, name: String) { viewModelScope.launch { c.db.epgDao().renameSource(id, name.trim().ifEmpty { null }) } }
     fun setOffset(id: Long, minutes: Int) { viewModelScope.launch { c.db.epgDao().setOffset(id, minutes) } }
+    fun setOffsetAll(providerId: Long, minutes: Int) { viewModelScope.launch { c.db.epgDao().setOffsetAll(providerId, minutes) } }
     fun addSource(providerId: Long, url: String) {
         viewModelScope.launch { c.providerRepository.addEpgSource(providerId, url.trim(), null); EpgRefreshWorker.runNow(getApplication(), org.imdtv.iptvtv.work.GuideUpdateReason.SETTINGS_CHANGE) }
     }
@@ -147,6 +152,19 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.w("SettingsViewModel", "Removing $kind failed", e) // the next update removes it; never crash the app
             }
+        }
+    }
+
+    /** #74: what the provider says about [p]'s login; null when it doesn't answer. */
+    suspend fun account(p: org.imdtv.iptvtv.data.db.ProviderEntity): org.imdtv.iptvtv.data.source.XUserInfo? =
+        (c.sourceFor(p) as? org.imdtv.iptvtv.data.source.XtreamSource)?.account()
+
+    /** A media server's name, address or (SMB) login edited in place; a new address or login loads it again. */
+    fun editServer(id: Long, resync: Boolean, change: (org.imdtv.iptvtv.data.db.ProviderEntity) -> org.imdtv.iptvtv.data.db.ProviderEntity) {
+        viewModelScope.launch {
+            val p = c.db.providerDao().get(id) ?: return@launch
+            c.providerRepository.update(change(p))
+            if (resync) updatePlaylist(id)
         }
     }
 
@@ -260,10 +278,39 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         val had = LogoKind.OPEN_SOURCE in settings.value.logoOrder
         update { it.copy(logoOrder = order) }
         // builtinLogo doesn't depend on the order: match only when open-source logos are newly in use.
-        if (LogoKind.OPEN_SOURCE in order && !had && logoMatch?.isActive != true) logoMatch = viewModelScope.launch {
-            logoMatching.value = true
-            try { providerId.filterNotNull().first().let { c.logos.refreshBuiltin(it) } } finally { logoMatching.value = false }
+        if (LogoKind.OPEN_SOURCE in order && !had && logoMatch?.isActive != true) matchLogos()
+    }
+
+    fun setOpenLogos(on: Boolean) = settings.value.logoOrder.let { o ->
+        setLogoOrder(if (on) (o + LogoKind.OPEN_SOURCE).distinct() else (o - LogoKind.OPEN_SOURCE).ifEmpty { listOf(LogoKind.PLAYLIST) })
+    }
+
+    /** Null = Automatic; switching Automatic off starts from what it covered. */
+    fun setLogoCountries(change: (Set<String>) -> Set<String>?) {
+        viewModelScope.launch {
+            val now = c.logos.folders()
+            c.settings.update { it.copy(logoCountries = change(it.logoCountries ?: now)) }
+            matchLogos(wait = 1_500) // several in a row are one download and one match
         }
+    }
+
+    private fun matchLogos(wait: Long = 0) {
+        logoMatch?.cancel()
+        logoMatch = viewModelScope.launch {
+            logoMatching.value = true
+            try {
+                kotlinx.coroutines.delay(wait)
+                val active = providerId.filterNotNull().first()
+                c.db.providerDao().ids().sortedBy { it != active }.forEach { c.logos.refreshBuiltin(it) }
+            } finally { if (logoMatch == kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]) logoMatching.value = false }
+        }
+    }
+
+    /** The folders in use and how many logos each list downloaded so far has. */
+    data class OpenLogos(val folders: Set<String>, val counts: Map<String, Int>)
+    val openLogos: StateFlow<OpenLogos?> by lazy {
+        combine(c.settings.settings.map { it.logoCountries }.distinctUntilChanged(), logoMatching) { _, _ -> OpenLogos(c.logos.folders(), c.logos.counts()) }
+            .stateIn(viewModelScope, SharingStarted.Lazily, null)
     }
 
     // Logo pack (Task 21)
@@ -476,7 +523,9 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 val text = readBackup(getApplication(), f.uri)
-                pendingRestore.value = kotlinx.coroutines.withContext(Dispatchers.Default) { decodeBackup(text) }
+                val backup = kotlinx.coroutines.withContext(Dispatchers.Default) { decodeBackup(text) }
+                restoreLogins.clear()
+                pendingRestore.value = backup
                 backupStatus.value = null
             } catch (e: BackupException) {
                 backupStatus.value = e.localized(getApplication())
@@ -491,11 +540,16 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         it.type.name == p.type && when (it.type) {
             org.imdtv.iptvtv.data.db.ProviderType.XTREAM, org.imdtv.iptvtv.data.db.ProviderType.STALKER, org.imdtv.iptvtv.data.db.ProviderType.DISPATCHARR -> it.url == p.url && !it.username.isNullOrBlank()
             org.imdtv.iptvtv.data.db.ProviderType.M3U -> org.imdtv.iptvtv.data.security.m3uBackupUrl(it.url) == p.url // same playlist, login in its address
-            org.imdtv.iptvtv.data.db.ProviderType.PLEX, org.imdtv.iptvtv.data.db.ProviderType.JELLYFIN, org.imdtv.iptvtv.data.db.ProviderType.STREMIO -> it.url == p.url && !it.password.isNullOrBlank()
+            org.imdtv.iptvtv.data.db.ProviderType.PLEX, org.imdtv.iptvtv.data.db.ProviderType.JELLYFIN, org.imdtv.iptvtv.data.db.ProviderType.STREMIO, org.imdtv.iptvtv.data.db.ProviderType.EMBY, org.imdtv.iptvtv.data.db.ProviderType.SMB -> it.url == p.url && !it.password.isNullOrBlank()
         }
     }
 
-    fun cancelRestore() { if (!restoreRunning.value) pendingRestore.value = null }
+    fun restoreMessage(e: Exception) = (e as? BackupException)?.localized(getApplication()) ?: e.message ?: e::class.simpleName.orEmpty()
+
+    /** Typed so far, by playlist index: kept when a restore fails or is cancelled, so it isn't typed again. Memory only. */
+    val restoreLogins = androidx.compose.runtime.mutableStateMapOf<Int, Pair<String, String>>()
+
+    fun cancelRestore() { if (!restoreRunning.value) { pendingRestore.value = null; restoreLogins.clear() } }
 
     /** [logins] by playlist index; a playlist that needs a login and has none here was skipped by the user. */
     fun restore(b: Backup, logins: Map<Int, Pair<String, String>>) {
@@ -503,29 +557,12 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         restoreRunning.value = true
         viewModelScope.launch {
           try {
-            var applied = 0
-            var skipped = 0
-            val failed = mutableListOf<String>()
-            b.playlists.forEachIndexed { i, pl ->
-                val login = logins[i]
-                if (needsLogin(pl) && login == null && !hasSavedLogin(pl)) return@forEachIndexed
-                backupStatus.value = str(R.string.set_b_restoring, pl.name)
-                try {
-                    // Dispatcharr: the login typed is its own; the playlist keeps the XC login it gives.
-                    val xc = if (login != null && pl.type == org.imdtv.iptvtv.data.db.ProviderType.DISPATCHARR.name)
-                        c.dispatcharr.xcLogin(pl.url, login.first, login.second).let { it.username to it.password } else login
-                    val r = c.backup.restorePlaylist(pl, xc?.first, xc?.second) { backupStatus.value = str(R.string.set_b_playlist_progress, pl.name, it) }
-                    c.db.providerDao().all().find { it.url == pl.url && it.type.name == pl.type }?.let { c.epgMatcher.rematch(it.id) }
-                    applied += r.applied; skipped += r.skipped
-                } catch (e: Exception) {
-                    if (e is kotlinx.coroutines.CancellationException) throw e
-                    failed += "${pl.name} (${(e as? BackupException)?.localized(getApplication()) ?: e.message ?: e::class.simpleName})"
-                }
-            }
-            c.backup.restoreSettings(b.settings)
+            val r = c.backup.restore(b, logins, ::hasSavedLogin, ::restoreMessage, onPlaylist = { backupStatus.value = str(R.string.set_b_restoring, it.name) },
+                onProgress = { pl, step -> backupStatus.value = str(R.string.set_b_playlist_progress, pl.name, step) }, after = { c.epgMatcher.rematch(it) },
+                xcLogin = { pl, l -> if (pl.type == org.imdtv.iptvtv.data.db.ProviderType.DISPATCHARR.name) c.dispatcharr.xcLogin(pl.url, l.first, l.second).let { it.username to it.password } else l })
             EpgRefreshWorker.runNow(getApplication(), org.imdtv.iptvtv.work.GuideUpdateReason.RESTORE)
-            backupStatus.value = if (failed.isEmpty()) str(R.string.set_b_restored, applied, skipped)
-                else str(R.string.set_b_restored_failed, applied, skipped, failed.joinToString())
+            backupStatus.value = if (r.failed.isEmpty()) str(R.string.set_b_restored, r.applied, r.skipped)
+                else str(R.string.set_b_restored_failed, r.applied, r.skipped, r.failed.joinToString())
             pendingRestore.value = null
           } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
@@ -536,8 +573,3 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 }
-
-/** Xtream and Stalker (MAC) always; M3U when its backed-up address had its login taken out. */
-fun needsLogin(p: BPlaylist) = p.type == org.imdtv.iptvtv.data.db.ProviderType.XTREAM.name || p.type == org.imdtv.iptvtv.data.db.ProviderType.STALKER.name ||
-    p.type == org.imdtv.iptvtv.data.db.ProviderType.DISPATCHARR.name ||
-    (p.type == org.imdtv.iptvtv.data.db.ProviderType.M3U.name && org.imdtv.iptvtv.data.security.hasLoginPlaceholders(p.url))

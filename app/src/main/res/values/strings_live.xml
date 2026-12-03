@@ -58,6 +58,11 @@
     <string name="live_menu_record">Record</string>
     <string name="live_menu_record_later">Record a later programme</string>
     <string name="live_menu_record_now">Record now</string>
+    <string name="live_menu_remind">Remind me</string>
+    <string name="live_menu_cancel_reminder">Cancel reminder</string>
+    <string name="live_reminder_title">Reminder</string>
+    <string name="live_reminder_body">%1$s starts at %2$s on %3$s</string>
+    <string name="live_reminder_dismiss">Dismiss</string>
     <string name="live_menu_record_on">Record on %1$s</string>
     <string name="live_menu_remove_from_group">Remove from %1$s</string>
     <string name="live_menu_rename">Rename</string>
@@ -93,6 +98,7 @@
     <string name="live_overlay_restart">Restart</string>
     <string name="live_overlay_settings">Settings</string>
     <string name="live_picker_automatic">Use automatic guide</string>
+    <string name="live_picker_remove_guide">Remove guide</string>
     <string name="live_picker_none_match">No channel with a guide matches</string>
     <string name="live_picker_none_same">No same-name channel has a guide — search for one</string>
     <string name="live_picker_search">Search channels</string>
@@ -135,4 +141,21 @@
     <string name="live_offset_current">%1$s  ✓ current</string>
     <string name="live_offset_current_guide">%1$s  ✓ current · from the guide</string>
     <string name="live_offset_from_guide">%1$s (from the guide)</string>
+    <string name="live_menu_audio_sync">Audio sync: %1$s</string>
+    <string name="live_menu_audio_sync_settings">As in Settings (%1$s)</string>
+    <!-- #65 Multi-Watch -->
+    <string name="multi_add">Add to Multi-Watch</string>
+    <string name="multi_remove">Remove from Multi-Watch</string>
+    <string name="multi_hint">OK on a tile › Add channel · Back to leave</string>
+    <string name="multi_add_channel">Add channel</string>
+    <string name="multi_locked">Locked</string>
+    <string name="live_picker_now">Now: %1$s</string>
+    <string name="multi_layout_pip">Layout: picture in picture</string>
+    <string name="multi_layout_grid">Layout: tiles</string>
+    <string name="multi_make_main">Make main picture</string>
+    <string name="live_paused">Paused</string>
+    <string name="live_shift_pause">Pause</string>
+    <string name="live_shift_play">Play</string>
+    <string name="live_shift_back">Rewind</string>
+    <string name="live_shift_forward">Fast-forward</string>
 </resources>

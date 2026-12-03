@@ -58,6 +58,11 @@
     <string name="live_menu_record">Aufnehmen</string>
     <string name="live_menu_record_later">Spätere Sendung aufnehmen</string>
     <string name="live_menu_record_now">Jetzt aufnehmen</string>
+    <string name="live_menu_remind">Erinnern</string>
+    <string name="live_menu_cancel_reminder">Erinnerung abbrechen</string>
+    <string name="live_reminder_title">Erinnerung</string>
+    <string name="live_reminder_body">%1$s beginnt um %2$s auf %3$s</string>
+    <string name="live_reminder_dismiss">Schließen</string>
     <string name="live_menu_record_on">Aufnehmen: %1$s</string>
     <string name="live_menu_remove_from_group">Aus %1$s entfernen</string>
     <string name="live_menu_rename">Umbenennen</string>
@@ -76,6 +81,7 @@
     <string name="live_overlay_restart">Neustart</string>
     <string name="live_overlay_settings">Einstellungen</string>
     <string name="live_picker_automatic">Automatisches Programm verwenden</string>
+    <string name="live_picker_remove_guide">Programm entfernen</string>
     <string name="live_picker_none_match">Kein Sender mit passendem Programm</string>
     <string name="live_picker_none_same">Kein gleichnamiger Sender hat ein Programm – such nach einem</string>
     <string name="live_picker_search">Sender suchen</string>
@@ -133,4 +139,24 @@
     <string name="live_offset_current">%1$s  ✓ aktuell</string>
     <string name="live_offset_current_guide">%1$s  ✓ aktuell · aus dem Programm</string>
     <string name="live_offset_from_guide">%1$s (aus dem Programm)</string>
+    <string name="live_menu_audio_sync">Audio-Sync: %1$s</string>
+    <string name="live_menu_audio_sync_settings">Wie in den Einstellungen (%1$s)</string>
+    <!-- #65 Multi-Watch, #69 startup crash -->
+    <string name="multi_add">Zu Multi-Watch hinzufügen</string>
+    <string name="multi_remove">Aus Multi-Watch entfernen</string>
+    <string name="multi_hint">OK auf einer Kachel › Sender hinzufügen · Zurück zum Verlassen</string>
+    <string name="multi_add_channel">Sender hinzufügen</string>
+    <string name="multi_locked">Gesperrt</string>
+    <string name="crash_title">IMD TV wurde beim Start beendet. Kopiere die Details unten in ein GitHub-Issue.</string>
+    <string name="crash_copy">Kopieren</string>
+    <string name="crash_open_anyway">Trotzdem öffnen</string>
+    <string name="live_picker_now">Jetzt: %1$s</string>
+    <string name="multi_layout_pip">Layout: Bild im Bild</string>
+    <string name="multi_layout_grid">Layout: Kacheln</string>
+    <string name="multi_make_main">Als Hauptbild</string>
+    <string name="live_paused">Pausiert</string>
+    <string name="live_shift_pause">Pause</string>
+    <string name="live_shift_play">Wiedergabe</string>
+    <string name="live_shift_back">Zurückspulen</string>
+    <string name="live_shift_forward">Vorspulen</string>
 </resources>

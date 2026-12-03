@@ -1,5 +1,12 @@
 package org.imdtv.iptvtv.ui
 
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import kotlinx.coroutines.withTimeoutOrNull
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 
 import androidx.compose.ui.focus.focusRequester
@@ -55,11 +62,13 @@ enum class Tab(val label: String, @androidx.annotation.DrawableRes val icon: Int
     /** First by default (Settings › Top menu can move it); only the themes with this top menu (Glass, Plus). */
     HOME("Home", R.drawable.ic_tab_home, R.string.live_tab_home),
     SEARCH("Search", R.drawable.ic_tab_search, R.string.live_tab_search), LIVE("Live", R.drawable.ic_tab_live, R.string.live_tab_live), MOVIES("Movies", R.drawable.ic_tab_movies, R.string.live_tab_movies),
-    SERIES("Series", R.drawable.ic_tab_series, R.string.live_tab_series), RECORDINGS("Recordings", R.drawable.ic_tab_recordings, R.string.live_tab_recordings), SETTINGS("Settings", R.drawable.ic_tab_settings, R.string.live_tab_settings),
+    SERIES("Series", R.drawable.ic_tab_series, R.string.live_tab_series), RECORDINGS("Recordings", R.drawable.ic_tab_recordings, R.string.live_tab_recordings),
+    SPORTS("SportsHub", R.drawable.ic_tab_sports, R.string.live_tab_sports), SETTINGS("Settings", R.drawable.ic_tab_settings, R.string.live_tab_settings),
 }
 
-/** The main menu's entries: Recordings only while recording is switched on. */
-fun visibleTabs(recordingOn: Boolean): List<Tab> = Tab.entries.filter { it != Tab.HOME && (it != Tab.RECORDINGS || recordingOn) } // Xcube's blades: no Home
+/** The main menu's entries: Recordings only while recording is switched on, SportsHub unless hidden in its settings. */
+fun visibleTabs(recordingOn: Boolean, sportsOn: Boolean = false): List<Tab> =
+    Tab.entries.filter { it != Tab.HOME && (it != Tab.RECORDINGS || recordingOn) && (it != Tab.SPORTS || sportsOn) } // Xcube's blades: no Home
 
 /**
  * A panel the D-pad can't leave by moving (a category panel): Up on its first row, Down on its last and Left/Right past
@@ -87,10 +96,15 @@ fun FocusBox(
     content: @Composable BoxScope.(focused: Boolean) -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
+    // Touch (#29): a tap doesn't move focus, so take it first, as OK would find it (a no-op on a TV, where OK comes from focus).
+    // In touch mode Compose 1.7's clickable can't take focus at all, so a tap that left focus elsewhere still runs onFocused:
+    // focus-driven lists (Settings sections) follow the tap.
+    val self = remember { FocusRequester() }
     Box(
         modifier
+            .focusRequester(self)
             .onFocusChanged { if (it.isFocused != focused) { focused = it.isFocused; if (focused) onFocused() } }
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClick),
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = { runCatching { self.requestFocus() }; if (!focused) onFocused(); onClick() }),
     ) { content(focused) }
 }
 
@@ -163,7 +177,7 @@ private val LABEL_MAX = 120.dp
 fun menuItems(s: org.imdtv.iptvtv.data.settings.AppSettings): List<MenuItemSpec> =
     org.imdtv.iptvtv.data.settings.TopMenu.normalized(s.topMenu, Tab.entries.map { it.name }).mapNotNull { e ->
         Tab.entries.find { it.name == e.id }?.let { MenuItemSpec(it, e.name, e.iconOnly) }
-    }.filter { it.tab != Tab.RECORDINGS || s.recordingOn }
+    }.filter { (it.tab != Tab.RECORDINGS || s.recordingOn) && (it.tab != Tab.SPORTS || s.sportsTab) }
 
 /** Places a popup centred under its anchor (an icon-only item's name). */
 private object BelowAnchor : androidx.compose.ui.window.PopupPositionProvider {
@@ -234,13 +248,91 @@ fun isLongOk(e: android.view.KeyEvent): Boolean =
 /** Long OK runs [action] and swallows the rest of that press (repeats and key-up), so the normal click doesn't fire too. */
 fun Modifier.onLongOk(action: () -> Unit): Modifier = composed {
     var swallowing by remember { mutableStateOf(false) }
-    onPreviewKeyEvent { k ->
+    val latest by androidx.compose.runtime.rememberUpdatedState(action)
+    // Touch (#29): a long press is hold OK. Initial pass, so its lift is consumed before the click inside sees it.
+    pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            // Lifted, or moved (a scroll), before the timeout: not a long press.
+            val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                var e: androidx.compose.ui.input.pointer.PointerEvent
+                do { e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial) }
+                while (e.changes.any { it.pressed && (it.position - down.position).getDistance() < viewConfiguration.touchSlop })
+                e
+            }
+            if (up == null) {
+                latest()
+                do {
+                    val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                    e.changes.forEach { it.consume() }
+                } while (e.changes.any { it.pressed })
+            }
+        }
+    }.onPreviewKeyEvent { k ->
         val e = k.nativeKeyEvent
         when {
             isLongOk(e) -> { swallowing = true; action(); true }
             swallowing && e.keyCode in OK_KEYS -> { if (e.action == android.view.KeyEvent.ACTION_UP) swallowing = false; true }
             else -> false
         }
+    }
+}
+
+/** A touch tap (a still finger lifted), for what a remote reaches by a key with no click of its own. Not consumed. */
+fun Modifier.onTouchTap(action: (Offset) -> Unit): Modifier = composed {
+    val act by androidx.compose.runtime.rememberUpdatedState(action)
+    pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            while (true) {
+                val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+                if (c.isConsumed || (c.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
+                if (!c.pressed) { act(c.position); return@awaitEachGesture }
+            }
+        }
+    }
+}
+
+/**
+ * Touch stand-in for the D-pad: every 48dp of drag along an allowed axis calls [onStep] with the finger's direction
+ * (dx or dy is -1/1). Once locked to an axis it consumes the touch, so it never also clicks or scrolls; a drag along
+ * a disallowed axis is left alone (a list under it still scrolls).
+ */
+fun Modifier.onSwipe(horizontal: Boolean = true, vertical: Boolean = true, onStep: (dx: Int, dy: Int) -> Unit): Modifier = composed {
+    val step by androidx.compose.runtime.rememberUpdatedState(onStep)
+    pointerInput(horizontal, vertical) {
+        val stepPx = 48.dp.toPx()
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            var total = Offset.Zero
+            var axis = 0 // 0 undecided, 1 horizontal, 2 vertical
+            while (true) {
+                val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+                if (!c.pressed) return@awaitEachGesture
+                total += c.positionChange()
+                if (axis == 0 && total.getDistance() > viewConfiguration.touchSlop) {
+                    axis = if (kotlin.math.abs(total.x) > kotlin.math.abs(total.y)) 1 else 2
+                    if (if (axis == 1) !horizontal else !vertical) return@awaitEachGesture
+                }
+                if (axis == 0) continue
+                c.consume()
+                val along = if (axis == 1) total.x else total.y
+                if (kotlin.math.abs(along) >= stepPx) {
+                    val d = if (along > 0) 1 else -1
+                    if (axis == 1) step(d, 0) else step(0, d)
+                    total = if (axis == 1) total.copy(x = along - d * stepPx) else total.copy(y = along - d * stepPx)
+                }
+            }
+        }
+    }
+}
+
+/** Touch never sends OK: a tap on a read-only-until-OK text field (one using [interaction]) opens it as OK does. */
+@Composable
+fun OpenOnTap(interaction: androidx.compose.foundation.interaction.InteractionSource, open: () -> Unit) {
+    val o by androidx.compose.runtime.rememberUpdatedState(open)
+    androidx.compose.runtime.LaunchedEffect(interaction) {
+        interaction.interactions.collect { if (it is androidx.compose.foundation.interaction.PressInteraction.Release) o() }
     }
 }
 

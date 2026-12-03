@@ -93,6 +93,8 @@
     <string name="set_a_title_size">Dimensiunea textului</string>
     <string name="set_a_multi_line">Nume pe mai multe rânduri</string>
     <string name="set_a_multi_line_expl">Permite ca numele canalelor și titlurile emisiunilor să treacă pe 2 rânduri în ghid. În Celestial Glass sunt necesare rânduri mai înalte: 5 canale în ghid (sau 6 în Celestial Glass)</string>
+    <string name="set_a_wide_names">Nume late de canale</string>
+    <string name="set_a_wide_names_expl">De două ori mai mult loc pentru numele canalelor în ghid, mai puțin pentru emisiuni. Celestial Glass și Liquid Glass afișează și numele canalului lângă logo, sus</string>
     <string name="set_a_reset_appearance">Resetează aspectul</string>
     <string name="set_a_reset_appearance_confirm">Apasă OK din nou pentru a readuce toate setările de aspect la valorile implicite</string>
     <string name="set_a_reset_appearance_expl">Tema, culorile, aranjarea ghidului și ceasul revin la valorile implicite</string>
@@ -160,6 +162,7 @@
     <string name="set_a_past_days_keep_expl">Zilele de emisiuni trecute stocate la fiecare actualizare</string>
     <string name="set_a_add_source">Adaugă sursă</string>
     <string name="set_a_add_source_expl">Lipește sau scrie un URL de ghid XMLTV</string>
+    <string name="set_a_phone_epg_done">Trimis. Sursa de ghid a fost adăugată pe televizor.</string>
     <string name="set_a_use_source">Folosește %1$s</string>
     <string name="set_a_use_source_expl">Dezactivat o păstrează în listă, dar nu o descarcă și nu o folosește</string>
     <string name="set_a_rename">Redenumește</string>
@@ -174,6 +177,8 @@
     <string name="set_a_channel_numbers_expl">Arată numărul lângă numele canalului</string>
     <string name="set_a_recently_watched">Vizionate recent</string>
     <string name="set_a_recently_watched_expl">Arată categoria Vizionate recent în ghidul TV</string>
+    <string name="set_a_rail_hold_jump">Ține apăsat pentru a sări</string>
+    <string name="set_a_rail_hold_jump_expl">Ținerea apăsată în sus sau în jos în lista de categorii sare la început, la sfârșit sau la următorul playlist. Oprit: derulează câte un rând pe rând</string>
     <string name="set_a_matching_logos">Se potrivesc logourile open-source cu canalele tale…</string>
     <string name="set_a_my_logo_pack">Pachetul meu de logouri</string>
     <string name="set_a_show_all">Afișează tot</string>
@@ -279,7 +284,7 @@
         <item quantity="other">%d de seriale · OK pentru afișare/ascundere · ține apăsat OK pentru a muta</item>
     </plurals>
     <string name="set_a_page_app">Aplicație</string>
-    <string name="set_a_page_app_expl">Temă, culori, dată și oră</string>
+    <string name="set_a_page_app_expl">Temă, culori, limbă, dată și oră</string>
     <string name="set_a_page_live_tv_expl">Rândurile ghidului, antet și titluri</string>
     <string name="set_a_page_vod_expl">Rânduri și titluri</string>
     <string name="set_a_title_size_live_expl">Dimensiunea numelor de canale și a titlurilor emisiunilor</string>
@@ -329,4 +334,15 @@
     <string name="set_a_corners_rounded">Rotunjite</string>
     <string name="set_a_logo_bg">Fundalul siglei canalului</string>
     <string name="set_a_logo_bg_expl">Caseta gri din spatele siglei canalului în antetul ghidului</string>
+    <string name="set_a_mark_playing">Marchează canalul redat</string>
+    <string name="set_a_mark_playing_expl">Un ▶ înaintea numelui canalului redat, ca să-l găsești din nou după ce derulezi ghidul</string>
+    <string name="set_a_account">Cont</string>
+    <string name="set_a_account_unavailable">Furnizorul nu a răspuns. OK încearcă din nou.</string>
+    <string name="set_a_account_expires">Expiră la %1$s</string>
+    <string name="set_a_account_no_expiry">Fără dată de expirare</string>
+    <string name="set_a_account_connections">%1$d din %2$d conexiuni folosite</string>
+    <string name="set_a_time_offset_all">Decalaj orar: toate ghidurile</string>
+    <string name="set_a_time_offset_all_expl">Setează același decalaj pentru toate ghidurile de mai jos. Un canal cu decalaj propriu îl păstrează</string>
+    <string name="set_a_logo_size">Dimensiunea siglei canalului</string>
+    <string name="set_a_logo_size_expl">Sigla din antetul ghidului și din informațiile pe ecran complet. Un antet mediu arată fiecare mărime puțin mai mică; unul mic rămâne la Mediu</string>
 </resources>

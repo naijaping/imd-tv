@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.live
 
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
@@ -55,7 +56,6 @@ import androidx.media3.ui.PlayerView
 import androidx.tv.material3.Text
 import org.imdtv.iptvtv.data.settings.LogoKind
 import org.imdtv.iptvtv.data.settings.HeaderSize
-import org.imdtv.iptvtv.ui.ChannelLogo
 import kotlinx.coroutines.flow.first
 import org.imdtv.iptvtv.data.db.ChannelEntity
 import org.imdtv.iptvtv.data.repo.GuideProgramme
@@ -75,6 +75,8 @@ internal fun backgroundBitmap(colors: ThemeColors, density: androidx.compose.ui.
     return img
 }
 
+/** The full-screen player still shows the stream over the guide (#78): the preview must not take it yet. */
+val LocalHoldPreview = androidx.compose.runtime.compositionLocalOf { false }
 
 @Composable
 fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifier,
@@ -84,7 +86,7 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
     val colors = LocalTheme.current.colors
     Box(modifier.size(530.dp, 300.dp).onGloballyPositioned { origin = it.positionInRoot() }) {
         // SurfaceView (PlayerView default): video goes to a hardware overlay, so playing it doesn't redraw the UI.
-        if (visible) {
+        if (visible && !LocalHoldPreview.current) {
             AndroidView(
                 factory = { ctx -> PlayerView(ctx).apply {
                     useController = false
@@ -112,6 +114,14 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
     }
 }
 
+/** A header title too long for its space scrolls, at most [MARQUEE_TIMES] times (#61), so the screen doesn't keep redrawing.
+ *  Keyed on the text: each new title gets its own scrolls. */
+@Composable
+private fun HeaderTitle(text: String, fontSize: androidx.compose.ui.unit.TextUnit, modifier: Modifier, fontWeight: FontWeight? = null) = androidx.compose.runtime.key(text) {
+    Text(text, fontSize = fontSize, fontWeight = fontWeight, color = Color.White, maxLines = 1,
+        modifier = modifier.basicMarquee(MARQUEE_TIMES))
+}
+
 @Composable
 fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Long, logoSource: List<LogoKind>, badges: List<String>, modifier: Modifier,
          size: HeaderSize = HeaderSize.LARGE, /** The highlighted programme's time (a later one after Right). */ at: Long = now,
@@ -134,7 +144,7 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
         val k = b.logoH / 43f
         if (logoBackground) Box(Modifier.size((b.logoH * 60 / 43 * plan.logo).dp, (b.logoH * plan.logo).dp).clip(RoundedCornerShape(3.dp)).background(Color(0x33FFFFFF)).testTag("heroLogo"),
             contentAlignment = Alignment.Center) {
-            ChannelLogo(ch, logoSource, Modifier.fillMaxSize().padding((b.logoH / 43 * 4 * plan.logo).dp))
+            org.imdtv.iptvtv.ui.ChannelLogo(ch, logoSource, Modifier.fillMaxSize().padding((b.logoH / 43 * 4 * plan.logo).dp))
         }
         // No background: Home hero's logo exactly (trimmed, pinned left, its size and gap), scaled with the header.
         else org.imdtv.iptvtv.ui.HeroChannelLogo(ch, logoSource, plan.logo * k, name, Modifier.testTag("heroLogo"))

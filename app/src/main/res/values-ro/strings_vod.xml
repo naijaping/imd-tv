@@ -46,6 +46,7 @@
     <string name="vod_btn_resume_from">"▶  Reia de la %1$s"</string>
     <string name="vod_btn_from_start">"↺  De la început"</string>
     <string name="vod_btn_play">"▶  Redă"</string>
+    <string name="vod_btn_choose_source">Alege sursa</string>
     <string name="vod_btn_favourited">"★  La favorite"</string>
     <string name="vod_btn_favourite">"☆  Favorit"</string>
     <string name="vod_btn_watched">"✓  Vizionat"</string>
@@ -170,4 +171,7 @@
     <string name="vod_search_no_programmes">Nu s-au găsit programe</string>
     <string name="vod_search_on_now">Acum la TV</string>
     <string name="vod_stremio_no_stream">Niciun flux redabil: add-on-urile acestui titlu oferă doar torrente sau nimic</string>
+    <string name="vod_external_none">Nicio aplicație de pe acest dispozitiv nu poate reda acest conținut</string>
+    <string name="vod_skip_intro">Sari peste intro</string>
+    <string name="vod_next_episode">Episodul următor</string>
 </resources>

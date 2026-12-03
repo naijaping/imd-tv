@@ -58,6 +58,11 @@
     <string name="live_menu_record">Opnemen</string>
     <string name="live_menu_record_later">Later programma opnemen</string>
     <string name="live_menu_record_now">Nu opnemen</string>
+    <string name="live_menu_remind">Herinner me</string>
+    <string name="live_menu_cancel_reminder">Herinnering annuleren</string>
+    <string name="live_reminder_title">Herinnering</string>
+    <string name="live_reminder_body">%1$s begint om %2$s op %3$s</string>
+    <string name="live_reminder_dismiss">Sluiten</string>
     <string name="live_menu_record_on">Opnemen op %1$s</string>
     <string name="live_menu_remove_from_group">Verwijderen uit %1$s</string>
     <string name="live_menu_rename">Hernoemen</string>
@@ -76,6 +81,7 @@
     <string name="live_overlay_restart">Opnieuw starten</string>
     <string name="live_overlay_settings">Instellingen</string>
     <string name="live_picker_automatic">Automatische gids gebruiken</string>
+    <string name="live_picker_remove_guide">Gids verwijderen</string>
     <string name="live_picker_none_match">Geen zender met gids komt overeen</string>
     <string name="live_picker_none_same">Geen zender met dezelfde naam heeft een gids — zoek een andere</string>
     <string name="live_picker_search">Zenders zoeken</string>
@@ -133,4 +139,24 @@
     <string name="live_offset_current">%1$s  ✓ huidig</string>
     <string name="live_offset_current_guide">%1$s  ✓ huidig · uit de gids</string>
     <string name="live_offset_from_guide">%1$s (uit de gids)</string>
+    <string name="live_menu_audio_sync">Audiosynchronisatie: %1$s</string>
+    <string name="live_menu_audio_sync_settings">Zoals in Instellingen (%1$s)</string>
+    <!-- #65 Multi-Watch, #69 startup crash -->
+    <string name="multi_add">Toevoegen aan Multi-Watch</string>
+    <string name="multi_remove">Verwijderen uit Multi-Watch</string>
+    <string name="multi_hint">OK op een tegel › Zender toevoegen · Terug om te sluiten</string>
+    <string name="multi_add_channel">Zender toevoegen</string>
+    <string name="multi_locked">Vergrendeld</string>
+    <string name="crash_title">IMD TV is gestopt tijdens het opstarten. Kopieer de details hieronder naar een GitHub-issue.</string>
+    <string name="crash_copy">Kopiëren</string>
+    <string name="crash_open_anyway">Toch openen</string>
+    <string name="live_picker_now">Nu: %1$s</string>
+    <string name="multi_layout_pip">Indeling: beeld in beeld</string>
+    <string name="multi_layout_grid">Indeling: tegels</string>
+    <string name="multi_make_main">Als hoofdbeeld</string>
+    <string name="live_paused">Gepauzeerd</string>
+    <string name="live_shift_pause">Pauzeren</string>
+    <string name="live_shift_play">Afspelen</string>
+    <string name="live_shift_back">Terugspoelen</string>
+    <string name="live_shift_forward">Vooruitspoelen</string>
 </resources>

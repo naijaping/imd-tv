@@ -58,6 +58,11 @@
     <string name="live_menu_record">Εγγραφή</string>
     <string name="live_menu_record_later">Εγγραφή μεταγενέστερης εκπομπής</string>
     <string name="live_menu_record_now">Εγγραφή τώρα</string>
+    <string name="live_menu_remind">Υπενθύμιση</string>
+    <string name="live_menu_cancel_reminder">Ακύρωση υπενθύμισης</string>
+    <string name="live_reminder_title">Υπενθύμιση</string>
+    <string name="live_reminder_body">Το %1$s ξεκινά στις %2$s στο %3$s</string>
+    <string name="live_reminder_dismiss">Παράβλεψη</string>
     <string name="live_menu_record_on">Εγγραφή στο %1$s</string>
     <string name="live_menu_remove_from_group">Αφαίρεση από %1$s</string>
     <string name="live_menu_rename">Μετονομασία</string>
@@ -76,6 +81,7 @@
     <string name="live_overlay_restart">Από την αρχή</string>
     <string name="live_overlay_settings">Ρυθμίσεις</string>
     <string name="live_picker_automatic">Αυτόματος οδηγός</string>
+    <string name="live_picker_remove_guide">Αφαίρεση οδηγού</string>
     <string name="live_picker_none_match">Κανένα κανάλι με οδηγό δεν ταιριάζει</string>
     <string name="live_picker_none_same">Κανένα κανάλι με ίδιο όνομα δεν έχει οδηγό — κάντε αναζήτηση</string>
     <string name="live_picker_search">Αναζήτηση καναλιών</string>
@@ -133,4 +139,24 @@
     <string name="live_offset_current">%1$s  ✓ τρέχουσα</string>
     <string name="live_offset_current_guide">%1$s  ✓ τρέχουσα · από τον οδηγό</string>
     <string name="live_offset_from_guide">%1$s (από τον οδηγό)</string>
+    <string name="live_menu_audio_sync">Συγχρονισμός ήχου: %1$s</string>
+    <string name="live_menu_audio_sync_settings">Όπως στις Ρυθμίσεις (%1$s)</string>
+    <!-- #65 Multi-Watch, #69 startup crash -->
+    <string name="multi_add">Προσθήκη στο Multi-Watch</string>
+    <string name="multi_remove">Αφαίρεση από το Multi-Watch</string>
+    <string name="multi_hint">OK σε ένα πλακίδιο › Προσθήκη καναλιού · Πίσω για έξοδο</string>
+    <string name="multi_add_channel">Προσθήκη καναλιού</string>
+    <string name="multi_locked">Κλειδωμένο</string>
+    <string name="crash_title">Το IMD TV σταμάτησε κατά την εκκίνηση. Αντιγράψτε τις λεπτομέρειες παρακάτω σε ένα issue στο GitHub.</string>
+    <string name="crash_copy">Αντιγραφή</string>
+    <string name="crash_open_anyway">Άνοιγμα ούτως ή άλλως</string>
+    <string name="live_picker_now">Τώρα: %1$s</string>
+    <string name="multi_layout_pip">Διάταξη: εικόνα μέσα σε εικόνα</string>
+    <string name="multi_layout_grid">Διάταξη: πλακίδια</string>
+    <string name="multi_make_main">Ορισμός ως κύρια εικόνα</string>
+    <string name="live_paused">Σε παύση</string>
+    <string name="live_shift_pause">Παύση</string>
+    <string name="live_shift_play">Αναπαραγωγή</string>
+    <string name="live_shift_back">Επαναφορά προς τα πίσω</string>
+    <string name="live_shift_forward">Γρήγορη προώθηση</string>
 </resources>

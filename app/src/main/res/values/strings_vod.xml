@@ -55,6 +55,7 @@
     <string name="vod_btn_resume_from">"▶  Resume from %1$s"</string>
     <string name="vod_btn_from_start">"↺  From start"</string>
     <string name="vod_btn_play">"▶  Play"</string>
+    <string name="vod_btn_choose_source">Choose source</string>
     <string name="vod_btn_favourited">"★  Favourited"</string>
     <string name="vod_btn_favourite">"☆  Favourite"</string>
     <string name="vod_btn_watched">"✓  Watched"</string>
@@ -200,4 +201,7 @@
     <string name="vod_stream_external">opens in a browser</string>
     <string name="vod_stream_unsupported">can\'t play here</string>
     <string name="vod_searching_addons">Searching your add-ons…</string>
+    <string name="vod_external_none">No app on this device can play this</string>
+    <string name="vod_skip_intro">Skip intro</string>
+    <string name="vod_next_episode">Next episode</string>
 </resources>

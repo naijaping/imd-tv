@@ -58,6 +58,11 @@
     <string name="live_menu_record">Înregistrează</string>
     <string name="live_menu_record_later">Înregistrează o emisiune ulterioară</string>
     <string name="live_menu_record_now">Înregistrează acum</string>
+    <string name="live_menu_remind">Amintește-mi</string>
+    <string name="live_menu_cancel_reminder">Anulează mementoul</string>
+    <string name="live_reminder_title">Memento</string>
+    <string name="live_reminder_body">%1$s începe la %2$s pe %3$s</string>
+    <string name="live_reminder_dismiss">Închide</string>
     <string name="live_menu_record_on">Înregistrează pe %1$s</string>
     <string name="live_menu_remove_from_group">Elimină din %1$s</string>
     <string name="live_menu_rename">Redenumește</string>
@@ -76,6 +81,7 @@
     <string name="live_overlay_restart">De la început</string>
     <string name="live_overlay_settings">Setări</string>
     <string name="live_picker_automatic">Folosește ghidul automat</string>
+    <string name="live_picker_remove_guide">Elimină ghidul</string>
     <string name="live_picker_none_match">Niciun canal cu ghid nu se potrivește</string>
     <string name="live_picker_none_same">Niciun canal cu același nume nu are ghid — caută unul</string>
     <string name="live_picker_search">Caută canale</string>
@@ -133,4 +139,24 @@
     <string name="live_offset_current">%1$s  ✓ curent</string>
     <string name="live_offset_current_guide">%1$s  ✓ curent · din ghid</string>
     <string name="live_offset_from_guide">%1$s (din ghid)</string>
+    <string name="live_menu_audio_sync">Sincronizare audio: %1$s</string>
+    <string name="live_menu_audio_sync_settings">Ca în Setări (%1$s)</string>
+    <!-- #65 Multi-Watch, #69 startup crash -->
+    <string name="multi_add">Adaugă la Multi-Watch</string>
+    <string name="multi_remove">Elimină din Multi-Watch</string>
+    <string name="multi_hint">OK pe o casetă › Adaugă canal · Înapoi pentru a ieși</string>
+    <string name="multi_add_channel">Adaugă canal</string>
+    <string name="multi_locked">Blocat</string>
+    <string name="crash_title">IMD TV s-a oprit la pornire. Copiază detaliile de mai jos într-un issue pe GitHub.</string>
+    <string name="crash_copy">Copiază</string>
+    <string name="crash_open_anyway">Deschide oricum</string>
+    <string name="live_picker_now">Acum: %1$s</string>
+    <string name="multi_layout_pip">Aspect: imagine în imagine</string>
+    <string name="multi_layout_grid">Aspect: mozaic</string>
+    <string name="multi_make_main">Setează ca imagine principală</string>
+    <string name="live_paused">În pauză</string>
+    <string name="live_shift_pause">Pauză</string>
+    <string name="live_shift_play">Redare</string>
+    <string name="live_shift_back">Derulează înapoi</string>
+    <string name="live_shift_forward">Derulează înainte</string>
 </resources>

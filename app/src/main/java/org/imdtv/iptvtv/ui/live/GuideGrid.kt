@@ -1,6 +1,9 @@
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package org.imdtv.iptvtv.ui.live
 
+import org.imdtv.iptvtv.ui.onSwipe
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import org.imdtv.iptvtv.ui.hasCatchUp
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
@@ -111,6 +114,9 @@ fun GridStyle.forGuide(multiLine: Boolean, epgScale: Float = 1f): GridStyle {
     return copy(textScale = if (two) minOf(shrink, fit) else shrink, lines = if (two) 2 else 1)
 }
 
+/** Wide channel names (#20): twice the channel column; the programmes give up that width, so the grid's width stays the same. */
+fun GridStyle.wideChannels() = copy(channelCol = channelCol * 2, dpPerMin = (dpPerMin * windowMin - channelCol) / windowMin)
+
 /** Celestial Glass: mockup 01, 420px per half hour (1dp = 2px on a 1080p TV). */
 // 150 min (195 + 5 + 150 × 5.9 = 1085dp) runs off the right edge of the screen on purpose (user, 2026-11-16).
 val GLASS_GRID = GridStyle(32.dp, 195.dp, 5.9.dp, 150, 4.dp, FontWeight.Medium, focusedProgramme = Color(0x8C7891AA), roundedCells = true) // frosted glass
@@ -137,7 +143,7 @@ private val PILL @Composable get() = if (LocalCardCorners.current == org.imdtv.i
 private val CELL @Composable get() = if (LocalCardCorners.current == org.imdtv.iptvtv.data.settings.CardCorners.ROUNDED) ROUNDED_CELL else SUBTLE_CELL
 /** A long channel name scrolls this many times, then stops: scrolling forever redrew the whole screen ~40 times a second
  *  while the guide sat still, which on a 4K stream made the Thomson 140G's UI crawl (25-50 ms a frame). */
-private const val MARQUEE_TIMES = 3
+internal const val MARQUEE_TIMES = 3
 private val BOX = RoundedCornerShape(guideCellCornerRadius)
 private val SEPARATOR = Color(0x40FFFFFF)
 private val FOCUS_BORDER = Color(0xCCFFFFFF)
@@ -154,7 +160,11 @@ fun GuideGrid(
     val logoSource by vm.logoSource.collectAsState()
     val display = vm.settings.collectAsState().value.guideDisplay
     val logos = logoSource.takeIf { display != org.imdtv.iptvtv.data.settings.GuideChannelDisplay.NAME }
-    val style = remember(base, multiLine, epg) { base.forGuide(multiLine, epg) }
+    val wide = vm.settings.collectAsState().value.wideGuideNames
+    val markPlaying = vm.settings.collectAsState().value.markPlaying
+    val playingId by vm.previewingId.collectAsState()
+    val grid = remember(base, wide) { if (wide) base.wideChannels() else base }
+    val style = remember(grid, multiLine, epg) { grid.forGuide(multiLine, epg) }
     val listed by vm.channels.collectAsState()
     val move = state.rowMove
     val channels = move?.order ?: listed
@@ -193,7 +203,8 @@ fun GuideGrid(
     // Right: 1 = pressed (key-up steps the cursor), 2 = held (jumped to the top channel).
     val rightHold = remember { IntArray(1) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val focused by vm.focused.collectAsState()
+    // Read inside each row (derived), not here: a focus move then recomposes the two rows it touches, not every row.
+    val focused = vm.focused.collectAsState()
     val strip by vm.strip.collectAsState()
     val marks by vm.marks.collectAsState()
     val seriesMarks by vm.seriesMarks.collectAsState()
@@ -223,7 +234,7 @@ fun GuideGrid(
                 if (rows <= 0) Triple(style, null, null) else with(density) {
                     val gap = style.gap.roundToPx()
                     val row = guideRowPx(area, rows, gap)
-                    Triple(base.copy(rowHeight = row.toDp()).forGuide(multiLine, epg), (row * rows + gap * (rows - 1)).toDp(), wholeRowScroll(row + gap))
+                    Triple(grid.copy(rowHeight = row.toDp()).forGuide(multiLine, epg), (row * rows + gap * (rows - 1)).toDp(), wholeRowScroll(row + gap))
                 }
             }
             // A category with no channels (once its list has arrived) says so instead of leaving the grid blank.
@@ -237,10 +248,12 @@ fun GuideGrid(
                 modifier = if (listHeight != null) Modifier.height(listHeight) else Modifier.fillMaxSize()) {
                 itemsIndexed(channels, key = { _, ch -> ch.id }) { i, ch ->
                     val moving = move?.ch?.id == ch.id && !move.dropped || merging?.ch?.id == ch.id
+                    val hasFocus by remember(ch.id) { androidx.compose.runtime.derivedStateOf { focused.value?.id == ch.id } }
+                    val focusTarget by remember(i) { androidx.compose.runtime.derivedStateOf { i == state.focusIndex } }
                     GuideRow(
-                        ch, (if (moving && merging == null) "↕ " else "") + ch.displayName(strip), programmes[ch.id].orEmpty(), now, at, windowStart, style, isFocused = focused?.id == ch.id && !state.railOpen && state.heldFocus == null, moving = moving, logos = logos, display = display,
+                        ch, (if (moving && merging == null) "↕ " else if (markPlaying && ch.id == playingId) "▶ " else "") + ch.displayName(strip), programmes[ch.id].orEmpty(), now, at, windowStart, style, isFocused = hasFocus && !state.railOpen && state.heldFocus == null, moving = moving, logos = logos, display = display,
                         marked = { p -> GuideMark.of(ch.id, p.start, marks, seriesMarks, reminderMarks, ch.id in recordingOnChannel && p.start <= now && now < p.stop) },
-                        modifier = (if (i == state.focusIndex) Modifier.focusRequester(state.rowFocus) else Modifier)
+                        modifier = (if (focusTarget) Modifier.focusRequester(state.rowFocus) else Modifier)
                             .onPreviewKeyEvent { e ->
                                 if (moving && move != null) return@onPreviewKeyEvent moveKey(e, move, i, state, vm)
                                 if (merging != null && e.key in OK_KEYS) return@onPreviewKeyEvent mergeKey(e, merging, ch, state, vm)
@@ -281,9 +294,25 @@ fun GuideGrid(
                                     } ?: false
                                 }
                             }
+                            // Touch: a sideways swipe is Left/Right on this row (finger right = earlier); a picked-up row is dragged.
+                            .then(if (moving && move != null) Modifier.onSwipe(horizontal = false) { _, dy ->
+                                val m = state.rowMove ?: return@onSwipe
+                                val from = m.order.indexOfFirst { it.id == ch.id }
+                                val j = from + dy
+                                if (from >= 0 && j in m.order.indices) { state.rowMove = m.copy(order = m.order.toMutableList().apply { add(j, removeAt(from)) }); state.focusIndex = j }
+                            } else Modifier.onSwipe(vertical = false) { dx, _ ->
+                                if (state.railOpen || merging != null) return@onSwipe
+                                state.focusIndex = i; vm.focused.value = ch
+                                val progs = programmes[ch.id].orEmpty()
+                                if (dx < 0) vm.moveCursor(progs, 1, style.windowMin, ch.archiveDays)
+                                else if (!vm.moveCursor(progs, -1, style.windowMin, ch.archiveDays)) {
+                                    if (ch.hasCatchUp && !vm.inPast.value) vm.enterPast(ch, style.windowMin) else onLeftAtStart()
+                                }
+                            })
                             .onLongOk { state.focusIndex = i; state.menu = if (past && ch.hasCatchUp) GuideMenu.PickDay(ch, style.windowMin) else GuideMenu.Channel(ch) },
                         onFocused = { vm.focused.value = ch; state.focusIndex = i; if (past && !ch.hasCatchUp) vm.leavePast() },
                         onClick = {
+                            if (tapDuringPick(ch, state, vm)) return@GuideRow
                             // A past programme highlighted (catch-up): OK plays it.
                             val aired = if (past) programmes[ch.id].orEmpty().firstOrNull { it.start <= at && at < it.stop && it.stop <= now } else null
                             // A programme not started yet highlighted (times on the channel's clock, offset applied): OK
@@ -291,6 +320,17 @@ fun GuideGrid(
                             val later = programmes[ch.id].orEmpty().firstOrNull { at > now && it.start <= at && at < it.stop && it.start > now }
                             if (aired != null) vm.playCatchUp(ch, aired)
                             else if (later != null) { state.focusIndex = i; state.menu = GuideMenu.Future(ch, later) } else state.onOk(ch, onFullScreen)
+                        },
+                        // The tapped programme, not the row's cursor: aired (catch-up) plays, later offers Record/Remind, on now is OK.
+                        onTapAt = { t ->
+                            if (tapDuringPick(ch, state, vm)) return@GuideRow
+                            val p = programmes[ch.id].orEmpty().firstOrNull { it.start <= t && t < it.stop }
+                            state.focusIndex = i; vm.focused.value = ch
+                            when {
+                                p != null && p.stop <= now && ch.hasCatchUp -> vm.playCatchUp(ch, p)
+                                p != null && p.start > now -> state.menu = GuideMenu.Future(ch, p)
+                                else -> state.onOk(ch, onFullScreen)
+                            }
                         },
                     )
                 }
@@ -343,6 +383,13 @@ private fun moveKey(e: androidx.compose.ui.input.key.KeyEvent, m: RowMove, i: In
     return true
 }
 
+/** Touch has no OK: a tap while a row is picked up drops it ([moveKey]), while merging merges into the tapped row ([mergeKey]). */
+private fun tapDuringPick(ch: ChannelEntity, state: GuideState, vm: LiveViewModel): Boolean {
+    state.rowMove?.takeIf { !it.dropped }?.let { vm.saveGuideOrder(it.ch, it.before, it.order); state.rowMove = it.copy(dropped = true); return true }
+    state.rowMerge?.let { if (ch.id != it.ch.id) vm.merge(it.ch, ch); state.rowMerge = null; return true }
+    return false
+}
+
 /** Channel Up/Down and Page Up/Down page through a list: -1 up, 1 down, null for any other key. */
 internal fun pageKey(key: Key): Int? = when (key) { Key.ChannelUp, Key.PageUp -> -1; Key.ChannelDown, Key.PageDown -> 1; else -> null }
 
@@ -364,6 +411,8 @@ private fun GuideRow(
     /** Non-null: the channel's logo replaces its name (Settings › Channels › Logos instead of names, issue #13). */
     logos: List<org.imdtv.iptvtv.data.settings.LogoKind>? = null,
     display: org.imdtv.iptvtv.data.settings.GuideChannelDisplay = org.imdtv.iptvtv.data.settings.GuideChannelDisplay.NAME,
+    /** Touch (#29): a tap on the programmes, with the time under the finger. */
+    onTapAt: ((Long) -> Unit)? = null,
 ) {
     val colors = LocalTheme.current.colors
     Row(Modifier.height(style.rowHeight).then(if (style.rowDividers) Modifier.drawBehind {
@@ -425,7 +474,10 @@ private fun GuideRow(
             }
         }
         Spacer(Modifier.width(5.dp))
-        Box(Modifier.fillMaxSize().clipToBounds()) {
+        Box(Modifier.fillMaxSize().clipToBounds().then(if (onTapAt == null) Modifier else Modifier.pointerInput(windowStart, style.dpPerMin) {
+            val perMin = style.dpPerMin.toPx()
+            detectTapGestures { o -> onTapAt(windowStart + (o.x / perMin * 60_000).toLong()) }
+        })) {
             val end = windowStart + style.windowMin * 60_000L
             if (progs.none { it.stop > windowStart && it.start < end }) {
                 // Shaped and spaced like a programme cell of this style.
@@ -435,8 +487,13 @@ private fun GuideRow(
                     Text(if (progs.isEmpty()) stringResource(R.string.live_no_guide_info) else "", fontSize = style.sp(12f), color = colors.muted, modifier = Modifier.padding(horizontal = 10.dp))
                 }
             }
+            var drawnTo = Long.MIN_VALUE
             for (p in progs) {
-                val span = Timeline.span(p.start, p.stop, windowStart, end) ?: continue
+                // Overlapping guide entries (#51): a programme starts where the one before it ends, or isn't drawn (they were drawn over each other).
+                val from = maxOf(p.start, drawnTo)
+                if (from >= p.stop) continue
+                drawnTo = p.stop
+                val span = Timeline.span(from, p.stop, windowStart, end) ?: continue
                 val isNow = p.start <= now && now < p.stop
                 val past = p.stop <= now
                 val focusedNow = isFocused && p.start <= at && at < p.stop // the highlighted programme (now, or Right's pick)
@@ -455,7 +512,7 @@ private fun GuideRow(
                     else -> Modifier.width(style.dpPerMin * span.lengthMin)
                         .background(colors.cellDim.copy(alpha = if (past) .19f else .35f), RectangleShape)
                 }
-                val runsBefore = style.overflowArrows && p.start < windowStart
+                val runsBefore = style.overflowArrows && from < windowStart
                 val runsAfter = style.overflowArrows && p.stop > end
                 val rec = marked(p)
                 Box(

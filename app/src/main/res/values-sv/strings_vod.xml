@@ -51,6 +51,7 @@
     <string name="vod_btn_resume_from">"▶  Fortsätt från %1$s"</string>
     <string name="vod_btn_from_start">"↺  Från början"</string>
     <string name="vod_btn_play">"▶  Spela upp"</string>
+    <string name="vod_btn_choose_source">Välj källa</string>
     <string name="vod_btn_favourited">"★  Favorit"</string>
     <string name="vod_btn_favourite">"☆  Favorit"</string>
     <string name="vod_btn_watched">"✓  Sedd"</string>
@@ -178,4 +179,7 @@
     <string name="vod_search_no_programmes">Inga program hittades</string>
     <string name="vod_search_on_now">Sänds nu</string>
     <string name="vod_stremio_no_stream">Ingen uppspelningsbar ström: tilläggen för den här titeln erbjuder bara torrents, eller ingenting</string>
+    <string name="vod_external_none">Ingen app på enheten kan spela detta</string>
+    <string name="vod_skip_intro">Hoppa över intro</string>
+    <string name="vod_next_episode">Nästa avsnitt</string>
 </resources>

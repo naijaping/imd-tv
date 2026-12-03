@@ -55,6 +55,7 @@
     <string name="vod_btn_resume_from">"▶  Vazhdo nga %1$s"</string>
     <string name="vod_btn_from_start">"↺  Nga fillimi"</string>
     <string name="vod_btn_play">"▶  Luaj"</string>
+    <string name="vod_btn_choose_source">Zgjidh burimin</string>
     <string name="vod_btn_favourited">"★  Në të preferuarat"</string>
     <string name="vod_btn_favourite">"☆  Shto te të preferuarat"</string>
     <string name="vod_btn_watched">"✓  Parë"</string>
@@ -187,4 +188,7 @@
     <string name="vod_search_no_programmes">Nuk u gjetën programe</string>
     <string name="vod_search_on_now">Tani në transmetim</string>
     <string name="vod_stremio_no_stream">Nuk ka transmetim të luajtshëm: shtesat e këtij titulli ofrojnë vetëm torrente ose asgjë</string>
+    <string name="vod_external_none">Asnjë aplikacion në këtë pajisje nuk mund ta luajë këtë</string>
+    <string name="vod_skip_intro">Kapërce hyrjen</string>
+    <string name="vod_next_episode">Episodi tjetër</string>
 </resources>

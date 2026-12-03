@@ -93,6 +93,8 @@
     <string name="set_a_title_size">Tamanho do texto</string>
     <string name="set_a_multi_line">Nomes em várias linhas</string>
     <string name="set_a_multi_line_expl">Permite que nomes de canais e títulos de programas ocupem 2 linhas no guia. No Celestial Glass requer linhas mais altas: 5 canais no guia (ou 6 no Celestial Glass)</string>
+    <string name="set_a_wide_names">Nomes de canais largos</string>
+    <string name="set_a_wide_names_expl">O dobro do espaço para os nomes dos canais no guia, menos para os programas. O Celestial Glass e o Liquid Glass também mostram o nome do canal ao lado do logótipo no topo</string>
     <string name="set_a_reset_appearance">Repor aspeto</string>
     <string name="set_a_reset_appearance_confirm">Prima OK novamente para repor todas as definições de Aspeto para os valores predefinidos</string>
     <string name="set_a_reset_appearance_expl">Tema, cores, disposição do guia e relógio repostos para os valores predefinidos</string>
@@ -160,6 +162,7 @@
     <string name="set_a_past_days_keep_expl">Dias de programas anteriores guardados em cada atualização</string>
     <string name="set_a_add_source">Adicionar fonte</string>
     <string name="set_a_add_source_expl">Cole ou escreva o URL de um guia XMLTV</string>
+    <string name="set_a_phone_epg_done">Enviado. A fonte do guia já foi adicionada na TV.</string>
     <string name="set_a_use_source">Usar %1$s</string>
     <string name="set_a_use_source_expl">Desligado mantém-na na lista, mas nunca a transfere nem usa</string>
     <string name="set_a_rename">Mudar o nome</string>
@@ -174,6 +177,8 @@
     <string name="set_a_channel_numbers_expl">Mostrar o número junto ao nome dos canais</string>
     <string name="set_a_recently_watched">Vistos recentemente</string>
     <string name="set_a_recently_watched_expl">Mostrar a categoria Vistos recentemente no guia de TV</string>
+    <string name="set_a_rail_hold_jump">Manter premido para saltar</string>
+    <string name="set_a_rail_hold_jump_expl">Manter premido para cima ou para baixo na lista de categorias salta para o início, para o fim ou para a lista de reprodução seguinte. Desligado: desloca uma linha de cada vez</string>
     <string name="set_a_matching_logos">A associar logótipos de código aberto aos seus canais…</string>
     <string name="set_a_my_logo_pack">O meu pacote de logótipos</string>
     <string name="set_a_show_all">Mostrar tudo</string>
@@ -269,7 +274,7 @@
         <item quantity="other">%d séries · OK para mostrar/ocultar · manter OK para mover</item>
     </plurals>
     <string name="set_a_page_app">Aplicação</string>
-    <string name="set_a_page_app_expl">Tema, cores, data e hora</string>
+    <string name="set_a_page_app_expl">Tema, cores, idioma, data e hora</string>
     <string name="set_a_page_live_tv_expl">Linhas do guia, cabeçalho e títulos</string>
     <string name="set_a_page_vod_expl">Linhas e títulos</string>
     <string name="set_a_title_size_live_expl">Tamanho dos nomes dos canais e dos títulos dos programas</string>
@@ -318,4 +323,15 @@
     <string name="set_a_corners_rounded">Arredondados</string>
     <string name="set_a_logo_bg">Fundo do logótipo do canal</string>
     <string name="set_a_logo_bg_expl">A caixa cinzenta atrás do logótipo do canal no cabeçalho do guia</string>
+    <string name="set_a_mark_playing">Marcar o canal em reprodução</string>
+    <string name="set_a_mark_playing_expl">Um ▶ antes do nome do canal em reprodução, para o encontrar de novo depois de percorrer o guia</string>
+    <string name="set_a_account">Conta</string>
+    <string name="set_a_account_unavailable">O fornecedor não respondeu. OK tenta novamente.</string>
+    <string name="set_a_account_expires">Expira em %1$s</string>
+    <string name="set_a_account_no_expiry">Sem data de expiração</string>
+    <string name="set_a_account_connections">%1$d de %2$d ligações em uso</string>
+    <string name="set_a_time_offset_all">Desvio horário: todos os guias</string>
+    <string name="set_a_time_offset_all_expl">Define o mesmo desvio para todos os guias abaixo. Um canal com desvio próprio mantém-no</string>
+    <string name="set_a_logo_size">Tamanho do logótipo do canal</string>
+    <string name="set_a_logo_size_expl">Logótipo no cabeçalho do guia e nas informações em ecrã inteiro. Um cabeçalho médio mostra cada tamanho um pouco menor; um pequeno fica em Médio</string>
 </resources>

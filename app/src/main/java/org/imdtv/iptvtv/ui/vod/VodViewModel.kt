@@ -185,6 +185,9 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     fun warmSearch() { viewModelScope.launch { inUse(kind.value).forEach { c.search.warm(it, emptyList(), listOf(kind.value)) } } }
 
     val focused = MutableStateFlow<VodItem?>(null)
+    /** #55: the title opened from the rows/grid, so Back lands on it (the screen is rebuilt after the detail page). */
+    data class Reopen(val kind: Kind, val gridId: Long?, val row: Any?, val index: Int, val listIndex: Int, val listOffset: Int)
+    var reopen: Reopen? = null
     val details = MutableStateFlow<Map<Long, VodDetail>>(emptyMap())
     // Every focused title added one (series with all their episodes) for as long as the app ran: keep the recent ones.
     private val detailCache = org.imdtv.iptvtv.data.SizedLru<Long, VodDetail>(DETAIL_CACHE_UNITS) { 1 + it.episodes.size / 20 }
@@ -289,12 +292,40 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     }
     fun learnedHeight(item: VodItem): Int? = learnedHeights.value[heightKey(item)]
     private var learn: kotlinx.coroutines.Job? = null
+    /** #71: the link playing and where its intro is. */
+    val intro = MutableStateFlow<Pair<String, LongRange>?>(null)
+    private var introJob: kotlinx.coroutines.Job? = null
+    /** The episode started last: its link, series and remoteId. */
+    private var playing: Triple<String, VodItem, String>? = null
+
+    /** #71: the episode at [url] ended: starts the one after it and returns (series, episode); null = off, the last one, or not an episode. */
+    /** [pressed]: the Next episode button, which works with Auto-play off too. */
+    fun playNext(url: String, pressed: Boolean = false): Pair<VodItem, org.imdtv.iptvtv.data.model.Episode>? {
+        if (!pressed && (!autoplayNext.value || url == stayedOn)) return null
+        val (_, item, id) = playing?.takeIf { it.first == url } ?: return null
+        val next = nextAfter(url) ?: return null
+        stayedOn = null
+        c.watchProgress.save() // the one that ended counts as watched before the player moves on
+        play(next.streamUrl, item, next.remoteId)
+        return item to next
+    }
+
+    /** The episode after the one playing from [url]; null = the last one, or not an episode. */
+    fun nextAfter(url: String?): org.imdtv.iptvtv.data.model.Episode? = playing?.takeIf { it.first == url }
+        ?.let { (_, item, id) -> org.imdtv.iptvtv.player.episodeAfter(details.value[item.id]?.episodes.orEmpty(), id) }
+
+    /** Back on the Next episode button: this episode ends without starting the next. */
+    fun stayOn(url: String) { stayedOn = url }
+    private var stayedOn: String? = null
+
+    val autoplayNext = c.settings.settings.map { it.autoplayNext }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /**
      * Plays [url] from [startMs]; for [item] (the movie, or the series [episode] belongs to: its remoteId) remembers
-     * the picture height once known, and where it's left (see WatchProgress).
+     * the picture height once known, and where it's left (see WatchProgress). [external]: the title, to open it in another
+     * player app instead (its position isn't known afterwards, so nothing is remembered).
      */
-    fun play(url: String, item: VodItem? = null, episode: String = "", startMs: Long = 0, title: String = item?.name.orEmpty(), onStart: () -> Unit = {}) {
+    fun play(url: String, item: VodItem? = null, episode: String = "", startMs: Long = 0, title: String = item?.name.orEmpty(), external: String? = null, onStart: () -> Unit = {}) {
         viewModelScope.launch {
             // An add-on title has no playlist: nothing of the one in use (login, progress) applies to it.
             val p = if (item?.isAddon == true) null else item?.let { providerOf(it) } ?: provider.value
@@ -310,7 +341,17 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
                 chooseStream(src, url, title, p, item, episode, startMs, onStart)
                 return@launch
             }
-            startPlay(p, url, item, episode, startMs)
+            if (external != null) {
+                val link = if (org.imdtv.iptvtv.data.source.isStalkerLink(url)) runCatching { c.stalkerLinks.resolve(url) }.getOrNull() else url
+                val opened = link != null && org.imdtv.iptvtv.player.canOpenExternally(link) &&
+                    org.imdtv.iptvtv.player.openExternally(app, org.imdtv.iptvtv.data.source.streamRequest(link, p?.userAgent, p?.login()), external, startMs)
+                if (!opened) android.widget.Toast.makeText(app, R.string.vod_external_none, android.widget.Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            // #47: Plex keeps sidecar subtitles as separate streams; a failed lookup just plays without them.
+            val subs = if (p?.type == org.imdtv.iptvtv.data.db.ProviderType.PLEX && item != null)
+                runCatching { source(p).subtitles(episode.ifEmpty { item.remoteId }) }.getOrDefault(emptyList()) else emptyList()
+            startPlay(p, url, item, episode, startMs, subs)
             onStart()
         }
     }
@@ -329,7 +370,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         cancelStreams()
         val auto = c.settings.settings.first().autoPlayFirstStream
         // Subtitles are asked for at the same time; by the time a stream is picked they've usually answered.
-        val subs = viewModelScope.async { runCatching { src.subtitles(url) }.getOrDefault(emptyList()) }
+        val subs = viewModelScope.async { runCatching { src.addonSubtitles(url) }.getOrDefault(emptyList()) }
         var started = false
         onChosen = { s ->
             val link = s.playUrl
@@ -338,7 +379,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
                 choiceJob?.cancel(); streamChoice.value = null; onChosen = null
                 viewModelScope.launch {
                     val extra = kotlinx.coroutines.withTimeoutOrNull(1_500) { subs.await() }.orEmpty()
-                    val all = (s.subtitles + extra).distinctBy { it.url }.map { org.imdtv.iptvtv.player.ExternalSubtitle(it.url, it.lang) }
+                    val all = (s.subtitles + extra).distinctBy { it.url }.map { org.imdtv.iptvtv.player.ExternalSubtitle(it.url, it.lang).side() }
                     startPlay(p, link, item, episode, startMs, all)
                     onStart()
                 }
@@ -416,11 +457,17 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     private fun startPlay(p: ProviderEntity?, url: String, item: VodItem?, episode: String, startMs: Long,
-                          subtitles: List<org.imdtv.iptvtv.player.ExternalSubtitle> = emptyList()) {
-        player.play(url, p?.userAgent, p?.login(), vod = true, startMs = startMs,
-            parallel = p?.type == org.imdtv.iptvtv.data.db.ProviderType.PLEX || p?.type == org.imdtv.iptvtv.data.db.ProviderType.JELLYFIN,
-            subtitles = subtitles)
+                          subs: List<org.imdtv.iptvtv.data.source.SideSubtitle> = emptyList()) {
+        player.play(url, p?.userAgent, p?.login(), vod = true, startMs = startMs, subtitles = subs,
+            parallel = p?.type == org.imdtv.iptvtv.data.db.ProviderType.PLEX || p?.type == org.imdtv.iptvtv.data.db.ProviderType.JELLYFIN || p?.type == org.imdtv.iptvtv.data.db.ProviderType.EMBY)
         learn?.cancel()
+        introJob?.cancel()
+        intro.value = null
+        if (p?.type?.mediaServer == true && item?.kind == Kind.SERIES && episode.isNotEmpty()) introJob = viewModelScope.launch {
+            runCatching { source(p).intro(episode) }.onFailure { Log.i("IptvVod", "No intro markers: $it") }.getOrNull()?.let { intro.value = url to it }
+        }
+        stayedOn = null
+        playing = item?.takeIf { it.kind == Kind.SERIES }?.let { Triple(url, it, episode) }
         if (item == null) return
         // Add-on titles have no playlist: their rows go under ADDONS_PROVIDER, with what Home needs to show them.
         val label = if (episode.isEmpty()) null else details.value[item.id]?.episodes?.find { it.remoteId == episode }?.let { "S${it.season}:E${it.number}" }

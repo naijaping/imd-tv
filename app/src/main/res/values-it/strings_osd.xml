@@ -6,7 +6,7 @@
     <string name="osd_play">Riproduci</string>
     <string name="osd_pause">Pausa</string>
     <string name="osd_guide">Guida</string>
-    <string name="osd_multiview">Multiview</string>
+    <string name="osd_multiview">Multi-Watch</string>
     <string name="osd_rec">REC</string>
     <string name="osd_left">mancano %1$s</string>
     <string name="osd_se">S%1$d:E%2$d</string>

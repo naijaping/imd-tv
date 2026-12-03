@@ -46,6 +46,7 @@
     <string name="vod_btn_resume_from">"▶  Συνέχεια από %1$s"</string>
     <string name="vod_btn_from_start">"↺  Από την αρχή"</string>
     <string name="vod_btn_play">"▶  Αναπαραγωγή"</string>
+    <string name="vod_btn_choose_source">Επιλογή πηγής</string>
     <string name="vod_btn_favourited">"★  Στα αγαπημένα"</string>
     <string name="vod_btn_favourite">"☆  Αγαπημένο"</string>
     <string name="vod_btn_watched">"✓  Προβλήθηκε"</string>
@@ -168,4 +169,7 @@
     <string name="vod_search_no_programmes">Δεν βρέθηκαν προγράμματα</string>
     <string name="vod_search_on_now">Παίζει τώρα</string>
     <string name="vod_stremio_no_stream">Δεν υπάρχει ροή για αναπαραγωγή: τα πρόσθετα αυτού του τίτλου προσφέρουν μόνο torrent ή τίποτα</string>
+    <string name="vod_external_none">Καμία εφαρμογή στη συσκευή δεν μπορεί να το αναπαράγει</string>
+    <string name="vod_skip_intro">Παράλειψη εισαγωγής</string>
+    <string name="vod_next_episode">Επόμενο επεισόδιο</string>
 </resources>

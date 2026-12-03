@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.settings
 
+import org.imdtv.iptvtv.ui.onSwipe
 import org.imdtv.iptvtv.data.repo.RailEntry
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -72,6 +73,7 @@ import org.imdtv.iptvtv.ui.ContextMenu
 enum class ChannelPage(@StringRes val titleRes: Int, @StringRes val explanationRes: Int, val title: String, val explanation: String, val parent: ChannelPage? = null) {
     CHANNELS(R.string.set_a_page_channels, R.string.set_a_page_channels_expl, "Channels", "Logos, name clean-up and header channels"),
     CHANNEL_LOGOS(R.string.set_a_page_channel_logos, R.string.set_a_page_channel_logos_expl, "Channel logos", "Where logos come from, in order; your logo pack", parent = CHANNELS),
+    OPEN_LOGOS(R.string.set_a_logo_open_source, R.string.pl_logos_expl, "Open-source logos", "On or off, and which countries", parent = CHANNEL_LOGOS),
     CATEGORIES(R.string.set_a_page_categories, R.string.set_a_page_categories_expl, "Categories", "Show, hide and reorder categories; languages; your own categories"),
     LANGUAGES(R.string.set_a_page_languages, R.string.set_a_page_languages_expl, "Languages & countries", "Show or hide every category of a language or country", parent = CATEGORIES),
     YOUR_CATEGORIES(R.string.set_a_page_your_categories, R.string.set_a_page_your_categories_expl, "Your categories", "Create, rename and delete your own categories", parent = CATEGORIES),
@@ -86,7 +88,7 @@ enum class ChannelPage(@StringRes val titleRes: Int, @StringRes val explanationR
     MERGE_PLAYLISTS(R.string.set_a_page_merge_playlists, R.string.set_a_page_merge_playlists_expl, "Playlists", "Which playlists merge their channels", parent = MERGE_OPTIONS),
     // Not channel pages, but the same open/Back/refocus plumbing: Playback › Subtitles, Appearance › Date and time.
     SUBTITLES(R.string.set_a_page_subtitles, R.string.set_a_page_subtitles_expl, "Subtitles", "Movies & series and live TV"),
-    APPEARANCE_APP(R.string.set_a_page_app, R.string.set_a_page_app_expl, "App", "Theme, colours, date and time"),
+    APPEARANCE_APP(R.string.set_a_page_app, R.string.set_a_page_app_expl, "App", "Theme, colours, language, date and time"),
     APPEARANCE_LIVE(R.string.set_b_live_tv, R.string.set_a_page_live_tv_expl, "Live TV", "Guide rows, header and titles"),
     APPEARANCE_VOD(R.string.set_b_movies_series, R.string.set_a_page_vod_expl, "Movies & Series", "Rows and titles"),
     PARENTAL(R.string.set_b_parental, R.string.set_b_parental_expl, "Parental controls", "A PIN for rated programmes and locked categories"),
@@ -151,12 +153,14 @@ fun ChannelPageView(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(page.titleRes), fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
         when (page) {
-            ChannelPage.CHANNEL_LOGOS -> { BackHandler(onBack = onClose); ChannelLogosPage(vm, first) }
+            ChannelPage.CHANNEL_LOGOS -> { BackHandler(onBack = onClose); ChannelLogosPage(vm, first, openers, onOpen) }
+            ChannelPage.OPEN_LOGOS -> { BackHandler(onBack = onClose); OpenLogosPage(vm, first) }
             ChannelPage.CATEGORIES -> {
                 BackHandler(onBack = onClose)
                 PageRows(listOf(ChannelPage.LANGUAGES, ChannelPage.YOUR_CATEGORIES, ChannelPage.PROVIDER_CATEGORIES, ChannelPage.CATEGORY_NAME_CLEANUP), vm, first, openers, onOpen)
                 val s by vm.settings.collectAsState()
                 SwitchRow(stringResource(R.string.set_a_recently_watched), stringResource(R.string.set_a_recently_watched_expl), s.showRecent) { on -> vm.update { it.copy(showRecent = on) } }
+                SwitchRow(stringResource(R.string.set_a_rail_hold_jump), stringResource(R.string.set_a_rail_hold_jump_expl), s.railHoldJump) { on -> vm.update { it.copy(railHoldJump = on) } }
             }
             ChannelPage.PROVIDER_CATEGORIES -> { BackHandler(onBack = onClose); PageRows(listOf(ChannelPage.LIVE_CATEGORIES, ChannelPage.MOVIE_CATEGORIES, ChannelPage.SERIES_CATEGORIES), vm, first, openers, onOpen) }
             ChannelPage.LIVE_CATEGORIES -> CategoryListPage(vm, Kind.LIVE, first, onClose)
@@ -182,13 +186,16 @@ fun ChannelPageView(
 
 /** Logo priorities; the logo pack section shows only when a priority is "My logo pack" (user, 2026-11-12). */
 @Composable
-private fun ChannelLogosPage(vm: SettingsViewModel, first: FocusRequester) {
+private fun ChannelLogosPage(vm: SettingsViewModel, first: FocusRequester, openers: Map<ChannelPage, FocusRequester>, onOpen: (ChannelPage) -> Unit) {
     val s by vm.settings.collectAsState()
     val matching by vm.logoMatching.collectAsState()
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         PriorityRows(R.string.set_a_priority_where_logos, s.logoOrder, LogoKind.entries, 4, { stringResource(it.labelRes) }, Modifier.focusRequester(first),
             busy = { it == LogoKind.OPEN_SOURCE && matching }, defaults = DEFAULT_LOGO_ORDER) { vm.setLogoOrder(it) }
         if (matching) Text(stringResource(R.string.set_a_matching_logos), fontSize = 13.sp, color = LocalTheme.current.colors.muted)
+        val open = ChannelPage.OPEN_LOGOS
+        SettingRow(stringResource(open.titleRes), stringResource(open.explanationRes),
+            stringResource(if (LogoKind.OPEN_SOURCE in s.logoOrder) R.string.set_b_on_arrow else R.string.set_b_off_arrow), Modifier.focusRequester(openers.getValue(open))) { onOpen(open) }
         if (LogoKind.PACK in s.logoOrder) {
             Text(stringResource(R.string.set_a_my_logo_pack), fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(top = 14.dp, bottom = 2.dp))
             LogoPackSection(vm)
@@ -240,10 +247,11 @@ private fun CategoryListPage(vm: SettingsViewModel, kind: Kind, first: FocusRequ
             // OK toggles shown/hidden, a long OK picks the category up to move (user, 2026-11-13).
             // canFocus reads `moving` itself: the captured isMoving is stale when the lambda re-runs, which dropped focus.
             FocusBox(
-                onClick = { if (isMoving) moving = null else { pending[cat.id] = !hidden; vm.setHidden(cat, !hidden) } },
+                onClick = { if (moving != null) moving = null else { pending[cat.id] = !hidden; vm.setHidden(cat, !hidden) } }, // touch: any tap drops
                 // Hold OK picks it up at once, as Manage channels (no Move up / Move down box).
                 modifier = Modifier.focusProperties { canFocus = moving == null || moving == cat.id }
                     .onLongOk { if (moving == null) { moving = cat.id; movedFrom = rows.indexOfFirst { it.category.id == cat.id } } }
+                    .then(if (isMoving) Modifier.onSwipe(horizontal = false) { _, dy -> vm.move(cat, dy) } else Modifier) // touch: drag it
                     .onPreviewKeyEvent { e ->
                         if (!isMoving) return@onPreviewKeyEvent false
                         val down = e.type == KeyEventType.KeyDown
@@ -397,7 +405,7 @@ private fun ManageChannelsPage(vm: SettingsViewModel, first: FocusRequester, onC
             FocusBox(
                 onClick = {
                     when {
-                        isMoving -> moving = null
+                        moving != null -> moving = null // touch: any tap drops
                         selecting -> if (ticked) selected.remove(ch.id) else selected.add(ch.id)
                         (counts[ch.id] ?: 0) == 0 -> toggle(ch)
                         tap[0]?.isActive == true && tapId[0] == ch.id -> { tap[0]?.cancel(); viewing = ch }
@@ -409,6 +417,7 @@ private fun ManageChannelsPage(vm: SettingsViewModel, first: FocusRequester, onC
                 modifier = (if (list.firstVisibleItemIndex > 2 && i == list.firstVisibleItemIndex - 3) Modifier.focusRequester(first) else Modifier)
                     .focusProperties { canFocus = moving == null || moving == ch.id }
                     .onLongOk { if (!selecting && moving == null) { if (by != org.imdtv.iptvtv.data.db.SortBy.MANUAL) toManual = ch else { moving = ch.id; movedFrom = channels.indexOfFirst { it.id == ch.id } } } }
+                    .then(if (isMoving) Modifier.onSwipe(horizontal = false) { _, dy -> vm.moveChannel(ch, dy) } else Modifier) // touch: drag it
                     .onPreviewKeyEvent { e ->
                         if (!isMoving) return@onPreviewKeyEvent false
                         val down = e.type == KeyEventType.KeyDown
@@ -571,12 +580,13 @@ private fun YourCategoriesPage(vm: SettingsViewModel, first: FocusRequester) {
                     // canFocus reads `moving` itself: the captured isMoving is stale when the lambda re-runs, which dropped focus.
                     Modifier.focusProperties { canFocus = moving == null || moving == g.id }
                         .onLongOk { if (moving == null) { order = groups; moving = g.id } }
+                        .then(if (isMoving) Modifier.onSwipe(horizontal = false) { _, dy -> moveWithin(groups, groups.indexOf(g), dy) { it.placement }?.let { order = it } } else Modifier)
                         .onPreviewKeyEvent { e ->
                             if (!isMoving) return@onPreviewKeyEvent false
                             val d = when (e.key) { Key.DirectionUp -> -1; Key.DirectionDown -> 1; Key.DirectionLeft, Key.DirectionRight -> 0; else -> return@onPreviewKeyEvent false }
                             if (d != 0 && e.type == KeyEventType.KeyDown) moveWithin(groups, groups.indexOf(g), d) { it.placement }?.let { order = it }
                             true
-                        }, moving = isMoving) { if (isMoving) drop() else menu = GroupMenu.Options(g) }
+                        }, moving = isMoving) { if (moving != null) drop() else menu = GroupMenu.Options(g) } // touch: any tap drops
             }
         }
     }
@@ -641,12 +651,13 @@ private fun ChannelOrderPage(vm: SettingsViewModel, entry: RailEntry, title: Str
             val isPicked = picked == ch.id
             SettingRow((if (isPicked) "↕ " else "") + ch.displayName(emptyList()), if (isPicked) stringResource(R.string.set_a_move_hint) else "", null,
                 Modifier.focusProperties { canFocus = picked == null || picked == ch.id }
+                    .then(if (isPicked) Modifier.onSwipe(horizontal = false) { _, dy -> moveWithin(channels, channels.indexOf(ch), dy) { GroupPlacement.NORMAL }?.let { order = it } } else Modifier)
                     .onPreviewKeyEvent { e ->
                         if (!isPicked) return@onPreviewKeyEvent false
                         val d = when (e.key) { Key.DirectionUp -> -1; Key.DirectionDown -> 1; Key.DirectionLeft, Key.DirectionRight -> 0; else -> return@onPreviewKeyEvent false }
                         if (d != 0 && e.type == KeyEventType.KeyDown) moveWithin(channels, channels.indexOf(ch), d) { GroupPlacement.NORMAL }?.let { order = it }
                         true
-                    }, moving = isPicked) { if (isPicked) drop() else if (by != org.imdtv.iptvtv.data.db.SortBy.MANUAL) toManual = ch else { order = channels; picked = ch.id } }
+                    }, moving = isPicked) { if (picked != null) drop() else if (by != org.imdtv.iptvtv.data.db.SortBy.MANUAL) toManual = ch else { order = channels; picked = ch.id } }
         }
     }
 }

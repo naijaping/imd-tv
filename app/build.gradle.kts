@@ -12,14 +12,16 @@ plugins {
 android {
     namespace = "org.imdtv.iptvtv"
     compileSdk = 35
+    // Two newer libraries each carry this OSGi manifest: unused at runtime.
+    packaging { resources.excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF" }
 
     defaultConfig {
         applicationId = "org.imdtv.iptvtv"
         // 25: Fire Stick 4K 1st gen (Fire OS 6 = Android 7.1) said "problem parsing the package" at 26 (#30).
         minSdk = 25
         targetSdk = 35
-        versionCode = 12
-        versionName = "0.7.1-fork.1" // upstream 0.7.1 plus this fork's features; Updater.isNewer ignores the suffix
+        versionCode = 18
+        versionName = "1.0.0-fork.1" // upstream 1.0.0 plus this fork's features; Updater.isNewer ignores the suffix
     }
 
     // Release key, kept outside the repo: ~/.config/iptv-tv/keystore.properties (storeFile, storePassword, keyAlias,
@@ -108,4 +110,5 @@ dependencies {
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.compose.ui.test.manifest)
+    debugImplementation(libs.compose.ui.test.manifest) // upstream's screen tests start the test activity from the debug manifest
 }

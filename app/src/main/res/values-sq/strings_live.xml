@@ -58,6 +58,11 @@
     <string name="live_menu_record">Regjistro</string>
     <string name="live_menu_record_later">Regjistro një emision të mëvonshëm</string>
     <string name="live_menu_record_now">Regjistro tani</string>
+    <string name="live_menu_remind">Më kujto</string>
+    <string name="live_menu_cancel_reminder">Anulo kujtesën</string>
+    <string name="live_reminder_title">Kujtesë</string>
+    <string name="live_reminder_body">%1$s fillon në %2$s në %3$s</string>
+    <string name="live_reminder_dismiss">Mbyll</string>
     <string name="live_menu_record_on">Regjistro më %1$s</string>
     <string name="live_menu_remove_from_group">Hiq nga %1$s</string>
     <string name="live_menu_rename">Riemërto</string>
@@ -76,6 +81,7 @@
     <string name="live_overlay_restart">Nga fillimi</string>
     <string name="live_overlay_settings">Cilësimet</string>
     <string name="live_picker_automatic">Përdor programin automatik</string>
+    <string name="live_picker_remove_guide">Hiq programin</string>
     <string name="live_picker_none_match">Asnjë kanal me program nuk përputhet</string>
     <string name="live_picker_none_same">Asnjë kanal me të njëjtin emër nuk ka program — kërkoni një</string>
     <string name="live_picker_search">Kërko kanale</string>
@@ -133,4 +139,24 @@
     <string name="live_offset_current">%1$s  ✓ aktuale</string>
     <string name="live_offset_current_guide">%1$s  ✓ aktuale · nga programi</string>
     <string name="live_offset_from_guide">%1$s (nga programi)</string>
+    <string name="live_menu_audio_sync">Sinkronizimi i audios: %1$s</string>
+    <string name="live_menu_audio_sync_settings">Si në Cilësime (%1$s)</string>
+    <!-- #65 Multi-Watch, #69 startup crash -->
+    <string name="multi_add">Shto te Multi-Watch</string>
+    <string name="multi_remove">Hiq nga Multi-Watch</string>
+    <string name="multi_hint">OK në një pllakë › Shto kanal · Prapa për të dalë</string>
+    <string name="multi_add_channel">Shto kanal</string>
+    <string name="multi_locked">I kyçur</string>
+    <string name="crash_title">IMD TV ndaloi gjatë nisjes. Kopjo detajet më poshtë në një issue në GitHub.</string>
+    <string name="crash_copy">Kopjo</string>
+    <string name="crash_open_anyway">Hape gjithsesi</string>
+    <string name="live_picker_now">Tani: %1$s</string>
+    <string name="multi_layout_pip">Paraqitja: figurë në figurë</string>
+    <string name="multi_layout_grid">Paraqitja: pllaka</string>
+    <string name="multi_make_main">Bëje pamjen kryesore</string>
+    <string name="live_paused">Në pauzë</string>
+    <string name="live_shift_pause">Pauzë</string>
+    <string name="live_shift_play">Luaj</string>
+    <string name="live_shift_back">Kthe prapa</string>
+    <string name="live_shift_forward">Përpara shpejt</string>
 </resources>

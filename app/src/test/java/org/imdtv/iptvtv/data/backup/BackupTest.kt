@@ -210,7 +210,7 @@ class BackupTest {
         assertFalse(json, "alice-user" in json)
         assertFalse(json, "s3cret-pw" in json)
         val pl = a.backup.create().playlists.single()
-        assertTrue(org.imdtv.iptvtv.ui.settings.needsLogin(pl))
+        assertTrue(org.imdtv.iptvtv.data.backup.needsLogin(pl))
         val b = env()
         b.backup.restorePlaylist(pl, "alice-user", "s3cret-pw") {}
         assertEquals(m3u, b.db.providerDao().all().single().url)
@@ -246,9 +246,9 @@ class BackupTest {
     }
 
     @Test fun guideSettingsSurviveBackup() {
-        val s = org.imdtv.iptvtv.data.settings.AppSettings(guideRows = 7, multiLineGuide = true)
+        val s = org.imdtv.iptvtv.data.settings.AppSettings(guideRows = 7, multiLineGuide = true, logoCountries = setOf("spain"))
         val back = decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null)
-        assertEquals(7, back.guideRows); assertTrue(back.multiLineGuide)
+        assertEquals(7, back.guideRows); assertTrue(back.multiLineGuide); assertEquals(setOf("spain"), back.logoCountries)
     }
 
     @Test fun guideOrderWithoutUserSourcesSurvivesBackup() {
@@ -329,6 +329,39 @@ class BackupTest {
         assertEquals(sa.mergeChannels to sa.removeNameSymbols, sb.mergeChannels to sb.removeNameSymbols)
     }
 
+    /** #62: a follower gets the master's web logos and hand-picked or removed guides (its own are replaced). */
+    @Test fun mirrorCarriesLogosAndHandPickedGuides() = runTest {
+        val a = env()
+        val p = a.providers.add(xtream()).also { a.providers.syncNow(it) }
+        a.providers.addEpgSource(p, "http://guide/uk.xml", "UK guide")
+        val ach = a.db.channelDao().byProvider(p).associateBy { it.remoteId }
+        val asrc = a.db.epgDao().sources(p).associateBy { it.url }
+        a.db.channelDao().setCustomLogo(ach.getValue("1").id, "https://logos/bbc1.png")
+        a.db.channelDao().setCustomLogo(ach.getValue("2").id, "/storage/emulated/0/Download/sky.png") // a file: stays home
+        a.db.epgDao().upsertLinks(listOf(
+            org.imdtv.iptvtv.data.db.EpgLinkEntity(ach.getValue("1").id, asrc.getValue(catalogue.epg.single()).id, "bbc1.uk", manual = true),
+            org.imdtv.iptvtv.data.db.EpgLinkEntity(ach.getValue("2").id, asrc.getValue("http://guide/uk.xml").id, "sky.news", manual = true),
+            org.imdtv.iptvtv.data.db.EpgLinkEntity.noGuide(ach.getValue("3").id)))
+        val json = org.imdtv.iptvtv.data.sync.encodeSnapshot(a.backup.syncSnapshot())
+        assertFalse(json.contains("s3cret-pw".let { "password=$it" })) // the own guide travels as own:0, not its address
+
+        val b = env()
+        val q = b.providers.add(xtream()).also { b.providers.syncNow(it) }
+        b.db.channelDao().byProvider(q).single { it.remoteId == "3" }.let {
+            b.db.epgDao().upsertLinks(listOf(org.imdtv.iptvtv.data.db.EpgLinkEntity(it.id, b.db.epgDao().sources(q).first().id, "mine", manual = true)))
+        }
+        b.backup.mirror(org.imdtv.iptvtv.data.sync.decodeSnapshot(json)) {}
+
+        val bch = b.db.channelDao().byProvider(q).associateBy { it.remoteId }
+        val bsrc = b.db.epgDao().sources(q).associate { it.id to it.url }
+        assertEquals("https://logos/bbc1.png", bch.getValue("1").customLogo)
+        assertEquals(null, bch.getValue("2").customLogo)
+        val links = b.db.epgDao().links(q).filter { it.manual }.associateBy { it.channelId }
+        assertEquals(catalogue.epg.single() to "bbc1.uk", links.getValue(bch.getValue("1").id).let { bsrc[it.sourceId] to it.xmltvId })
+        assertEquals("http://guide/uk.xml" to "sky.news", links.getValue(bch.getValue("2").id).let { bsrc[it.sourceId] to it.xmltvId })
+        assertTrue(links.getValue(bch.getValue("3").id).isNoGuide)
+    }
+
     @Test fun mirrorAddsNewPlaylistWithItsLogin() = runTest {
         val a = env()
         a.customise()
@@ -337,6 +370,38 @@ class BackupTest {
         val q = b.db.providerDao().all().single()
         assertEquals("alice-user" to "s3cret-pw", q.username to q.password)
         assertTrue(q.lastSync != null)
+    }
+
+    /** A fresh box: the switched-off playlist comes first in the backup, but isn't the one in use afterwards. */
+    @Test fun restoreReportsStagesAndNeverEndsOnASwitchedOffPlaylist() = runTest {
+        val a = env()
+        a.customise()
+        val main = a.backup.create().playlists.single()
+        val off = main.copy(name = "Off", url = "http://off", enabled = false)
+        val broken = main.copy(name = "Broken", url = "http://localhost")
+        val b = env()
+        val prefs = androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(scope = backgroundScope) { java.io.File(tmp.newFolder(), "r.preferences_pb") }
+        val providers = ProviderRepository(b.db, CatalogueSync(b.db), { p -> if (p.url == "http://localhost") throw java.io.IOException("refused") else catalogue }, prefs)
+        val names = mutableListOf<String>(); val stages = mutableListOf<org.imdtv.iptvtv.data.repo.SyncStage>()
+        val login = "u" to "p"
+        val r = BackupRepository(b.db, b.settings, providers).restore(a.backup.create().copy(playlists = listOf(off, main, broken, main.copy(name = "Left out", url = "http://left"))),
+            mapOf(0 to login, 1 to login, 2 to login), { false }, { it.message.orEmpty() }, { names += it.name }, { stages += it })
+        assertEquals(listOf("Off", "Main", "Broken"), names)
+        assertEquals(listOf("Broken (refused)"), r.failed)
+        assertEquals("Main", b.db.providerDao().get(providers.activeProviderId.first()!!)!!.name)
+        assertTrue(stages.any { it is org.imdtv.iptvtv.data.repo.SyncStage.Loaded })
+        assertEquals(ThemeId.CELESTIAL_PLUS, b.settings.settings.first().theme)
+    }
+
+    @Test fun countryCountsAreLiveChannelsPerCountry() = runTest {
+        val a = env()
+        val p = a.customise()
+        val rows = a.db.categoryDao().countryCounts(p)
+        assertEquals(a.db.channelDao().byProvider(p).count { it.categoryId != null }, rows.sumOf { it.channels })
+        assertEquals(a.db.categoryDao().observeAllKinds(p).first().map { it.country }.toSet(), rows.map { it.country }.toSet())
+        a.db.categoryDao().setHiddenForNoCountry(p, true)
+        rows.mapNotNull { it.country }.takeIf { it.isNotEmpty() }?.let { a.db.categoryDao().setHiddenForCountries(p, it, true) }
+        assertTrue(a.db.categoryDao().countryCounts(p).all { it.hidden })
     }
 
     @Test fun mirrorSkipsAPlaylistThatCantDownload() = runTest {

@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.settings
 
+import org.imdtv.iptvtv.data.source.categories
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
@@ -9,6 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
@@ -45,6 +51,8 @@ sealed interface ServerStep {
     data class Working(@StringRes val text: Int) : ServerStep
     data class Servers(val list: List<PlexServer>) : ServerStep // Plex
     data object Address : ServerStep // Jellyfin
+    /** Stremio add-ons entered so far. */
+    data class Addons(val names: List<String>, val error: String? = null) : ServerStep
     data class SignIn(val name: String, val user: String = "", val password: String = "", val error: String? = null) : ServerStep // Jellyfin
     /** [provider] is the playlist to add, its skipLibraries filled in from [skip] by add(). */
     data class Libraries(val name: String, val libs: List<Triple<String, String, Kind>>, val skip: Set<String>, val provider: ProviderEntity) : ServerStep
@@ -140,22 +148,34 @@ interface PasswordSignIn {
     fun signIn()
 }
 
-/** Address → Quick Connect code (or username + password when it's off) → libraries. */
-class JellyfinAddFlow(c: AppContainer, scope: CoroutineScope) : ServerAddFlow(c, scope, "Jellyfin"), PasswordSignIn {
+/** A flow that starts with a typed address (Jellyfin, Emby, a network share). */
+interface AddressFirst {
+    @get:StringRes val addressRes: Int
+    @get:StringRes val addressExplRes: Int
+    /** What the address box starts with. */
+    val addressStart: String
+    fun connect(typed: String)
+}
+
+/** Address → Quick Connect code (or username + password when it's off) → libraries. [emby]: Emby's variant, password only (#25). */
+class JellyfinAddFlow(c: AppContainer, scope: CoroutineScope, private val emby: Boolean = false) : ServerAddFlow(c, scope, if (emby) "Emby" else "Jellyfin"), PasswordSignIn, AddressFirst {
     override val usePasswordRes = R.string.set_b_jf_use_password
     override val userRes = R.string.set_b_username
-    override val signInExplRes = R.string.set_b_jf_sign_in_expl
+    override val signInExplRes = if (emby) R.string.set_b_emby_sign_in_expl else R.string.set_b_jf_sign_in_expl
+    override val addressRes = if (emby) R.string.set_b_emby_address else R.string.set_b_jf_address
+    override val addressExplRes = if (emby) R.string.set_b_emby_address_expl else R.string.set_b_jf_address_expl
+    override val addressStart = "http://"
     private var base = ""
     private var name = ""
-    private val auth get() = c.jellyfinAuth
+    private val auth get() = if (emby) c.embyAuth else c.jellyfinAuth
 
     override fun start() { step.value = ServerStep.Address }
 
-    fun connect(typed: String) = launchStep {
+    override fun connect(typed: String) = launchStep {
         step.value = ServerStep.Working(R.string.set_b_jf_connecting)
-        val typedBase = jellyfinBase(typed)
+        val typedBase = if (emby) org.imdtv.iptvtv.data.source.embyBase(typed) else jellyfinBase(typed)
         val (b, n) = try { auth.resolve(typedBase) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-            android.util.Log.w("Jellyfin", "No Jellyfin at $typedBase", e)
+            android.util.Log.w("Jellyfin", "No ${if (emby) "Emby" else "Jellyfin"} at $typedBase", e)
             step.value = ServerStep.Failed(c.appContext.getString(R.string.set_b_plex_unreachable, typedBase)); return@launchStep
         }
         base = b; name = n
@@ -190,16 +210,80 @@ class JellyfinAddFlow(c: AppContainer, scope: CoroutineScope) : ServerAddFlow(c,
 
     private suspend fun signedIn(a: JfAuth) {
         step.value = ServerStep.Working(R.string.set_b_jf_connecting)
-        libraries(name, auth.libraries(base, a), ProviderType.JELLYFIN, base, a.user.id, a.token)
+        libraries(name, auth.libraries(base, a), if (emby) ProviderType.EMBY else ProviderType.JELLYFIN, base, a.user.id, a.token)
+    }
+}
+
+/** Network share (#27): address → username + password (empty = guest) → its top folders as libraries. */
+class SmbAddFlow(c: AppContainer, scope: CoroutineScope) : ServerAddFlow(c, scope, "SMB"), PasswordSignIn, AddressFirst {
+    override val usePasswordRes = R.string.set_b_jf_use_password
+    override val userRes = R.string.set_b_username
+    override val signInExplRes = R.string.set_b_smb_sign_in_expl
+    override val addressRes = R.string.set_b_smb_address
+    override val addressExplRes = R.string.set_b_smb_address_expl
+    override val addressStart = ""
+    private var at: Triple<String, String, String>? = null
+
+    override fun start() { step.value = ServerStep.Address }
+
+    override fun connect(typed: String) {
+        val a = org.imdtv.iptvtv.data.source.parseShareAddress(typed)
+            ?: run { step.value = ServerStep.Failed(c.appContext.getString(R.string.set_b_smb_bad_address)); return }
+        at = a
+        step.value = ServerStep.SignIn("\\\\${a.first}\\${a.second}")
+    }
+
+    override fun usePassword() = Unit // there is no code step
+    override fun setUser(u: String) { (step.value as? ServerStep.SignIn)?.let { step.value = it.copy(user = u, error = null) } }
+    override fun setPassword(p: String) { (step.value as? ServerStep.SignIn)?.let { step.value = it.copy(password = p, error = null) } }
+
+    override fun signIn() {
+        val s = step.value as? ServerStep.SignIn ?: return
+        val (server, share, folder) = at ?: return
+        launchStep {
+            step.value = ServerStep.Working(R.string.set_b_jf_connecting)
+            val login = org.imdtv.iptvtv.recording.SmbSettings(server, share, folder, s.user.trim(), s.password)
+            val files = try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { org.imdtv.iptvtv.data.source.walkShare(login) } }
+                catch (e: com.hierynomus.mssmb2.SMBApiException) {
+                    if (e.status != com.hierynomus.mserref.NtStatus.STATUS_LOGON_FAILURE && e.status != com.hierynomus.mserref.NtStatus.STATUS_ACCESS_DENIED) throw e
+                    step.value = s.copy(error = c.appContext.getString(R.string.set_b_jf_wrong_login)); return@launchStep // try again, address kept
+                }
+            val libs = org.imdtv.iptvtv.data.source.classifyShare(files).categories(share)
+            if (libs.isEmpty()) { step.value = ServerStep.Failed(c.appContext.getString(R.string.set_b_smb_empty)); return@launchStep }
+            libraries(share, libs, ProviderType.SMB, "smb://$server/$share/$folder".trimEnd('/'), s.user.trim(), s.password)
+        }
     }
 }
 
 /** Link code (link.stremio.com, or its QR) or email + password → the account's add-on catalogs. */
-class StremioAddFlow(c: AppContainer, scope: CoroutineScope) : ServerAddFlow(c, scope, "Stremio"), PasswordSignIn {
+class StremioAddFlow(c: AppContainer, scope: CoroutineScope) : ServerAddFlow(c, scope, "Stremio"), PasswordSignIn, AddressFirst {
     override val usePasswordRes = R.string.set_b_stremio_use_password
     override val userRes = R.string.set_b_email
     override val signInExplRes = R.string.set_b_stremio_sign_in_expl
     private val auth get() = c.stremioAuth
+    override val addressRes = R.string.set_b_stremio_addon
+    override val addressExplRes = R.string.set_b_stremio_addon_expl
+    override val addressStart = "https://"
+    private val addons = LinkedHashMap<String, org.imdtv.iptvtv.data.source.StremioAddon>()
+
+    /** #42 Add-ons by address, no account. */
+    fun startAddons() { addons.clear(); step.value = ServerStep.Address }
+
+    override fun connect(typed: String) = launchStep {
+        val names = addons.values.map { it.name }
+        step.value = ServerStep.Working(R.string.set_b_jf_connecting)
+        val url = org.imdtv.iptvtv.data.source.addonManifest(typed)
+        // Never the typed address in a message or the log: it can hold keys.
+        val got = url?.let { try { auth.addon(it) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null } }
+        if (got != null) addons[url] = got
+        step.value = ServerStep.Addons(addons.values.map { it.name }.ifEmpty { names }, if (got == null) c.appContext.getString(R.string.set_b_stremio_addon_bad) else null)
+    }
+
+    fun addonsDone() = launchStep {
+        step.value = ServerStep.Working(R.string.set_b_jf_connecting)
+        if (addons.values.all { it.catalogs.isEmpty() }) { val u = org.imdtv.iptvtv.data.source.CINEMETA; addons[u] = auth.addon(u) }
+        libraries("Stremio add-ons", auth.catalogs(addons.values.toList()), ProviderType.STREMIO, STREMIO_ADDONS_URL, "", org.imdtv.iptvtv.data.source.STREMIO_ADDONS + addons.keys.joinToString("\n"))
+    }
 
     override fun start() = launchStep {
         var key: String? = null
@@ -234,11 +318,14 @@ class StremioAddFlow(c: AppContainer, scope: CoroutineScope) : ServerAddFlow(c, 
     }
 }
 
+/** The add-on playlist's address (its add-ons are kept with the sign-ins). shortcut: one such playlist; more add-ons join it. */
+const val STREMIO_ADDONS_URL = "stremio:addons"
+
 /** The media server kinds, each a page of Settings › Media servers. */
-val SERVER_TYPES = listOf(ProviderType.PLEX, ProviderType.JELLYFIN, ProviderType.STREMIO)
-private fun ProviderType.serverName() = when (this) { ProviderType.PLEX -> "Plex"; ProviderType.JELLYFIN -> "Jellyfin"; else -> "Stremio" }
-@StringRes private fun ProviderType.addRes() = when (this) { ProviderType.PLEX -> R.string.set_b_plex_add; ProviderType.JELLYFIN -> R.string.set_b_jf_add; else -> R.string.set_b_stremio_add }
-@StringRes private fun ProviderType.addExplRes() = when (this) { ProviderType.PLEX -> R.string.set_b_plex_add_expl; ProviderType.JELLYFIN -> R.string.set_b_jf_add_expl; else -> R.string.set_b_stremio_add_expl }
+val SERVER_TYPES = listOf(ProviderType.PLEX, ProviderType.JELLYFIN, ProviderType.EMBY, ProviderType.STREMIO, ProviderType.SMB)
+private fun ProviderType.serverName() = when (this) { ProviderType.PLEX -> "Plex"; ProviderType.JELLYFIN -> "Jellyfin"; ProviderType.EMBY -> "Emby"; ProviderType.SMB -> "SMB / NAS"; else -> "Stremio" }
+@StringRes private fun ProviderType.addRes() = when (this) { ProviderType.PLEX -> R.string.set_b_plex_add; ProviderType.JELLYFIN -> R.string.set_b_jf_add; ProviderType.EMBY -> R.string.set_b_emby_add; ProviderType.SMB -> R.string.set_b_smb_add; else -> R.string.set_b_stremio_add }
+@StringRes private fun ProviderType.addExplRes() = when (this) { ProviderType.PLEX -> R.string.set_b_plex_add_expl; ProviderType.JELLYFIN -> R.string.set_b_jf_add_expl; ProviderType.EMBY -> R.string.set_b_emby_add_expl; ProviderType.SMB -> R.string.set_b_smb_add_expl; else -> R.string.set_b_stremio_add_expl }
 
 /** Settings › Media servers: Plex ›, Jellyfin › (the servers added, or what adding one gives), then the update interval. */
 @Composable
@@ -258,12 +345,14 @@ fun MediaServerPage(vm: SettingsViewModel, type: ProviderType, modifier: Modifie
                     openers: MutableMap<Long, FocusRequester>, onOpen: (Long) -> Unit, onClose: () -> Unit) {
     androidx.activity.compose.BackHandler(onBack = onClose)
     val providers by vm.providers.collectAsState()
-    val flow = when (type) { ProviderType.PLEX -> vm.plex; ProviderType.JELLYFIN -> vm.jellyfin; else -> vm.stremio }
+    val flow = when (type) { ProviderType.PLEX -> vm.plex; ProviderType.JELLYFIN -> vm.jellyfin; ProviderType.EMBY -> vm.emby; ProviderType.SMB -> vm.smb; else -> vm.stremio }
     val step by flow.step.collectAsState()
     androidx.compose.runtime.LaunchedEffect(type) { if (focusFirst) { withFrameNanos { }; runCatching { first.requestFocus() } } }
     androidx.compose.foundation.layout.Column(modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
         androidx.tv.material3.Text(type.serverName(), fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
         ServerFlowRows(flow, first, stringResource(type.addRes()), stringResource(type.addExplRes()))
+        if (type == ProviderType.STREMIO && step == null && providers.none { it.url == STREMIO_ADDONS_URL })
+            SettingRow(stringResource(R.string.set_b_stremio_addon_add), stringResource(R.string.set_b_stremio_addon_add_expl), null) { runCatching { first.requestFocus() }; vm.stremio.startAddons() }
         if (type == ProviderType.STREMIO && step == null) androidx.tv.material3.Text(stringResource(R.string.set_b_stremio_limit), fontSize = 12.sp,
             color = org.imdtv.iptvtv.ui.theme.LocalTheme.current.colors.muted, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
         if (step == null || step is ServerStep.Done || step is ServerStep.Failed) providers.filter { it.type == type }.forEach { p ->
@@ -273,40 +362,54 @@ fun MediaServerPage(vm: SettingsViewModel, type: ProviderType, modifier: Modifie
 }
 
 @Composable
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 private fun ServerFlowRows(flow: ServerAddFlow, top: FocusRequester, addTitle: String, addExpl: String) {
     val step by flow.step.collectAsState()
     val scope = rememberCoroutineScope()
     DisposableEffect(flow) { onDispose { if (flow.step.value !is ServerStep.Adding) flow.cancel() } } // stop polling on leaving
-    // One top row for every step, so the focused row is never removed (focus would jump to the groups and leave).
-    fun stay(then: () -> Unit) { runCatching { top.requestFocus() }; then() }
+    // A focused row that is removed throws focus to the groups (and leaves), so focus always moves first to a row that stays:
+    // the top row (Add …) with no step; in every step the bottom row (Cancel, or OK once done), the top row being only its text.
+    val addRow = remember { FocusRequester() }
+    val bottom = remember { FocusRequester() }
+    var addFocused by remember { mutableStateOf(false) }
+    fun stay(then: () -> Unit) { runCatching { bottom.requestFocus() }; then() }
+    fun close() { flow.cancel(); runCatching { addRow.requestFocus() } } // step is null now, so the Add row takes focus again
     val s = step
+    // Add pressed: the focused row became the step's text; hand focus to the bottom row once it's there.
+    androidx.compose.runtime.LaunchedEffect(s != null) { if (s != null && addFocused) { withFrameNanos { }; runCatching { bottom.requestFocus() } } }
     val (title, expl) = when (s) {
         null -> addTitle to addExpl
         is ServerStep.Code -> stringResource(R.string.set_b_plex_code, s.code) to stringResource(s.expl)
         is ServerStep.Working -> stringResource(s.text) to ""
         is ServerStep.Servers -> stringResource(R.string.set_b_plex_pick_server) to ""
-        ServerStep.Address -> stringResource(R.string.set_b_jf_address) to stringResource(R.string.set_b_jf_address_expl)
+        ServerStep.Address -> (flow as AddressFirst).let { stringResource(it.addressRes) to stringResource(it.addressExplRes) }
+        is ServerStep.Addons -> stringResource(R.string.set_b_stremio_addons) to (s.error ?: s.names.joinToString())
         is ServerStep.SignIn -> stringResource(R.string.set_b_jf_sign_in_title, s.name) to (s.error ?: stringResource((flow as PasswordSignIn).signInExplRes))
         is ServerStep.Libraries -> stringResource(R.string.set_b_plex_pick_libraries, s.name) to ""
         is ServerStep.Adding -> stringResource(R.string.set_b_plex_adding) to s.progress
         is ServerStep.Done -> stringResource(R.string.set_b_plex_added) to s.text
         is ServerStep.Failed -> stringResource(R.string.set_b_plex_failed_title) to s.text
     }
-    SettingRow(title, expl, null, Modifier.focusRequester(top), busy = s is ServerStep.Working || s is ServerStep.Adding) {
-        when (s) {
-            null -> flow.start()
-            is ServerStep.Code, ServerStep.Address, is ServerStep.SignIn, is ServerStep.Done, is ServerStep.Failed -> flow.cancel()
-            else -> Unit
-        }
-    }
+    // Entering these rows (opening the page, Up from a server below) lands on the Add row, or in a step on the bottom row.
+    androidx.compose.foundation.layout.Column(Modifier.focusRequester(top).focusProperties { enter = { if (flow.step.value == null) addRow else bottom } }.focusGroup(),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+    // Read live, not from composition: close() focuses it in the same call that clears the step. Stays focusable only while it still holds focus (the hand-off above).
+    SettingRow(title, expl, null, Modifier.focusRequester(addRow).onFocusChanged { addFocused = it.isFocused }.focusProperties { canFocus = flow.step.value == null || addFocused },
+        busy = s is ServerStep.Working || s is ServerStep.Adding, info = s != null) { if (s == null) flow.start() }
     if (s is ServerStep.Code && s.qr != null) androidx.compose.foundation.Image(qrImage(s.qr), contentDescription = s.qr,
         filterQuality = androidx.compose.ui.graphics.FilterQuality.None,
         modifier = Modifier.padding(start = 16.dp, top = 4.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(Color.White).padding(10.dp).size(150.dp))
     when (s) {
         is ServerStep.Servers -> s.list.forEach { srv -> SettingRow(srv.name, "", null) { stay { (flow as PlexAddFlow).pick(srv) } } }
         // Save closes the box (focus back on its row) first; a frame later focus goes to the top row before the box's row goes.
-        ServerStep.Address -> EditRow(stringResource(R.string.set_b_jf_address_row), "", null, "http://", saveLabel = stringResource(R.string.set_b_jf_connect)) { typed ->
-            scope.launch { withFrameNanos { }; stay { (flow as JellyfinAddFlow).connect(typed) } }
+        ServerStep.Address -> EditRow(stringResource(if (flow is StremioAddFlow) flow.addressRes else R.string.set_b_jf_address_row), "", null, (flow as AddressFirst).addressStart, saveLabel = stringResource(R.string.set_b_jf_connect)) { typed ->
+            scope.launch { withFrameNanos { }; stay { (flow as AddressFirst).connect(typed) } }
+        }
+        is ServerStep.Addons -> {
+            EditRow(stringResource(R.string.set_b_stremio_addon_another), "", null, (flow as AddressFirst).addressStart, saveLabel = stringResource(R.string.set_b_jf_connect)) { typed ->
+                scope.launch { withFrameNanos { }; stay { flow.connect(typed) } }
+            }
+            if (s.names.isNotEmpty()) SettingRow(stringResource(R.string.set_b_stremio_addons_done), "", null) { stay { (flow as StremioAddFlow).addonsDone() } }
         }
         is ServerStep.Code -> if (flow is PasswordSignIn) SettingRow(stringResource(flow.usePasswordRes), "", null) { stay { flow.usePassword() } }
         is ServerStep.SignIn -> {
@@ -323,6 +426,8 @@ private fun ServerFlowRows(flow: ServerAddFlow, top: FocusRequester, addTitle: S
         }
         else -> Unit
     }
-    if (s != null && s !is ServerStep.Adding && s !is ServerStep.Done && s !is ServerStep.Failed)
-        SettingRow(stringResource(R.string.live_cancel), "", null, Modifier.padding(top = 4.dp)) { stay { flow.cancel() } }
+    // Greyed while adding: a half-added server can't be cancelled, but the row holds focus until Done.
+    if (s != null) SettingRow(stringResource(if (s is ServerStep.Done || s is ServerStep.Failed) R.string.set_b_ok else R.string.live_cancel), "", null,
+        Modifier.padding(top = 4.dp).focusRequester(bottom), enabled = s !is ServerStep.Adding) { close() }
+    }
 }

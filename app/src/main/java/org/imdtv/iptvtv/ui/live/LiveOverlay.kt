@@ -29,6 +29,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +54,11 @@ import org.imdtv.iptvtv.player.badges
 import org.imdtv.iptvtv.ui.FocusBox
 import org.imdtv.iptvtv.ui.clockTime
 
-/** TiviMate-style info overlay over live full screen (spec §4.2). Focus starts on the TV guide card. */
+/**
+ * Info overlay over live full screen (spec §4.2): now/next, then a row of TV guide, Settings and Restart cards and the
+ * channels watched before. Focus starts on TV guide, so OK, OK still opens the guide. Celestial Plus (#2) has a smaller
+ * bar and small icon buttons (Settings, TV guide, Restart) set apart by a line. Play/pause only with live pause on (#79): without its buffer the provider drops a paused stream (~50 s).
+ */
 @Composable
 fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) -> Unit, onMenuOpen: (Boolean) -> Unit = {}) {
     val entry by vm.entry.collectAsState()
@@ -71,9 +77,15 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
     val next = progs.firstOrNull { it.start >= (cur?.stop ?: now) }
     val progress = cur?.let { ((now - it.start).toFloat() / (it.stop - it.start)).coerceIn(0f, 1f) }
 
+    val shift = org.imdtv.iptvtv.ui.shiftNow(vm.player)
+    val plus = LocalTheme.current.id == ThemeId.CELESTIAL_PLUS
+    val small = true
     val guideFocus = remember { FocusRequester() }
     val menus = remember(vm) { GuideState(vm, 0, androidx.compose.foundation.lazy.LazyListState(), false, previews = false) }
-    GuideMenus(vm, menus)
+    // The player menu opens above the Settings button, not mid-screen (#28): small buttons put it first, cards second.
+    val anchorX = if (small) 48.dp else 48.dp + 190.dp + 10.dp
+    val anchor = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.unit.IntOffset(anchorX.roundToPx(), -(ROW_BOTTOM + ROW_HEIGHT + 8.dp).roundToPx()) }
+    androidx.compose.runtime.CompositionLocalProvider(org.imdtv.iptvtv.ui.LocalMenuAnchor provides anchor) { GuideMenus(vm, menus) }
     // Keys in a menu (a dialog) don't reach the full-screen timer: hold the overlay open while one shows.
     val menuOpen = menus.menu != null
     LaunchedEffect(menuOpen) { onMenuOpen(menuOpen) }
@@ -90,9 +102,7 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
 
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
             Row(Modifier.padding(horizontal = 48.dp), verticalAlignment = Alignment.Top) {
-                Box(Modifier.size(84.dp, 60.dp).clip(RoundedCornerShape(4.dp)).background(Color(0x33FFFFFF)), contentAlignment = Alignment.Center) {
-                    ChannelLogo(ch, logoSource, Modifier.fillMaxSize().padding(6.dp), fontSize = 18.sp)
-                }
+                org.imdtv.iptvtv.ui.HeaderLogo(ch, logoSource, 84.dp, 60.dp, fontSize = 18.sp)
                 Spacer(Modifier.width(18.dp))
                 Column(Modifier.weight(1f)) {
                     Text(cur?.title ?: stringResource(R.string.live_no_guide_info), fontSize = 24.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = FontWeight.SemiBold, color = Color.White,
@@ -100,8 +110,8 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
                     Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (cur != null && progress != null) {
                             Text("${clockTime(cur.start)} – ${clockTime(cur.stop)}", fontSize = 13.sp, color = Color.White)
-                            Box(Modifier.size(120.dp, 3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
-                                Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(Color.White))
+                            Box(Modifier.size(if (plus) 200.dp else 120.dp, if (plus) 4.dp else 3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
+                                Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(if (plus) LocalTheme.current.colors.focus else Color.White))
                             }
                             Text(stringResource(R.string.live_overlay_min_left, ((cur.stop - now + 59_999) / 60_000).toInt()), fontSize = 13.sp, color = LocalTheme.current.colors.muted)
                         }
@@ -116,7 +126,7 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
                         }
                     }
                     cur?.desc?.let {
-                        Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = Color(0xFFDDE3F0), maxLines = 3, overflow = TextOverflow.Ellipsis,
+                        Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = Color(0xFFDDE3F0), maxLines = if (plus) 2 else 3, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 6.dp).fillMaxWidth(.75f))
                     }
                     next?.let {
@@ -125,37 +135,37 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
                     }
                 }
             }
-            Box(Modifier.padding(top = 14.dp).fillMaxWidth().height(2.dp).background(Color(0x33FFFFFF))) {
+            if (!plus) Box(Modifier.padding(top = 14.dp).fillMaxWidth().height(2.dp).background(Color(0x33FFFFFF))) {
                 if (progress != null) Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(Color.White))
             }
             LazyRow(
-                Modifier.padding(top = 14.dp, bottom = 24.dp).height(78.dp),
+                Modifier.padding(top = if (plus) 16.dp else 14.dp, bottom = ROW_BOTTOM).height(ROW_HEIGHT),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 48.dp),
             ) {
-                item(key = "guide") {
-                    OverlayCard(onClick = onGuide, modifier = Modifier.focusRequester(guideFocus)) { f ->
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.live_tv_guide), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (f) LocalTheme.current.colors.onFocus else Color.White)
+                val settingsMenu = { menus.menu = GuideMenu.Player(ch) }
+                // Only a small cog (user, 26 Nov): subtitles, aspect, record, catch-up, favourites. The guide is Back; Restart is in Catch up.
+                item(key = "settings") { OverlayCog(stringResource(R.string.live_overlay_settings), if (shift == null) Modifier.focusRequester(guideFocus) else Modifier, onClick = settingsMenu) }
+                // Live pause (#79): OK, OK pauses.
+                if (shift != null) {
+                    val (paused, behind) = shift
+                    item(key = "back") { ScanCog(stringResource(R.string.live_shift_back), androidx.media3.ui.R.drawable.exo_icon_rewind, -1, vm.player) }
+                    item(key = "pause") { OverlayCog(stringResource(if (paused) R.string.live_shift_play else R.string.live_shift_pause), Modifier.focusRequester(guideFocus),
+                        icon = if (paused) androidx.media3.ui.R.drawable.exo_icon_play else androidx.media3.ui.R.drawable.exo_icon_pause) { vm.player.shiftPause(!paused) } }
+                    item(key = "forward") { ScanCog(stringResource(R.string.live_shift_forward), androidx.media3.ui.R.drawable.exo_icon_fastforward, 1, vm.player) }
+                    item(key = "live") {
+                        val isLive = !paused && behind < org.imdtv.iptvtv.ui.SHIFT_LIVE
+                        OverlayCard({ vm.player.shiftToLive() }, width = 84.dp) { f ->
+                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(stringResource(R.string.live_badge_live), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                                    color = when { isLive -> Color(0xFFFF3B3B); f -> LocalTheme.current.colors.onFocus; else -> Color.White })
+                                if (!isLive) Text(org.imdtv.iptvtv.ui.shiftLabel(behind), fontSize = 11.sp, color = if (f) LocalTheme.current.colors.onFocus else Color.White)
+                            }
                         }
                     }
                 }
-                // Subtitles, record, favourite and add to category, at hand while watching.
-                item(key = "settings") {
-                    OverlayCard(onClick = { menus.menu = GuideMenu.Player(ch) }) { f ->
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.live_overlay_settings), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (f) LocalTheme.current.colors.onFocus else Color.White)
-                        }
-                    }
-                }
-                // Catch-up: the programme on now from its start.
-                if (ch.hasCatchUp && cur != null) item(key = "restart") {
-                    OverlayCard(onClick = { vm.playCatchUp(ch, cur) }) { f ->
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.live_overlay_restart), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (f) LocalTheme.current.colors.onFocus else Color.White)
-                        }
-                    }
-                }
+                // Small buttons aren't channels: a line sets them apart from the history (#31).
+                if (small && recents.isNotEmpty()) item(key = "line") { Box(Modifier.padding(horizontal = 4.dp, vertical = 12.dp).width(1.dp).fillMaxHeight().background(Color(0x4DFFFFFF))) }
                 items(recents, key = { it.id }) { r ->
                     val rp = recentProgs[r.id].orEmpty().firstOrNull { it.start <= now && now < it.stop }
                     OverlayCard(onClick = { onPick(r) }) { f -> RecentCard(r, r.displayName(strip), rp, f, logoSource) }
@@ -165,9 +175,39 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
     }
 }
 
+private val ROW_HEIGHT = 78.dp
+private val ROW_BOTTOM = 24.dp
+
+/** The overlay's settings button: an icon only, [label] for screen readers. */
 @Composable
-private fun OverlayCard(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable (Boolean) -> Unit) {
-    FocusBox(onClick = onClick, modifier = modifier.width(190.dp).fillMaxHeight()) { f ->
+private fun OverlayCog(label: String, modifier: Modifier = Modifier, icon: Int = R.drawable.ic_tab_settings, onClick: () -> Unit) {
+    OverlayCard(onClick, modifier, width = 56.dp) { f ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(icon), label,
+                tint = if (f) LocalTheme.current.colors.onFocus else Color.White, modifier = Modifier.size(26.dp))
+        }
+    }
+}
+
+/** Rewind / fast-forward: OK as the remote's key (held = 2x, pressed = 2x, 3x, 4x); its speed under the icon. A tap = a press. */
+@Composable
+private fun ScanCog(label: String, icon: Int, dir: Int, player: org.imdtv.iptvtv.player.PlayerManager) {
+    val held = remember { org.imdtv.iptvtv.ui.ScanHold() }
+    val speed = player.scan.collectAsState().value.takeIf { it * dir > 0 }
+    OverlayCard({ player.shiftScan(dir) }, Modifier.onPreviewKeyEvent { e ->
+        (e.key == androidx.compose.ui.input.key.Key.DirectionCenter || e.key == androidx.compose.ui.input.key.Key.Enter) && held.key(e, dir, player)
+    }, width = 56.dp) { f ->
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(icon), label,
+                tint = if (f) LocalTheme.current.colors.onFocus else Color.White, modifier = Modifier.size(if (speed == null) 26.dp else 20.dp))
+            if (speed != null) Text("${kotlin.math.abs(speed)}x", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (f) LocalTheme.current.colors.onFocus else Color.White)
+        }
+    }
+}
+
+@Composable
+private fun OverlayCard(onClick: () -> Unit, modifier: Modifier = Modifier, width: androidx.compose.ui.unit.Dp = 190.dp, content: @Composable (Boolean) -> Unit) {
+    FocusBox(onClick = onClick, modifier = modifier.width(width).fillMaxHeight()) { f ->
         Box(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(if (f) LocalTheme.current.colors.focus else Color(0x33FFFFFF))) { content(f) }
     }
 }
@@ -176,7 +216,7 @@ private fun OverlayCard(onClick: () -> Unit, modifier: Modifier = Modifier, cont
 private fun RecentCard(ch: ChannelEntity, name: String, cur: GuideProgramme?, focused: Boolean, logoSource: List<LogoKind>) {
     val fg = if (focused) LocalTheme.current.colors.onFocus else Color.White
     Row(Modifier.fillMaxSize().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(48.dp, 34.dp).clip(RoundedCornerShape(3.dp)).background(Color(0x33FFFFFF)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(48.dp, 34.dp), contentAlignment = Alignment.Center) {
             ChannelLogo(ch, logoSource, Modifier.fillMaxSize().padding(3.dp), fontSize = 12.sp)
         }
         Spacer(Modifier.width(8.dp))

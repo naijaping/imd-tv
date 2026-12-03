@@ -16,7 +16,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class) // Log
 class StremioSourceTest {
     private val server = MockWebServer()
     private val json = Json { ignoreUnknownKeys = true }
@@ -62,19 +65,42 @@ class StremioSourceTest {
                         {"_id":"tt2","type":"movie","removed":false,"temp":false,"state":{"timeOffset":0,"duration":5400000}},
                         {"_id":"tt3","type":"movie","removed":true,"temp":false,"state":{"timeOffset":5000,"duration":5400000}},
                         {"_id":"tt9","type":"series","removed":true,"temp":true,"state":{"timeOffset":1200000,"duration":3400000,"video_id":"tt9:1:2","lastWatched":"2026-11-21T20:00:00.000Z"}}]}"""
+                    p == "/cm/manifest.json" -> cinemeta
+                    p == "/dir/manifest.json" -> direct
                     p == "/cm/catalog/movie/top.json" -> metas(0, 50)
                     p == "/cm/catalog/movie/top/skip=50.json" -> metas(50, 3) // short: the last page
                     p == "/cm/catalog/series/top.json" -> """{"metas":[{"id":"tt9","type":"series","name":"Show","releaseInfo":"2011–2019"}]}"""
                     p == "/cm/meta/series/tt9.json" -> """{"meta":{"id":"tt9","name":"Show","runtime":"57 min","genres":["Drama"],"background":"https://b","videos":[
                         {"id":"tt9:1:2","name":"Two","season":1,"episode":2},{"id":"tt9:0:1","name":"Preview","season":0,"episode":1},{"id":"tt9:1:1","name":"One","season":1,"episode":1}]}}"""
                     p == "/tor/stream/movie/tt1.json" -> """{"streams":[{"name":"1080p","infoHash":"abc","fileIdx":0}]}"""
-                    p == "/dir/stream/movie/tt1.json" -> """{"streams":[{"ytId":"x"},{"name":"HD","url":"https://cdn/film.mp4"}]}"""
+                    p == "/dir/stream/movie/tt1.json" -> """{"streams":[{"ytId":"x"},{"name":"HD","url":"https://cdn/film.mp4"},{"name":"Dir\n4K","title":"Film.2160p\n20 GB","url":"https://cdn/film-4k.mp4"}]}"""
                     p == "/dir/stream/series/tt9:1:1.json" -> """{"streams":[{"infoHash":"def"}]}"""
                     else -> return MockResponse().setResponseCode(404)
                 }
                 return MockResponse().setBody(body)
             }
         }
+    }
+
+    @Test fun addOnsByAddressNeedNoAccount() = runTest { // #42
+        start()
+        val urls = listOf("/cm/manifest.json", "/dir/manifest.json", "/gone/manifest.json").map { server.url(it).toString() }
+        val key = STREMIO_ADDONS + urls.joinToString("\n")
+        assertEquals(listOf("cinemeta", "direct"), auth().addons(key).map { it.id }) // one that doesn't answer is left out
+        val s = StremioSource(key, emptySet(), auth(), client())
+        assertEquals(53, s.movies().size)
+        assertEquals(emptyList<ResumePoint>(), s.resumePoints())
+        s.reportProgress(ProgressReport(Kind.MOVIE, "tt1", "", 900_000, 5_400_000, false, "Film", null))
+        assertTrue(puts.isEmpty() && paths.none { it.startsWith("/api/") })
+        assertTrue(runCatching { auth().addons(STREMIO_ADDONS + urls.last()) }.isFailure)
+    }
+
+    @Test fun addOnAddressesAsPeopleTypeThem() {
+        assertEquals("https://a.b/manifest.json", addonManifest("a.b"))
+        assertEquals("https://a.b/k=1/manifest.json", addonManifest("stremio://a.b/k=1/manifest.json"))
+        assertEquals("http://10.0.0.2:7000/manifest.json", addonManifest(" http://10.0.0.2:7000/ "))
+        assertEquals("https://a.b/c/manifest.json", addonManifest("https://a.b/c/configure"))
+        assertNull(addonManifest("not an address"))
     }
 
     @After fun tearDown() = server.shutdown()

@@ -93,6 +93,8 @@
     <string name="set_a_title_size">Dimensione del testo</string>
     <string name="set_a_multi_line">Nomi su più righe</string>
     <string name="set_a_multi_line_expl">Permette ai nomi dei canali e ai titoli dei programmi di andare su 2 righe nella guida. In Celestial Glass servono righe più alte: 5 canali nella guida (o 6 in Celestial Glass)</string>
+    <string name="set_a_wide_names">Nomi dei canali larghi</string>
+    <string name="set_a_wide_names_expl">Il doppio dello spazio per i nomi dei canali nella guida, meno per i programmi. Celestial Glass e Liquid Glass mostrano anche il nome del canale accanto al logo in alto</string>
     <string name="set_a_reset_appearance">Ripristina aspetto</string>
     <string name="set_a_reset_appearance_confirm">Premi di nuovo OK per riportare ogni impostazione dell\'aspetto al valore predefinito</string>
     <string name="set_a_reset_appearance_expl">Tema, colori, layout della guida e orologio ai valori predefiniti</string>
@@ -160,6 +162,7 @@
     <string name="set_a_past_days_keep_expl">Giorni di programmi passati salvati a ogni aggiornamento</string>
     <string name="set_a_add_source">Aggiungi fonte</string>
     <string name="set_a_add_source_expl">Incolla o scrivi l\'URL di una guida XMLTV</string>
+    <string name="set_a_phone_epg_done">Inviato. La fonte della guida è stata aggiunta sulla TV.</string>
     <string name="set_a_use_source">Usa %1$s</string>
     <string name="set_a_use_source_expl">Se disattivata resta nell\'elenco ma non viene mai scaricata né usata</string>
     <string name="set_a_rename">Rinomina</string>
@@ -174,6 +177,8 @@
     <string name="set_a_channel_numbers_expl">Mostra il numero accanto al nome del canale</string>
     <string name="set_a_recently_watched">Visti di recente</string>
     <string name="set_a_recently_watched_expl">Mostra la categoria Visti di recente nella guida TV</string>
+    <string name="set_a_rail_hold_jump">Tieni premuto per saltare</string>
+    <string name="set_a_rail_hold_jump_expl">Tenendo premuto su o giù nell\'elenco delle categorie si salta all\'inizio, alla fine o alla playlist successiva. Se disattivata: scorre una riga alla volta</string>
     <string name="set_a_matching_logos">Abbinamento dei loghi open source ai tuoi canali…</string>
     <string name="set_a_my_logo_pack">Il mio pacchetto loghi</string>
     <string name="set_a_show_all">Mostra tutto</string>
@@ -269,7 +274,7 @@
         <item quantity="other">%d serie · OK per mostrare/nascondere · tieni premuto OK per spostare</item>
     </plurals>
     <string name="set_a_page_app">App</string>
-    <string name="set_a_page_app_expl">Tema, colori, data e ora</string>
+    <string name="set_a_page_app_expl">Tema, colori, lingua, data e ora</string>
     <string name="set_a_page_live_tv_expl">Righe della guida, intestazione e titoli</string>
     <string name="set_a_page_vod_expl">Righe e titoli</string>
     <string name="set_a_title_size_live_expl">Dimensione dei nomi dei canali e dei titoli dei programmi</string>
@@ -318,4 +323,15 @@
     <string name="set_a_corners_rounded">Arrotondati</string>
     <string name="set_a_logo_bg">Sfondo del logo del canale</string>
     <string name="set_a_logo_bg_expl">Il riquadro grigio dietro il logo del canale nell\'intestazione della guida</string>
+    <string name="set_a_mark_playing">Segna il canale in riproduzione</string>
+    <string name="set_a_mark_playing_expl">Un ▶ prima del nome del canale in riproduzione, per ritrovarlo dopo aver scorso la guida</string>
+    <string name="set_a_account">Account</string>
+    <string name="set_a_account_unavailable">Il provider non ha risposto. OK per riprovare.</string>
+    <string name="set_a_account_expires">Scade il %1$s</string>
+    <string name="set_a_account_no_expiry">Nessuna scadenza</string>
+    <string name="set_a_account_connections">%1$d connessioni in uso su %2$d</string>
+    <string name="set_a_time_offset_all">Scostamento orario: tutte le guide</string>
+    <string name="set_a_time_offset_all_expl">Imposta lo stesso scostamento per tutte le guide sotto. Un canale con il proprio scostamento lo mantiene</string>
+    <string name="set_a_logo_size">Dimensione logo canale</string>
+    <string name="set_a_logo_size_expl">Logo nell\'intestazione della guida e nelle info a schermo intero. Un\'intestazione media mostra ogni dimensione un po\' più piccola; una piccola resta a Media</string>
 </resources>

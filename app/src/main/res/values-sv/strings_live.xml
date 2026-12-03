@@ -58,6 +58,11 @@
     <string name="live_menu_record">Spela in</string>
     <string name="live_menu_record_later">Spela in ett senare program</string>
     <string name="live_menu_record_now">Spela in nu</string>
+    <string name="live_menu_remind">Påminn mig</string>
+    <string name="live_menu_cancel_reminder">Avbryt påminnelse</string>
+    <string name="live_reminder_title">Påminnelse</string>
+    <string name="live_reminder_body">%1$s börjar %2$s på %3$s</string>
+    <string name="live_reminder_dismiss">Stäng</string>
     <string name="live_menu_record_on">Spela in %1$s</string>
     <string name="live_menu_remove_from_group">Ta bort från %1$s</string>
     <string name="live_menu_rename">Byt namn</string>
@@ -76,6 +81,7 @@
     <string name="live_overlay_restart">Börja om</string>
     <string name="live_overlay_settings">Inställningar</string>
     <string name="live_picker_automatic">Använd automatisk guide</string>
+    <string name="live_picker_remove_guide">Ta bort guide</string>
     <string name="live_picker_none_match">Ingen kanal med guide matchar</string>
     <string name="live_picker_none_same">Ingen kanal med samma namn har en guide — sök efter en</string>
     <string name="live_picker_search">Sök kanaler</string>
@@ -133,4 +139,24 @@
     <string name="live_offset_current">%1$s  ✓ aktuell</string>
     <string name="live_offset_current_guide">%1$s  ✓ aktuell · från tv-guiden</string>
     <string name="live_offset_from_guide">%1$s (från tv-guiden)</string>
+    <string name="live_menu_audio_sync">Ljudsynk: %1$s</string>
+    <string name="live_menu_audio_sync_settings">Som i Inställningar (%1$s)</string>
+    <!-- #65 Multi-Watch, #69 startup crash -->
+    <string name="multi_add">Lägg till i Multi-Watch</string>
+    <string name="multi_remove">Ta bort från Multi-Watch</string>
+    <string name="multi_hint">OK på en ruta › Lägg till kanal · Tillbaka för att lämna</string>
+    <string name="multi_add_channel">Lägg till kanal</string>
+    <string name="multi_locked">Låst</string>
+    <string name="crash_title">IMD TV stoppades vid start. Kopiera uppgifterna nedan till ett GitHub-ärende.</string>
+    <string name="crash_copy">Kopiera</string>
+    <string name="crash_open_anyway">Öppna ändå</string>
+    <string name="live_picker_now">Nu: %1$s</string>
+    <string name="multi_layout_pip">Layout: bild i bild</string>
+    <string name="multi_layout_grid">Layout: rutor</string>
+    <string name="multi_make_main">Gör till huvudbild</string>
+    <string name="live_paused">Pausad</string>
+    <string name="live_shift_pause">Pausa</string>
+    <string name="live_shift_play">Spela</string>
+    <string name="live_shift_back">Spola bakåt</string>
+    <string name="live_shift_forward">Spola framåt</string>
 </resources>

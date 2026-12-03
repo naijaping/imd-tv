@@ -58,6 +58,11 @@
     <string name="live_menu_record">Kaydet</string>
     <string name="live_menu_record_later">Sonraki bir programı kaydet</string>
     <string name="live_menu_record_now">Şimdi kaydet</string>
+    <string name="live_menu_remind">Hatırlat</string>
+    <string name="live_menu_cancel_reminder">Hatırlatıcıyı iptal et</string>
+    <string name="live_reminder_title">Hatırlatıcı</string>
+    <string name="live_reminder_body">%1$s, %3$s kanalında %2$s saatinde başlıyor</string>
+    <string name="live_reminder_dismiss">Kapat</string>
     <string name="live_menu_record_on">%1$s için kaydet</string>
     <string name="live_menu_remove_from_group">%1$s grubundan kaldır</string>
     <string name="live_menu_rename">Yeniden adlandır</string>
@@ -76,6 +81,7 @@
     <string name="live_overlay_restart">Baştan başlat</string>
     <string name="live_overlay_settings">Ayarlar</string>
     <string name="live_picker_automatic">Otomatik rehber kullan</string>
+    <string name="live_picker_remove_guide">Rehberi kaldır</string>
     <string name="live_picker_none_match">Rehberi olan eşleşen kanal yok</string>
     <string name="live_picker_none_same">Aynı adlı hiçbir kanalın rehberi yok — arama yapın</string>
     <string name="live_picker_search">Kanal ara</string>
@@ -133,4 +139,24 @@
     <string name="live_offset_current">%1$s  ✓ geçerli</string>
     <string name="live_offset_current_guide">%1$s  ✓ geçerli · rehberden</string>
     <string name="live_offset_from_guide">%1$s (rehberden)</string>
+    <string name="live_menu_audio_sync">Ses senkronu: %1$s</string>
+    <string name="live_menu_audio_sync_settings">Ayarlar\'daki gibi (%1$s)</string>
+    <!-- #65 Multi-Watch, #69 startup crash -->
+    <string name="multi_add">Multi-Watch\'a ekle</string>
+    <string name="multi_remove">Multi-Watch\'tan kaldır</string>
+    <string name="multi_hint">Bir kutucukta OK › Kanal ekle · Çıkmak için Geri</string>
+    <string name="multi_add_channel">Kanal ekle</string>
+    <string name="multi_locked">Kilitli</string>
+    <string name="crash_title">IMD TV başlatılırken durdu. Aşağıdaki ayrıntıları bir GitHub kaydına kopyalayın.</string>
+    <string name="crash_copy">Kopyala</string>
+    <string name="crash_open_anyway">Yine de aç</string>
+    <string name="live_picker_now">Şimdi: %1$s</string>
+    <string name="multi_layout_pip">Düzen: resim içinde resim</string>
+    <string name="multi_layout_grid">Düzen: kutular</string>
+    <string name="multi_make_main">Ana görüntü yap</string>
+    <string name="live_paused">Duraklatıldı</string>
+    <string name="live_shift_pause">Duraklat</string>
+    <string name="live_shift_play">Oynat</string>
+    <string name="live_shift_back">Geri sar</string>
+    <string name="live_shift_forward">İleri sar</string>
 </resources>

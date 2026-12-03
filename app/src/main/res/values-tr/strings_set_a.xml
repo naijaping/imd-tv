@@ -93,6 +93,8 @@
     <string name="set_a_title_size">Metin boyutu</string>
     <string name="set_a_multi_line">Çok satırlı adlar</string>
     <string name="set_a_multi_line_expl">Rehberde kanal adları ve program başlıklarının 2 satıra sarmasına izin verir. Celestial Glass temalarında daha yüksek satırlar gerekir: rehberde 5 kanal (Celestial Glass için 6)</string>
+    <string name="set_a_wide_names">Geniş kanal adları</string>
+    <string name="set_a_wide_names_expl">Rehberde kanal adları için iki kat yer, programlar için daha az. Celestial Glass ve Liquid Glass ayrıca kanal adını üstte logosunun yanında gösterir</string>
     <string name="set_a_reset_appearance">Görünümü sıfırla</string>
     <string name="set_a_reset_appearance_confirm">Tüm Görünüm ayarlarını varsayılana döndürmek için tekrar Tamam\'a basın</string>
     <string name="set_a_reset_appearance_expl">Tema, renkler, rehber düzeni ve saat varsayılana döner</string>
@@ -160,6 +162,7 @@
     <string name="set_a_past_days_keep_expl">Her güncellemede saklanan geçmiş program günü sayısı</string>
     <string name="set_a_add_source">Kaynak ekle</string>
     <string name="set_a_add_source_expl">Bir XMLTV rehber URL\'si yapıştırın veya yazın</string>
+    <string name="set_a_phone_epg_done">Gönderildi. Rehber kaynağı TV\'ye eklendi.</string>
     <string name="set_a_use_source">%1$s kullan</string>
     <string name="set_a_use_source_expl">Kapalıyken listede kalır ancak hiç indirilmez ve kullanılmaz</string>
     <string name="set_a_rename">Yeniden adlandır</string>
@@ -174,6 +177,8 @@
     <string name="set_a_channel_numbers_expl">Numarayı kanal adının yanında göster</string>
     <string name="set_a_recently_watched">Son izlenenler</string>
     <string name="set_a_recently_watched_expl">Son izlenenler kategorisini TV rehberinde göster</string>
+    <string name="set_a_rail_hold_jump">Atlamak için basılı tutun</string>
+    <string name="set_a_rail_hold_jump_expl">Kategori listesinde yukarı veya aşağı basılı tutulduğunda başa, sona ya da sonraki oynatma listesine atlanır. Kapalı: her seferinde bir satır kaydırılır</string>
     <string name="set_a_matching_logos">Açık kaynak logolar kanallarınızla eşleştiriliyor…</string>
     <string name="set_a_my_logo_pack">Logo paketim</string>
     <string name="set_a_show_all">Tümünü göster</string>
@@ -269,7 +274,7 @@
         <item quantity="other">%d dizi · göster/gizle için OK · taşımak için OK\'a basılı tutun</item>
     </plurals>
     <string name="set_a_page_app">Uygulama</string>
-    <string name="set_a_page_app_expl">Tema, renkler, tarih ve saat</string>
+    <string name="set_a_page_app_expl">Tema, renkler, dil, tarih ve saat</string>
     <string name="set_a_page_live_tv_expl">Rehber satırları, başlık ve başlıklar</string>
     <string name="set_a_page_vod_expl">Satırlar ve başlıklar</string>
     <string name="set_a_title_size_live_expl">Kanal adlarının ve program başlıklarının boyutu</string>
@@ -318,4 +323,15 @@
     <string name="set_a_corners_rounded">Yuvarlak</string>
     <string name="set_a_logo_bg">Kanal logosu arka planı</string>
     <string name="set_a_logo_bg_expl">TV rehberi başlığındaki kanal logosunun arkasındaki gri kutu</string>
+    <string name="set_a_mark_playing">Oynatılan kanalı işaretle</string>
+    <string name="set_a_mark_playing_expl">Oynatılan kanalın adının önünde bir ▶, rehberde gezindikten sonra onu yeniden bulmanız için</string>
+    <string name="set_a_account">Hesap</string>
+    <string name="set_a_account_unavailable">Sağlayıcı yanıt vermedi. OK yeniden dener.</string>
+    <string name="set_a_account_expires">Bitiş: %1$s</string>
+    <string name="set_a_account_no_expiry">Bitiş tarihi yok</string>
+    <string name="set_a_account_connections">%2$d bağlantıdan %1$d kullanımda</string>
+    <string name="set_a_time_offset_all">Saat farkı: tüm rehberler</string>
+    <string name="set_a_time_offset_all_expl">Aşağıdaki tüm rehberlere aynı farkı uygular. Kendi farkı olan kanal onu korur</string>
+    <string name="set_a_logo_size">Kanal logosu boyutu</string>
+    <string name="set_a_logo_size_expl">Rehber başlığındaki ve tam ekran bilgisindeki logo. Orta başlık her boyutu biraz daha küçük gösterir; küçük başlık Orta kalır</string>
 </resources>

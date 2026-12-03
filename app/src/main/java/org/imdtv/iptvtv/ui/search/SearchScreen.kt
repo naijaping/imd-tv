@@ -1,5 +1,7 @@
 package org.imdtv.iptvtv.ui.search
 
+import org.imdtv.iptvtv.ui.OpenOnTap
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
@@ -98,10 +100,11 @@ fun SearchScreen(
     val query by vm.query.collectAsState()
     val results by vm.results.collectAsState()
     val guide by vm.guide.collectAsState()
-    val recordingOn = live?.recordingOn?.collectAsState()?.value ?: false
-    // On now: watch it. Later: Record (or Cancel recording) when recording is on, else the channel.
+    val pastHits by vm.past.collectAsState()
+    // Over: its catch-up. On now: watch it. Later: the programme menu (Remind me, and Record when recording is on).
     fun openHit(h: org.imdtv.iptvtv.data.search.GuideHit) {
-        if (h.p.start > System.currentTimeMillis() && recordingOn && menus != null) menus.menu = org.imdtv.iptvtv.ui.live.GuideMenu.Programme(h.ch, h.p)
+        if (h.p.stop <= System.currentTimeMillis() && live != null) live.playCatchUp(h.ch, h.p)
+        else if (h.p.start > System.currentTimeMillis() && menus != null) menus.menu = org.imdtv.iptvtv.ui.live.GuideMenu.Programme(h.ch, h.p)
         else onChannel(h.ch)
     }
     val logos by vm.logoSource.collectAsState()
@@ -115,6 +118,8 @@ fun SearchScreen(
     val hadFocus = remember { mutableStateOf(false) } // onFocusChanged also reports "not focused" once on first layout
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
+    val interaction = remember { MutableInteractionSource() }
+    OpenOnTap(interaction) { if (!editing) { editing = true; keyboard?.show() } }
     LaunchedEffect(Unit) { vm.warm() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
@@ -138,7 +143,7 @@ fun SearchScreen(
             Box(Modifier.padding(start = 12.dp).weight(1f)) {
                 if (query.isEmpty()) Text(stringResource(R.string.vod_search_hint), fontSize = 18.sp, color = LocalTheme.current.colors.muted)
                 BasicTextField(
-                    query, { vm.query.value = it }, singleLine = true, readOnly = !editing,
+                    query, { vm.query.value = it }, singleLine = true, readOnly = !editing, interactionSource = interaction,
                     textStyle = androidx.tv.material3.LocalTextStyle.current.merge(TextStyle(color = Color.White, fontSize = 18.sp)), cursorBrush = SolidColor(Color.White),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     // Done/Search on the keyboard drops focus to the results.
@@ -163,7 +168,8 @@ fun SearchScreen(
         // Up out of the top results goes to the field: the wide field's far-off centre made focus search pick the nav tab.
         val resultsGroup = Modifier.focusProperties { exit = { if (it == FocusDirection.Up) field else FocusRequester.Default } }.focusGroup()
         val g = guide ?: GuideResults.EMPTY
-        val firstSection = listOf(r.channels.items, r.movies.items, r.series.items, g.today.items, g.later.items).indexOfFirst { it.isNotEmpty() }
+        val past = pastHits?.takeIf { live != null } ?: Section(emptyList(), 0)
+        val firstSection = listOf(r.channels.items, r.movies.items, r.series.items, g.today.items, g.later.items, past.items).indexOfFirst { it.isNotEmpty() }
         if (lists) Row(resultsGroup.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             val strip2 = strip
             listOf(Triple(R.string.vod_search_channels, r.channels, 0), Triple(R.string.vod_search_movies, r.movies, 1), Triple(R.string.vod_search_series, r.series, 2)).forEach { (title, s, n) ->
@@ -175,9 +181,9 @@ fun SearchScreen(
                     }
                 }
             }
-            // The guide as a fourth list: today's first, then later ones.
+            // The guide as a fourth list: today's first, then later ones, then catch-up.
             Column(Modifier.weight(1f)) {
-                val all = Section(g.today.items + g.later.items, g.today.total + g.later.total)
+                val all = Section(g.today.items + g.later.items + past.items, g.today.total + g.later.total + past.total)
                 ResultList(R.string.set_b_group_epg, all, 3, returnTo, back, firstResult.takeIf { firstSection >= 3 }, textColor) { i, h, m ->
                     ListBar("${hitTime(h)}  ${h.p.title}", m.channelMenu(h.ch), vod = false) { vm.returnTo = 3 to i; openHit(h) }
                 }
@@ -195,6 +201,9 @@ fun SearchScreen(
             }
             ResultRow(R.string.vod_search_later, R.string.vod_search_no_programmes, g.later, 4, returnTo, back, firstResult.takeIf { firstSection == 4 }) { i, h, m ->
                 ProgrammeTile(h, h.ch.displayName(strip), m.channelMenu(h.ch)) { vm.returnTo = 4 to i; openHit(h) }
+            }
+            if (past.items.isNotEmpty()) ResultRow(R.string.live_menu_catchup, R.string.vod_search_no_programmes, past, 5, returnTo, back, firstResult.takeIf { firstSection == 5 }) { i, h, m ->
+                ProgrammeTile(h, h.ch.displayName(strip), m.channelMenu(h.ch)) { vm.returnTo = 5 to i; openHit(h) }
             }
         }
     }
@@ -240,7 +249,7 @@ private fun ChannelTile(ch: ChannelEntity, name: String, logos: List<org.imdtv.i
 @Composable
 private fun hitTime(h: org.imdtv.iptvtv.data.search.GuideHit): String {
     val now = System.currentTimeMillis()
-    if (h.p.start <= now) return stringResource(R.string.vod_search_on_now)
+    if (h.p.start <= now && now < h.p.stop) return stringResource(R.string.vod_search_on_now)
     val day = org.imdtv.iptvtv.ui.dayDate(h.p.start).takeIf { it != org.imdtv.iptvtv.ui.dayDate(now) }
     return listOfNotNull(day, org.imdtv.iptvtv.ui.clockTime(h.p.start)).joinToString(" ")
 }

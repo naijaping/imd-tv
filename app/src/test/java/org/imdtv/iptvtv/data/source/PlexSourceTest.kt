@@ -1,6 +1,7 @@
 package org.imdtv.iptvtv.data.source
 
 import kotlinx.coroutines.test.runTest
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -51,6 +52,21 @@ class PlexSourceTest {
                     "/library/sections/1/all" -> { pages += u.queryParameter("X-Plex-Container-Start")!!; moviePage(pages.last().toInt()) }
                     "/library/sections/3/all" -> { showPageSize = u.queryParameter("X-Plex-Container-Size"); shows }
                     "/library/metadata/s1" -> show
+                    "/library/metadata/e9" -> if (u.queryParameter("includeMarkers") != "1") show else """{"MediaContainer":{"Metadata":[{"ratingKey":"e9","Marker":[
+                        {"type":"credits","startTimeOffset":9000,"endTimeOffset":9900},{"type":"intro","startTimeOffset":1000,"endTimeOffset":61000}]}]}}"""
+                    "/library/metadata/e10", "/library/metadata/e11", "/library/metadata/e12" -> if (u.queryParameter("includeChapters") != "1") show else {
+                        val ch = when (u.encodedPath.substringAfterLast('/')) {
+                            "e10" -> listOf("Part 01" to 0..339, "Intro" to 339..397, "Credits" to 3512..3568)
+                            "e11" -> listOf("Chapter 01" to 0..5, "Intro" to 5..64, "Opening Credits" to 292..335)
+                            else -> listOf("Chapter 01" to 0..60, "Introducing Walt" to 60..120, "Opening" to 120..900)
+                        }
+                        ch.joinToString(",", """{"MediaContainer":{"Metadata":[{"ratingKey":"e","Chapter":[""", "]}]}}") { (t, r) ->
+                            """{"tag":"$t","startTimeOffset":${r.first * 1000},"endTimeOffset":${r.last * 1000}}""" }
+                    }
+                    "/library/metadata/m7" -> """{"MediaContainer":{"Metadata":[{"ratingKey":"m7","Media":[{"Part":[{"key":"/library/parts/7/f.mp4","Stream":[
+                        {"streamType":1,"codec":"h264"},{"streamType":3,"codec":"srt","languageCode":"fre"},
+                        {"streamType":3,"key":"/library/streams/7","codec":"srt","languageCode":"eng","displayTitle":"English (SRT External)"},
+                        {"streamType":3,"key":"/library/streams/8","codec":"ass"},{"streamType":3,"key":"/library/streams/9","codec":"pgs"}]}]}]}]}}"""
                     "/library/metadata/s1/allLeaves" -> leaves
                     "/library/onDeck" -> """{"MediaContainer":{"Metadata":[
                         {"type":"episode","ratingKey":"e2","grandparentRatingKey":"s1","viewOffset":456539,"duration":3114195,"lastViewedAt":1795383579},
@@ -118,5 +134,25 @@ class PlexSourceTest {
 
     @Test fun adultLibrariesStartUnticked() {
         assertTrue(plexSkipByDefault("Adult")); assertTrue(plexSkipByDefault("XXX movies")); assertFalse(plexSkipByDefault("Movies - 4K"))
+    }
+
+    @Test fun externalSubtitlesOnly() = runTest {
+        val subs = source().subtitles("m7")
+        assertEquals(2, subs.size) // embedded (no key) and pgs left out
+        assertEquals("/library/streams/7", subs[0].url.toHttpUrl().encodedPath); assertEquals("~iptvp~", subs[0].url.toHttpUrl().queryParameter("X-Plex-Token"))
+        assertEquals("utf-8", subs[0].url.toHttpUrl().queryParameter("encoding"))
+        assertEquals("application/x-subrip", subs[0].mime); assertEquals("eng", subs[0].language); assertEquals("English (SRT External)", subs[0].label)
+        assertEquals("text/x-ssa", subs[1].mime)
+    }
+
+    @Test fun introMarker() = runTest { // #71
+        assertEquals(1_000L..61_000L, source().intro("e9"))
+        assertEquals(null, source().intro("s1"))
+    }
+
+    @Test fun introFromChapters() = runTest { // #71: no markers, named chapters (MobLand)
+        assertEquals(339_000L..397_000L, source().intro("e10"))
+        assertEquals("the title sequence, not the cold open called Intro", 292_000L..335_000L, source().intro("e11"))
+        assertEquals("other titles, and an opening too long for one", null, source().intro("e12"))
     }
 }

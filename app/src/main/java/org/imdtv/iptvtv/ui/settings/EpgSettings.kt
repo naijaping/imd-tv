@@ -1,5 +1,8 @@
 package org.imdtv.iptvtv.ui.settings
 
+import org.imdtv.iptvtv.ui.onTouchTap
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import org.imdtv.iptvtv.R
@@ -14,6 +17,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -52,7 +57,10 @@ import org.imdtv.iptvtv.data.settings.EPG_INTERVALS
 fun <T> StepperRow(title: String, explanation: String, values: List<T>, current: T, label: (T) -> String, modifier: Modifier = Modifier,
     onChange: (T) -> Unit) {
     val i = values.indexOf(current).coerceAtLeast(0)
-    SettingRow(title, explanation, "‹ ${label(values[i])} ›", modifier.onPreviewKeyEvent { e ->
+    var width by remember { mutableIntStateOf(0) }
+    SettingRow(title, explanation, "‹ ${label(values[i])} ›", modifier.onSizeChanged { width = it.width }
+        .onTouchTap { p -> values.getOrNull(i + if (p.x < width / 2) -1 else 1)?.let(onChange) } // touch: left half ‹, right half ›
+        .onPreviewKeyEvent { e ->
         val step = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> return@onPreviewKeyEvent false }
         if (e.type == KeyEventType.KeyDown) values.getOrNull(i + step)?.let(onChange)
         true
@@ -109,8 +117,10 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
 
 /** EPG sources: one row per playlist, each opening its sources (add, rename, time offset, remove, open-source on/off). */
 @Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun EpgSourcesPage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequester, park: () -> Unit, onClose: () -> Unit) {
-    val providers by vm.providers.collectAsState()
+    val all by vm.providers.collectAsState()
+    val providers = all.filterNot { it.type.mediaServer } // Plex, Jellyfin, SMB…: no live TV, so no guide
     val settings by vm.settings.collectAsState()
     var open by remember { mutableStateOf<Long?>(null) }
     val rows = remember { mutableMapOf<Long, FocusRequester>() }
@@ -136,6 +146,20 @@ fun EpgSourcesPage(vm: SettingsViewModel, modifier: Modifier, first: FocusReques
             EditRow(stringResource(R.string.set_a_add_source), stringResource(R.string.set_a_add_source_expl), null, "", Modifier.focusRequester(first), KeyboardType.Uri) { url ->
                 if (Uri.parse(url).host != null) vm.addSource(p.id, url)
             }
+            // #40: the same phone form as Add playlist; each address sent (several: spaces or commas between) is added as if typed.
+            var phone by remember { mutableStateOf(false) }
+            val qrSpot = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+            LaunchedEffect(phone) { if (phone) { kotlinx.coroutines.delay(150); qrSpot.bringIntoView() } } // the address under the QR starts off screen
+            SettingRow(stringResource(R.string.set_b_use_phone), stringResource(R.string.set_a_add_source_expl), null) { phone = !phone }
+            if (phone) PhoneFormQr("addepg", stringResource(R.string.set_a_add_source), emptyList(), "",
+                listOf(org.imdtv.iptvtv.data.support.PhoneField("url", stringResource(R.string.set_b_epg_urls))),
+                onSubmit = { form ->
+                    form["url"].orEmpty().split(Regex("""[\s,]+""")).filter { Uri.parse(it).host != null }.forEach { vm.addSource(p.id, it) }
+                }, Modifier.fillMaxWidth().padding(top = 6.dp).bringIntoViewRequester(qrSpot),
+                done = stringResource(R.string.set_a_phone_epg_done))
+            // One offset for every source: each has its own, so setting one left the channels matched to the others unchanged.
+            if (sources.size > 1) StepperRow(stringResource(R.string.set_a_time_offset_all), stringResource(R.string.set_a_time_offset_all_expl), OFFSET_STEPS,
+                sources.map { it.offsetMinutes }.distinct().singleOrNull() ?: 0, ::formatOffset, Modifier.padding(top = 12.dp)) { vm.setOffsetAll(p.id, it) }
             sources.forEach { s ->
                 key(s.id) {
                     var confirmRemove by remember { mutableStateOf(false) }

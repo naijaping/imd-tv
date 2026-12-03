@@ -30,8 +30,8 @@ class SettingsRepositoryTest {
 
     @Test fun updateRoundTripsEveryField() = runTest {
         val s = AppSettings(ThemeId.CELESTIAL_GLASS, true, AudioDecoder.HARDWARE, false, false, true, 24, true, false, 14, 0, 42L, true)
-            .copy(subtitlesOn = true, subtitleLanguage = "fr", zapLeftRight = true, backToFullScreen = true, showChannelNumbers = false, themeDark = true, clock24h = false, playerClock = PlayerClock.LIVE, liveSubtitlesOn = true, headerSize = HeaderSize.SMALL, previewFade = false, topMenu = listOf(org.imdtv.iptvtv.data.settings.TopMenuEntry("SETTINGS", "Setup", true), org.imdtv.iptvtv.data.settings.TopMenuEntry("LIVE")), brandLogoScale = 1.5f, showLiveIndicator = false, brandLogoPath = "/data/brand_logo/logo_1.png", brandLogoUrl = "https://e.com/l.png", heroLogoScale = 1.5f, heroTitleScale = .75f, vodTwoRows = true,
-                showDate = false, themeLooks = mapOf("CELESTIAL_GLASS" to "TEAL;true;7;MEDIUM;false"), guidesOff = setOf("https://g/ie1.xml.gz"))
+            .copy(logoSize = LogoSize.LARGE, multiPip = true, timeshiftMinutes = 30, subtitlesOn = true, subtitleLanguage = "fr", zapLeftRight = true, backToFullScreen = true, showChannelNumbers = false, themeDark = true, clock24h = false, playerClock = PlayerClock.LIVE, liveSubtitlesOn = true, headerSize = HeaderSize.SMALL, previewFade = false, topMenu = listOf(org.imdtv.iptvtv.data.settings.TopMenuEntry("SETTINGS", "Setup", true), org.imdtv.iptvtv.data.settings.TopMenuEntry("LIVE")), brandLogoScale = 1.5f, showLiveIndicator = false, brandLogoPath = "/data/brand_logo/logo_1.png", brandLogoUrl = "https://e.com/l.png", heroLogoScale = 1.5f, heroTitleScale = .75f, vodTwoRows = true,
+                showDate = false, themeLooks = mapOf("CELESTIAL_GLASS" to "TEAL;true;7;MEDIUM;false"), guidesOff = setOf("https://g/ie1.xml.gz"), wideGuideNames = true, dpadKeys = "LEFT=GUIDE")
         repo.update { s }
         assertEquals(s, repo.settings.first())
     }
@@ -51,6 +51,16 @@ class SettingsRepositoryTest {
         assertEquals(PlayerClock.ALL, repo.settings.first().playerClock)
     }
 
+    @Test fun aSportAddedSinceIsSwitchedOnButAHiddenOneStaysHidden() = runTest {
+        // Saved by 0.7.x (no "sports_known"), with cricket switched off.
+        prefs.edit { it[androidx.datastore.preferences.core.stringSetPreferencesKey("sports")] = setOf("soccer", "football", "basketball", "hockey", "rugby") }
+        val s = repo.settings.first().sports
+        assertEquals(true, "racing" in s)
+        assertFalse("cricket" in s)
+        repo.update { it.copy(sports = it.sports - "racing") }
+        assertFalse("racing" in repo.settings.first().sports)
+    }
+
     @Test fun eachThemeKeepsItsOwnLook() {
         val plus = AppSettings().copy(headerSize = HeaderSize.MEDIUM, themeColour = ThemeColour.TEAL).withTheme(ThemeId.CELESTIAL_PLUS)
         assertEquals(HeaderSize.LARGE, plus.headerSize) // Celestial Glass's Medium doesn't carry over
@@ -60,7 +70,7 @@ class SettingsRepositoryTest {
         assertEquals(ThemeColour.TEAL, back.themeColour)
         assertEquals(5, back.guideRows)
         assertEquals(8, back.withTheme(ThemeId.CELESTIAL_PLUS).guideRows)
-        assertEquals(AppSettings().copy(confirmExit = false), back.copy(confirmExit = false).resetAppearance())
+        assertEquals(AppSettings().copy(confirmExit = false), back.copy(confirmExit = false, wideGuideNames = true).resetAppearance())
     }
 
     @Test fun channelsInGuideFollowsHeaderSize() {
@@ -112,6 +122,13 @@ class SettingsRepositoryTest {
         val s = repo.settings.first()
         assertEquals(listOf(LogoKind.OPEN_SOURCE, LogoKind.PLAYLIST), s.logoOrder)
         assertEquals(listOf(GuideKind.OPEN_SOURCE, GuideKind.PLAYLIST), s.guideOrder); assertFalse(s.borrowSiblingGuide)
+    }
+
+    @Test fun logoCountriesRoundTripAndGoBackToAutomatic() = runTest {
+        assertNull(repo.settings.first().logoCountries)
+        repo.update { it.copy(logoCountries = setOf("spain")) }; assertEquals(setOf("spain"), repo.settings.first().logoCountries)
+        repo.update { it.copy(logoCountries = emptySet()) }; assertEquals(emptySet<String>(), repo.settings.first().logoCountries)
+        repo.update { it.copy(logoCountries = null) }; assertNull(repo.settings.first().logoCountries)
     }
 
     @Test fun defaultsArePlaylistUserThenOpenSource() = runTest {

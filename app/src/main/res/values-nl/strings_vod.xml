@@ -46,6 +46,7 @@
     <string name="vod_btn_resume_from">"▶  Hervatten vanaf %1$s"</string>
     <string name="vod_btn_from_start">"↺  Van het begin"</string>
     <string name="vod_btn_play">"▶  Afspelen"</string>
+    <string name="vod_btn_choose_source">Bron kiezen</string>
     <string name="vod_btn_favourited">"★  Favoriet"</string>
     <string name="vod_btn_favourite">"☆  Favoriet maken"</string>
     <string name="vod_btn_watched">"✓  Bekeken"</string>
@@ -168,4 +169,7 @@
     <string name="vod_search_no_programmes">Geen programma\'s gevonden</string>
     <string name="vod_search_on_now">Nu bezig</string>
     <string name="vod_stremio_no_stream">Geen afspeelbare stream: de add-ons van deze titel bieden alleen torrents of niets aan</string>
+    <string name="vod_external_none">Geen app op dit apparaat kan dit afspelen</string>
+    <string name="vod_skip_intro">Intro overslaan</string>
+    <string name="vod_next_episode">Volgende aflevering</string>
 </resources>
