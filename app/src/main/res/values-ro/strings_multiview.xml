@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Multiview: tiles and the channel picker. -->
+<resources>
+    <string name="mv_add_channel">Adaugă un canal</string>
+    <string name="mv_make_main">Fă-l principal</string>
+    <string name="mv_change_channel">Schimbă canalul</string>
+    <string name="mv_remove">Elimină din Multiview</string>
+    <string name="mv_cant_play">Canalul nu a putut fi redat</string>
+    <string name="mv_tile_hint">OK ecran complet · Ține OK pentru opțiuni</string>
+    <string name="mv_max">Poți alege până la %1$d canale</string>
+    <string name="mv_title">Creează-ți propriul Multiview</string>
+    <string name="mv_subtitle">Alege până la %1$d canale</string>
+    <string name="mv_provider_limit">Furnizorul permite %1$d fluxuri simultan</string>
+    <string name="mv_device_limit">Acest dispozitiv redă %1$d fluxuri simultan</string>
+    <string name="mv_watch">Vezi în Multiview (%1$d)</string>
+    <string name="mv_min_left">%1$d min rămase</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Multiview: tiles and the channel picker. -->
+<resources>
+    <string name="mv_add_channel">Kanal ekle</string>
+    <string name="mv_make_main">Ana kutucuk yap</string>
+    <string name="mv_change_channel">Kanalı değiştir</string>
+    <string name="mv_remove">Multiview\'dan kaldır</string>
+    <string name="mv_cant_play">Bu kanal oynatılamadı</string>
+    <string name="mv_tile_hint">OK tam ekran · Seçenekler için OK\'a basılı tut</string>
+    <string name="mv_max">En fazla %1$d kanal seçebilirsin</string>
+    <string name="mv_title">Kendi Multiview\'ını oluştur</string>
+    <string name="mv_subtitle">En fazla %1$d kanal seç</string>
+    <string name="mv_provider_limit">Sağlayıcın aynı anda %1$d yayına izin veriyor</string>
+    <string name="mv_device_limit">Bu cihaz aynı anda %1$d yayın oynatabilir</string>
+    <string name="mv_watch">Multiview\'da izle (%1$d)</string>
+    <string name="mv_min_left">%1$d dk kaldı</string>
+</resources>

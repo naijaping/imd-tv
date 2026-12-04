@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Multiview: tiles and the channel picker. -->
+<resources>
+    <string name="mv_add_channel">Lägg till en kanal</string>
+    <string name="mv_make_main">Gör till huvudruta</string>
+    <string name="mv_change_channel">Byt kanal</string>
+    <string name="mv_remove">Ta bort från Multiview</string>
+    <string name="mv_cant_play">Kanalen kunde inte spelas</string>
+    <string name="mv_tile_hint">OK helskärm · Håll OK för alternativ</string>
+    <string name="mv_max">Du kan välja upp till %1$d kanaler</string>
+    <string name="mv_title">Skapa din egen Multiview</string>
+    <string name="mv_subtitle">Välj upp till %1$d kanaler</string>
+    <string name="mv_provider_limit">Din leverantör tillåter %1$d strömmar samtidigt</string>
+    <string name="mv_device_limit">Den här boxen spelar %1$d strömmar samtidigt</string>
+    <string name="mv_watch">Titta i Multiview (%1$d)</string>
+    <string name="mv_min_left">%1$d min kvar</string>
+</resources>

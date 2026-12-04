@@ -438,6 +438,22 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     val multiWatch = kotlinx.coroutines.flow.MutableSharedFlow<ChannelEntity>(extraBufferCapacity = 1)
 
     /** A Multi-Watch tile's own player, released with the tile. */
+    // --- Multiview's channel picker: its own lists, so the guide's category isn't changed ---
+
+    /** [e]'s channels, as the guide lists them (header rows left out). */
+    suspend fun multiviewChannels(e: RailEntry): List<ChannelEntity> =
+        railRepo.channels(providerId.first(), e).first().filterNot { isHeaderChannel(it.name) }
+
+    /** What's on at [t] on each of [chs], offset-corrected as the guide shows it. */
+    suspend fun onNowFor(chs: List<ChannelEntity>, t: Long): Map<Long, GuideProgramme> =
+        chs.groupBy { it.providerId }.flatMap { (p, l) ->
+            guide.programmes(p, l, t, t + 60_000).mapNotNull { (id, ps) -> ps.firstOrNull { it.start <= t && t < it.stop }?.let { id to it } }
+        }.toMap()
+
+    /** How many tiles Multiview may have for the playlist in use (its stream limit and this box's decoders). */
+    suspend fun multiviewLimit(): org.imdtv.iptvtv.ui.MultiviewLimit =
+        org.imdtv.iptvtv.ui.MultiviewLimits.of(getApplication(), c.db.providerDao().get(providerId.first())?.maxConnections)
+
     fun tilePlayer(): org.imdtv.iptvtv.player.PlayerManager = org.imdtv.iptvtv.player.PlayerManager(getApplication()).also {
         it.resolveLink = c.stalkerLinks::resolve
         it.setAudioDecoder(settings.value.audioDecoder)

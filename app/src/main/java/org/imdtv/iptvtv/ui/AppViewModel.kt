@@ -218,6 +218,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (multi.value.isEmpty() && stack.value.last() == Screen.MultiWatch) back()
     }
 
+    /** Multiview's picker: these channels, in this order (fewer than one leaves). */
+    fun setMulti(list: List<org.imdtv.iptvtv.data.db.ChannelEntity>) {
+        multi.value = list.distinctBy { it.id }.take(MULTI_MAX)
+        if (multi.value.isEmpty() && stack.value.last() == Screen.MultiWatch) back()
+    }
+
     /** #81: [ch] takes the main picture. */
     fun makeMultiMain(ch: org.imdtv.iptvtv.data.db.ChannelEntity) { multi.value = listOf(ch) + multi.value.filter { it.id != ch.id } }
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Multiview: tiles and the channel picker. -->
+<resources>
+    <string name="mv_add_channel">Shto një kanal</string>
+    <string name="mv_make_main">Bëje kryesor</string>
+    <string name="mv_change_channel">Ndrysho kanalin</string>
+    <string name="mv_remove">Hiqe nga Multiview</string>
+    <string name="mv_cant_play">Ky kanal nuk mund të luhej</string>
+    <string name="mv_tile_hint">OK ekran i plotë · Mbaj OK për opsione</string>
+    <string name="mv_max">Mund të zgjedhësh deri në %1$d kanale</string>
+    <string name="mv_title">Krijo Multiview-n tënd</string>
+    <string name="mv_subtitle">Zgjidh deri në %1$d kanale</string>
+    <string name="mv_provider_limit">Ofruesi lejon %1$d transmetime njëkohësisht</string>
+    <string name="mv_device_limit">Kjo pajisje luan %1$d transmetime njëkohësisht</string>
+    <string name="mv_watch">Shiko në Multiview (%1$d)</string>
+    <string name="mv_min_left">mbeten %1$d min</string>
+</resources>

@@ -350,7 +350,9 @@ class MainActivity : ComponentActivity() {
                     // #65: a tile's channel full screen, as from search: Back lands on it in its own category. The paused stream isn't played again.
                     val MultiWatchHost = @androidx.compose.runtime.Composable {
                         val multi by app.multi.collectAsState()
-                        org.imdtv.iptvtv.ui.MultiWatchScreen(multi, live, settings.multiPip, onPip = app::setMultiPip, onMain = app::makeMultiMain, onFull = { ch -> app.leaveMulti(); searchChannel(ch) }, onRemove = app::removeFromMulti, onAdd = app::pickForMulti)
+                        // OK (or Back) on a tile: that channel full screen, the other streams stopped; Back from there is the guide, not Multiview.
+                        org.imdtv.iptvtv.ui.MultiviewScreen(multi, live, onSet = app::setMulti, onFull = { ch -> app.leaveMulti(); searchChannel(ch) },
+                            onRemove = app::removeFromMulti, onMain = app::makeMultiMain)
                     }
                     CompositionLocalProvider(org.imdtv.iptvtv.ui.live.LocalHoldPreview provides (leaving != null)) { when (top) {
                         Screen.Loading -> Unit

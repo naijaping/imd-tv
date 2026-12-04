@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Multiview: tiles and the channel picker. -->
+<resources>
+    <string name="mv_add_channel">Προσθήκη καναλιού</string>
+    <string name="mv_make_main">Κύριο πλακίδιο</string>
+    <string name="mv_change_channel">Αλλαγή καναλιού</string>
+    <string name="mv_remove">Αφαίρεση από το Multiview</string>
+    <string name="mv_cant_play">Δεν ήταν δυνατή η αναπαραγωγή</string>
+    <string name="mv_tile_hint">OK πλήρης οθόνη · Κράτα OK για επιλογές</string>
+    <string name="mv_max">Μπορείς να επιλέξεις έως %1$d κανάλια</string>
+    <string name="mv_title">Φτιάξε το δικό σου Multiview</string>
+    <string name="mv_subtitle">Επίλεξε έως %1$d κανάλια</string>
+    <string name="mv_provider_limit">Ο πάροχος επιτρέπει %1$d ροές ταυτόχρονα</string>
+    <string name="mv_device_limit">Η συσκευή παίζει %1$d ροές ταυτόχρονα</string>
+    <string name="mv_watch">Προβολή σε Multiview (%1$d)</string>
+    <string name="mv_min_left">απομένουν %1$d λεπ.</string>
+</resources>

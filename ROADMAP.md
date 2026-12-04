@@ -28,11 +28,16 @@ How it works, and what was found out:
 
 Possible later: Dispatcharr's REST API (`/api/channels/...`) for channel profiles or stream stats, if wanted.
 
-## Multiview
+## Multiview — done
 
-Watch up to four live channels at once in a 2×2 grid from the full-screen player.
+From the live OSD's Multiview button: up to four live channels on black (1–2 side by side, 3–4 in a 2×2 grid), the
+focused tile's sound only, "Add a channel" opening a picker on the right ("Create your own Multiview": tick up to four,
+Watch in Multiview (n)), hold OK for Make main tile / Change channel / Remove / Full screen, Back = full screen on the
+focused channel. Tiles are capped by the provider's stream limit (Xtream max_connections) and the box's video
+decoders (MediaCodec), start one after another, and each player is released when its tile goes.
 
-- The OSD already shows a Multiview button (2×2 grid icon). It says "Multiview – coming soon" for now.
-- Switches in `ui/live/PlayerOsd.kt`: `MULTIVIEW_BUTTON` (show or hide the button) and `MULTIVIEW_READY` (connect the real screen).
-- To work out: one player per tile (decoder limits on slow boxes such as the Thomson 140G: likely 2 tiles at most there),
-  sound from the focused tile only, and the provider's connection limit (each tile is a stream).
+Follow-ups:
+- Saved Multiview presets (a named set of channels to open in one go).
+- Lower-quality streams for tiles where a playlist offers them (a channel's SD source in a merged channel).
+- Count recordings running on the same login against the stream limit.
+- A per-box override of the decoder limit, for boxes that report more than they can play (e.g. Thomson 140G).

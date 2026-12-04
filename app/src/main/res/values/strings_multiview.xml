@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Multiview: tiles and the channel picker. -->
+<resources>
+    <string name="mv_add_channel">Add a channel</string>
+    <string name="mv_make_main">Make main tile</string>
+    <string name="mv_change_channel">Change channel</string>
+    <string name="mv_remove">Remove from Multiview</string>
+    <string name="mv_cant_play">Couldn\'t play this channel</string>
+    <string name="mv_tile_hint">OK full screen · Hold OK for options</string>
+    <string name="mv_max">You can choose up to %1$d channels</string>
+    <string name="mv_title">Create your own Multiview</string>
+    <string name="mv_subtitle">Choose up to %1$d channels</string>
+    <string name="mv_provider_limit">Your provider allows %1$d streams at once</string>
+    <string name="mv_device_limit">This box can play %1$d streams at once</string>
+    <string name="mv_watch">Watch in Multiview (%1$d)</string>
+    <string name="mv_min_left">%1$dmin left</string>
+</resources>

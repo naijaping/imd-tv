@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Multiview: tiles and the channel picker. -->
+<resources>
+    <string name="mv_add_channel">Ajouter une chaîne</string>
+    <string name="mv_make_main">En faire la principale</string>
+    <string name="mv_change_channel">Changer de chaîne</string>
+    <string name="mv_remove">Retirer du Multiview</string>
+    <string name="mv_cant_play">Impossible de lire cette chaîne</string>
+    <string name="mv_tile_hint">OK plein écran · OK maintenu pour les options</string>
+    <string name="mv_max">Vous pouvez choisir jusqu\'à %1$d chaînes</string>
+    <string name="mv_title">Créez votre Multiview</string>
+    <string name="mv_subtitle">Choisissez jusqu\'à %1$d chaînes</string>
+    <string name="mv_provider_limit">Votre fournisseur autorise %1$d flux à la fois</string>
+    <string name="mv_device_limit">Ce boîtier peut lire %1$d flux à la fois</string>
+    <string name="mv_watch">Regarder en Multiview (%1$d)</string>
+    <string name="mv_min_left">%1$d min restantes</string>
+</resources>
