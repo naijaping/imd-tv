@@ -140,6 +140,17 @@ class ServerRecordingTest {
         assertEquals(R.string.vod_rec_srv_recording, (r.prompt.value as Prompt.Notice).res)
     }
 
+    @Test fun recordNowShowsAsRecordingAtOnceAndASecondPressAddsNone() = runTest {
+        val r = repo(); val ch = channel()
+        // Just made: the server still lists it as scheduled (its job starts a moment later).
+        listBody = "[${rec(55, "scheduled", now - 1_000, now + 1_200_000)}]"
+        r.recordNow(ch, "BBC One", prog(now - 600_000, now + 1_200_000))
+        assertEquals(RecStatus.RECORDING, rows().single().status)
+        r.recordNow(ch, "BBC One", prog(now - 600_000, now + 1_200_000))
+        assertEquals("one recording on the server", 1, requests.count { it.method == "POST" })
+        assertEquals(1, rows().size)
+    }
+
     @Test fun refusalIsToldAndNothingIsAdded() = runTest {
         writeCode = 403
         val r = repo(); val ch = channel()

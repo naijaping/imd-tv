@@ -112,8 +112,10 @@ class ServerRecordings(
         }
 
         /** [s] as a row (keeping [old]'s id and where it was left); the channel's name and logo from the playlist when it has it. */
-        fun rowOf(providerId: Long, s: ServerRecording, old: RecordingEntity?, ch: ChannelEntity?): RecordingEntity {
-            val (status, reason) = statusOf(s.status)
+        fun rowOf(providerId: Long, s: ServerRecording, old: RecordingEntity?, ch: ChannelEntity?, now: Long = System.currentTimeMillis()): RecordingEntity {
+            val (listed, reason) = statusOf(s.status)
+            // Record now: the server lists it as scheduled until its job starts, a moment later. Its time has come: recording.
+            val status = if (listed == RecStatus.SCHEDULED && s.start <= now && now < s.end) RecStatus.RECORDING else listed
             val name = ch?.let { it.customName ?: it.name } ?: old?.channelName.orEmpty()
             val playable = status == RecStatus.DONE || status == RecStatus.STOPPED
             return RecordingEntity(

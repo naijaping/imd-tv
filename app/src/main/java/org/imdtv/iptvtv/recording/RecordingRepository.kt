@@ -81,6 +81,11 @@ class RecordingRepository(
     /** From now to the end of [current] (plus End late), or 4 hours without a guide. */
     suspend fun recordNow(ch: ChannelEntity, displayName: String, current: GuideProgramme?) {
         server?.target(ch.providerId)?.let { srv ->
+            // Already recording this channel on the server (a second press before the button changed): not a second recording.
+            val t0 = now()
+            dao.onChannelAny(ch.id, listOf(RecStatus.SCHEDULED, RecStatus.RECORDING))
+                .firstOrNull { it.serverId != null && it.scheduledStart <= t0 && t0 < it.scheduledEnd }
+                ?.let { prompt.value = Prompt.Notice("Recording ${it.title}", res = R.string.vod_rec_srv_recording, args = listOf(it.title)); return }
             val title = current?.title ?: displayName
             // The server starts a start already passed now, and adds its own End late.
             return onServer(Prompt.Notice("Recording $title", res = R.string.vod_rec_srv_recording, args = listOf(title))) {

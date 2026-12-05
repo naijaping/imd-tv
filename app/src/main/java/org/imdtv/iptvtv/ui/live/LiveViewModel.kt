@@ -785,7 +785,9 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** Channel id → the recording running on it. */
     val recordingOnChannel: StateFlow<Map<Long, Long>> = kotlinx.coroutines.flow.combine(c.recordings.running, c.recordings.observe()) { m, rows ->
         // The Dispatcharr server's running ones too, so the OSD's Record button stops them.
-        rows.filter { it.serverId != null && it.status == org.imdtv.iptvtv.recording.RecStatus.RECORDING }.mapNotNull { r -> r.channelId?.let { it to r.id } }.toMap() +
+        val t = System.currentTimeMillis() // a scheduled one whose time has come is recording on the server
+        rows.filter { it.serverId != null && (it.status == org.imdtv.iptvtv.recording.RecStatus.RECORDING ||
+            it.status == org.imdtv.iptvtv.recording.RecStatus.SCHEDULED && it.scheduledStart <= t && t < it.scheduledEnd) }.mapNotNull { r -> r.channelId?.let { it to r.id } }.toMap() +
             m.values.mapNotNull { r -> r.channelId?.let { it to r.id } }.toMap()
     }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())

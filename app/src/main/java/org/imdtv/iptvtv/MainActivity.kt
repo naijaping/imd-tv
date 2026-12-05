@@ -416,6 +416,8 @@ class MainActivity : ComponentActivity() {
                             onCategories = { if (themeId == ThemeId.CELESTIAL_GLASS) live.openRail = true; app.back() },
                             onSettings = { app.openSettings(org.imdtv.iptvtv.ui.settings.SettingsGroup.PLAYLISTS) },
                             onStop = { app.back() }, recordingOn = settings.recordingOn) } }
+                    // An add-on title's streams, over every screen: Home's Continue watching asks for them too, not only the detail page.
+                    org.imdtv.iptvtv.ui.vod.StreamPicker(vod)
                     // Connection questions and recording notices, over every screen.
                     org.imdtv.iptvtv.recording.PromptHost((application as IptvApp).container.recordings) {
                         if ((app.stack.value.last() as? Screen.Player)?.live == true) app.back()

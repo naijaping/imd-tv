@@ -144,6 +144,13 @@ class HomeScreenTest {
         waitFor(20_000) { rule.onAllNodes(SemanticsMatcher("t") { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Film 2" } == true }, true).fetchSemanticsNodes().size >= 2 }
         press(Key.DirectionRight)
         assertTrue(focused(), focused().contains("Addon Film"))
+        // OK on a Continue watching add-on title: its add-ons are asked and the stream list shows over Home (its own window).
+        val vod = androidx.lifecycle.ViewModelProvider(rule.activity)[VodViewModel::class.java]
+        press(Key.DirectionCenter)
+        waitFor(20_000) { vod.streamChoice.value?.title == "Addon Film" && rule.onAllNodes(isRoot()).fetchSemanticsNodes().size == 2 }
+        // Closed as Back closes it (a key sent to a dialog's window doesn't reach its Back handling here).
+        rule.runOnUiThread { vod.cancelStreams() }
+        waitFor(20_000) { rule.onAllNodes(isRoot()).fetchSemanticsNodes().size == 1 && focused().contains("Addon Film") }
         // Down: the next row (Recent channels: what's on now there).
         downTo("rc/")
         // Rows below load as they come into view (On now), in the default order; empty ones are hidden (no recordings).

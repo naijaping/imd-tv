@@ -481,7 +481,6 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
     LaunchedEffect(item.id) { vm.loadDetail(item); withFrameNanos { }; runCatching { play.requestFocus() } }
     // Leaving the page stops a stream list still asking the add-ons.
     androidx.compose.runtime.DisposableEffect(item.id) { onDispose { vm.cancelStreams() } }
-    StreamPicker(vm)
     // An add-on title (Settings › Addons) belongs to no playlist: no favourite or watched mark to keep.
     val own = !item.isAddon
     val fav = favs.any { it.id == item.id }
