@@ -1,6 +1,7 @@
 package org.imdtv.iptvtv.recording
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import android.content.Context
 import org.imdtv.iptvtv.R
 import androidx.compose.ui.res.stringResource
@@ -77,6 +78,8 @@ private val FIXED_REASONS = mapOf(
     "Failed — provider refused a second stream" to R.string.vod_rec_reason_second_stream,
     "Stopped — storage full" to R.string.vod_rec_reason_storage_full,
     "Cancelled" to R.string.live_fut_reason_cancelled,
+    ServerRecordings.REASON_INTERRUPTED to R.string.vod_rec_srv_interrupted,
+    ServerRecordings.REASON_FAILED to R.string.vod_rec_srv_failed,
 )
 private val CLASH_REASON = Regex("Skipped — clashes with (.*)")
 private val DRM_REASON = Regex("This channel uses DRM \\((.*)\\) and can't be recorded")
@@ -140,6 +143,8 @@ fun RecordingMenu(r: RecordingEntity, all: Boolean, onPlay: (RecordingEntity) ->
 fun RecordingsScreen(nav: (@Composable () -> Unit)?, onPlay: (RecordingEntity) -> Unit, firstModifier: Modifier = Modifier, textColor: Color = Color.White) {
     val c = (LocalContext.current.applicationContext as IptvApp).container
     val rows by remember { c.recordings.observe() }.collectAsState(null)
+    // Dispatcharr servers' recordings are read each time the list opens (nothing polls them).
+    androidx.compose.runtime.LaunchedEffect(Unit) { c.recordings.refreshServer() }
     val colors = LocalTheme.current.colors
     var menu by remember { mutableStateOf<Pair<RecordingEntity, Boolean>?>(null) }
     // Back from playing a recording lands on its row again (the screen is rebuilt meanwhile).
@@ -194,6 +199,11 @@ private fun RecordingRow(r: RecordingEntity, f: Boolean, textColor: Color) {
         Column(Modifier.weight(1f)) {
             Text(r.title, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text("${r.channelName} · ${recordingWhen(r)}", fontSize = 12.sp, color = fg.copy(alpha = .75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (r.serverId != null) {
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(R.string.vod_rec_srv_badge), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1,
+                modifier = Modifier.border(1.dp, fg.copy(alpha = .6f), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
         }
         val status = recordingStatus(LocalContext.current, r)
         if (status.isNotEmpty()) {

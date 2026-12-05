@@ -43,6 +43,8 @@ data class RecordingEntity(
     val seriesRuleId: Long? = null,
     /** Which episode this is ([Series.episodeKey]): New episodes only records each once. */
     val episodeKey: String? = null,
+    /** A Dispatcharr server recording's id there: the row mirrors the server's list (never armed or recorded here). */
+    val serverId: Long? = null,
 )
 
 @Dao
@@ -58,9 +60,15 @@ interface RecordingDao {
     fun observeAll(): Flow<List<RecordingEntity>>
 
     @Query("SELECT * FROM recording WHERE seriesRuleId = :rule") suspend fun ofRule(rule: Long): List<RecordingEntity>
-    @Query("SELECT * FROM recording WHERE status IN (:s)") suspend fun withStatus(vararg s: RecStatus): List<RecordingEntity>
-    @Query("SELECT * FROM recording WHERE channelId = :channelId AND status IN (:statuses) ORDER BY scheduledStart")
+    /** The box's own recordings only (server ones are made by the server). */
+    @Query("SELECT * FROM recording WHERE status IN (:s) AND serverId IS NULL") suspend fun withStatus(vararg s: RecStatus): List<RecordingEntity>
+    @Query("SELECT * FROM recording WHERE channelId = :channelId AND status IN (:statuses) AND serverId IS NULL ORDER BY scheduledStart")
     suspend fun onChannel(channelId: Long, statuses: List<RecStatus>): List<RecordingEntity>
+    /** The box's and the Dispatcharr server's (the guide's Cancel / Stop recording). */
+    @Query("SELECT * FROM recording WHERE channelId = :channelId AND status IN (:statuses) ORDER BY scheduledStart")
+    suspend fun onChannelAny(channelId: Long, statuses: List<RecStatus>): List<RecordingEntity>
+    @Query("SELECT * FROM recording WHERE providerId = :providerId AND serverId IS NOT NULL") suspend fun serverRows(providerId: Long): List<RecordingEntity>
+    @Query("SELECT * FROM recording WHERE serverId IS NOT NULL") suspend fun allServerRows(): List<RecordingEntity>
     @Query("UPDATE recording SET positionMs = :ms WHERE id = :id") suspend fun setPosition(id: Long, ms: Long)
     @Query("UPDATE recording SET bytes = :bytes WHERE id = :id") suspend fun setBytes(id: Long, bytes: Long)
 }

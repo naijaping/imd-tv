@@ -71,7 +71,7 @@ class BackupRepository(
             nameStrip = p.nameStrip, epgSources = sources,
             categories = db.categoryDao().allKinds(p.id).map { BCategory(it.kind.name, it.remoteId, it.hidden, it.sortOrder, it.pinned, it.sortBy.name, it.parentalLock) },
             groups = db.customGroupDao().observe(p.id).first().map { BGroup(it.name, it.sortOrder, db.customGroupDao().memberRemoteIds(it.id), it.placement.name, it.sortBy.name) },
-            favourites = favourites, categoryStrip = p.categoryStrip, channelOrder = channelOrder, contentOff = p.contentOff, enabled = p.enabled, channelNumbers = channelNumbers, lockedChannels = chans.filter { it.parentalLock }.map { it.remoteId },
+            favourites = favourites, categoryStrip = p.categoryStrip, channelOrder = channelOrder, contentOff = p.contentOff, enabled = p.enabled, recordToServer = p.recordToServer, channelNumbers = channelNumbers, lockedChannels = chans.filter { it.parentalLock }.map { it.remoteId },
             hiddenChannels = chans.filter { it.hidden }.map { it.remoteId },
             channelEdits = chans.filter { it.customName != null || it.epgOffsetMinutes != null || webLogo(it.customLogo) != null }
                 .map { BChannelEdit(it.remoteId, it.customName, it.epgOffsetMinutes, webLogo(it.customLogo)) },
@@ -146,7 +146,7 @@ class BackupRepository(
             Backup(playlists = all.map { export(it) }, settings = BSettings.of(settings.settings.first())),
             all.map { p ->
                 if (p.type == ProviderType.M3U) m3uLogin(p.url)?.let { org.imdtv.iptvtv.data.sync.SLogin(it.username, it.password) }
-                else p.username?.let { org.imdtv.iptvtv.data.sync.SLogin(it, p.password.orEmpty()) }
+                else p.username?.let { org.imdtv.iptvtv.data.sync.SLogin(it, p.password.orEmpty(), p.dvrKey.ifBlank { null }) }
             },
             all.indexOfFirst { it.id == active }.takeIf { it >= 0 },
         )
@@ -164,7 +164,10 @@ class BackupRepository(
         val wasActive = providers.activeProviderId.first()
         val ids = s.backup.playlists.mapIndexedNotNull { i, b ->
             onPlaylist(b)
-            try { s.logins.getOrNull(i).let { i to put(b, it?.username, it?.password, mirror = true, onStage, onProgress).first } }
+            try { s.logins.getOrNull(i).let { l -> i to put(b, l?.username, l?.password, mirror = true, onStage, onProgress).first.also { id ->
+                // The master's recording API key (Dispatcharr); a master that has none removes this box's.
+                if (b.type == ProviderType.DISPATCHARR.name) db.providerDao().setDvrKey(id, l?.dvrKey.orEmpty())
+            } } }
             catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 failed += "${b.name} (${e.message ?: e::class.simpleName})"; null
@@ -203,6 +206,7 @@ class BackupRepository(
         db.providerDao().setCategoryStrip(id, b.categoryStrip)
         db.providerDao().setContentOff(id, b.contentOff) // before the sync below, which follows it
         db.providerDao().setEnabled(id, b.enabled)
+        db.providerDao().setRecordToServer(id, b.recordToServer)
         restoreEpgSources(id, b.epgSources)
         if (!mirror || existing?.lastSync == null || existing.contentOff != b.contentOff) providers.syncNow(id, onStage, onProgress)
         return id to db.withTransaction {

@@ -6,7 +6,9 @@ import org.imdtv.iptvtv.data.backup.Backup
 
 /** One login per playlist, by [Backup.playlists] index; null = the playlist has none. */
 @Serializable
-data class SLogin(val username: String, val password: String)
+data class SLogin(val username: String, val password: String,
+    /** Dispatcharr: the API key for recording on the server (older masters send none). */
+    val dvrKey: String? = null)
 
 /** What a master sends a follower: the backup plus the logins a backup never holds, and [active] = the playlist in use (index). Only ever sent encrypted. */
 @Serializable

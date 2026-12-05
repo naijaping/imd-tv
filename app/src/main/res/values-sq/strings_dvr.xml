@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recording on a Dispatcharr server -->
+<resources>
+    <string name="set_b_dp_dvr_key">Çelës API për regjistrim (opsional)</string>
+    <string name="set_b_dp_dvr_key_keep">Çelës API për regjistrim (bosh = mbahet)</string>
+    <string name="set_b_dp_rec_title">Regjistro në serverin Dispatcharr</string>
+    <string name="set_b_dp_rec_no_key">Shto fillimisht çelësin API te Ndrysho listën: regjistrimet ruhen në këtë kuti</string>
+    <string name="set_b_dp_rec_on">Po: serveri regjistron dhe i ruan regjistrimet; kutia mund të jetë e fikur</string>
+    <string name="set_b_dp_rec_off">Jo: regjistrimet ruhen në këtë kuti</string>
+    <string name="set_b_dp_rec_view_only">Ky përdorues Dispatcharr mund vetëm të shohë regjistrimet: një admin duhet t\'ia vendosë aksesin DVR në Manage</string>
+    <string name="set_b_dp_rec_no_access">Ky përdorues Dispatcharr nuk ka akses në regjistrime</string>
+    <string name="vod_rec_srv_badge">Server</string>
+    <string name="vod_rec_srv_recording">Po regjistrohet %1$s në server</string>
+    <string name="vod_rec_srv_scheduled">U planifikua %1$s, %2$s %3$s në server</string>
+    <string name="vod_rec_srv_series">Regjistrimi i serialit u vendos në server: %1$s</string>
+    <string name="vod_rec_srv_interrupted">U ndërpre në server</string>
+    <string name="vod_rec_srv_failed">Dështoi në server</string>
+    <string name="vod_rec_srv_unreachable">Serveri Dispatcharr nuk arrihet</string>
+    <string name="vod_rec_srv_bad_key">Serveri Dispatcharr e refuzoi çelësin API</string>
+    <string name="vod_rec_srv_not_allowed">Ky përdorues Dispatcharr nuk lejohet të menaxhojë regjistrime</string>
+    <string name="vod_rec_srv_refused">Serveri Dispatcharr e refuzoi: %1$s</string>
+    <string name="vod_rec_srv_gone">Ai regjistrim nuk është më në server</string>
+    <string name="vod_rec_srv_no_guide">Ky kanal nuk ka guidë në serverin Dispatcharr, ndaj seriali nuk mund të vendoset</string>
+</resources>

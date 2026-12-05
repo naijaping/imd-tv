@@ -56,7 +56,13 @@ data class ProviderEntity(
     @ColumnInfo(defaultValue = "1") val mergeOn: Boolean = true,
     /** Plex, Jellyfin: library keys (comma-separated) the user left unticked, never fetched. */
     @ColumnInfo(defaultValue = "") val skipLibraries: String = "",
+    /** Dispatcharr: an API key for its recording (DVR) API, stored encrypted like the login; empty = none. */
+    @ColumnInfo(defaultValue = "") val dvrKey: String = "",
+    /** Dispatcharr: Record to "Dispatcharr server" (with [dvrKey]); off = this box records. */
+    @ColumnInfo(defaultValue = "0") val recordToServer: Boolean = false,
 ) {
+    /** Recordings on this playlist are made by the Dispatcharr server. */
+    val recordsOnServer get() = type == ProviderType.DISPATCHARR && recordToServer && dvrKey.isNotBlank()
     fun loads(kind: org.imdtv.iptvtv.data.model.Kind) = kind.name !in contentOff.split(',')
 }
 

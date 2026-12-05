@@ -49,4 +49,4 @@ fun freeSpaceText(context: Context, bytes: Long?): String {
 }
 
 /** A recording's file (path or smb://), as opposed to a provider stream the player is showing. */
-fun isRecordingLocation(url: String) = url.startsWith("/") || url.startsWith("smb://")
+fun isRecordingLocation(url: String) = url.startsWith("/") || url.startsWith("smb://") || org.imdtv.iptvtv.data.source.DispatcharrDvr.isFileUrl(url)

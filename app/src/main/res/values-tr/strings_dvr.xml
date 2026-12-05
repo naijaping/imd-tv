@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recording on a Dispatcharr server -->
+<resources>
+    <string name="set_b_dp_dvr_key">Kayıt için API anahtarı (isteğe bağlı)</string>
+    <string name="set_b_dp_dvr_key_keep">Kayıt için API anahtarı (boş = korunur)</string>
+    <string name="set_b_dp_rec_title">Dispatcharr sunucusuna kaydet</string>
+    <string name="set_b_dp_rec_no_key">Önce Listeyi düzenle\'de API anahtarını ekleyin: kayıtlar bu kutuda saklanır</string>
+    <string name="set_b_dp_rec_on">Açık: sunucu kaydeder ve saklar; kutu kapalı olabilir</string>
+    <string name="set_b_dp_rec_off">Kapalı: kayıtlar bu kutuda saklanır</string>
+    <string name="set_b_dp_rec_view_only">Bu Dispatcharr kullanıcısı kayıtları yalnızca izleyebilir: bir yönetici DVR erişimini Manage yapmalı</string>
+    <string name="set_b_dp_rec_no_access">Bu Dispatcharr kullanıcısının kayıt erişimi yok</string>
+    <string name="vod_rec_srv_badge">Sunucu</string>
+    <string name="vod_rec_srv_recording">%1$s sunucuda kaydediliyor</string>
+    <string name="vod_rec_srv_scheduled">%1$s planlandı, %2$s %3$s sunucuda</string>
+    <string name="vod_rec_srv_series">Dizi kaydı sunucuda ayarlandı: %1$s</string>
+    <string name="vod_rec_srv_interrupted">Sunucuda kesildi</string>
+    <string name="vod_rec_srv_failed">Sunucuda başarısız</string>
+    <string name="vod_rec_srv_unreachable">Dispatcharr sunucusuna ulaşılamıyor</string>
+    <string name="vod_rec_srv_bad_key">Dispatcharr sunucusu API anahtarını reddetti</string>
+    <string name="vod_rec_srv_not_allowed">Bu Dispatcharr kullanıcısı kayıtları yönetemez</string>
+    <string name="vod_rec_srv_refused">Dispatcharr sunucusu reddetti: %1$s</string>
+    <string name="vod_rec_srv_gone">Bu kayıt artık sunucuda yok</string>
+    <string name="vod_rec_srv_no_guide">Bu kanalın Dispatcharr sunucusunda rehberi yok, dizi kaydı ayarlanamaz</string>
+</resources>

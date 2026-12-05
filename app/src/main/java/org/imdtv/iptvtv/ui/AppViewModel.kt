@@ -206,6 +206,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** A finished (or stopped) recording, from where it was left. */
     fun playRecording(r: org.imdtv.iptvtv.recording.RecordingEntity) {
         val location = r.location ?: return
+        if (r.serverId != null) { // made by the Dispatcharr server: played from it, with the playlist's API key
+            viewModelScope.launch {
+                val (url, headers) = c.serverRecordings.playback(r) ?: return@launch
+                player.playRecording(url, r.positionMs, headers)
+                push(Screen.Player(r.title, live = false, recordingId = r.id))
+            }
+            return
+        }
         player.playRecording(location, r.positionMs)
         push(Screen.Player(r.title, live = false, recordingId = r.id))
     }
@@ -299,7 +307,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** A blank [name] keeps the automatic one: the URL's host. */
     fun save(type: ProviderType, url: String, username: String, password: String, epgUrls: String, userAgent: String, editing: ProviderEntity? = null, name: String = "",
-             /** Dispatcharr: [username]/[password] are already the XC login it gave. */ xcReady: Boolean = false) {
+             /** Dispatcharr: [username]/[password] are already the XC login it gave. */ xcReady: Boolean = false,
+             /** Dispatcharr: the API key for recording on the server (blank keeps the saved one). */ dvrKey: String = "") {
         val trimmed = url.trim().trimEnd('/')
         if (Uri.parse(trimmed).host.isNullOrEmpty()) {
             form.value = FormState(error = str(R.string.set_b_enter_full_url))
@@ -313,13 +322,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // Editing with the password left blank and the same username keeps the saved one.
         if (type == ProviderType.DISPATCHARR && !xcReady) {
             val keep = editing != null && password.isEmpty() && (username.trim().isEmpty() || username.trim() == editing.username)
-            if (keep) return save(type, trimmed, editing!!.username.orEmpty(), editing.password.orEmpty(), epgUrls, userAgent, editing, name, xcReady = true)
+            if (keep) return save(type, trimmed, editing!!.username.orEmpty(), editing.password.orEmpty(), epgUrls, userAgent, editing, name, xcReady = true, dvrKey = dvrKey)
+            // Signed in with an API key: it is kept for recording on the server too (unless another was typed for that).
+            val key = dvrKey.trim().ifEmpty { password.trim().takeIf { org.imdtv.iptvtv.data.source.DispatcharrAuth.looksLikeApiKey(it) }.orEmpty() }
             form.value = FormState(busy = true, notice = str(R.string.set_b_dp_signing_in))
             viewModelScope.launch {
                 try {
                     val address = c.dispatcharr.base(trimmed) ?: trimmed
                     val xc = c.dispatcharr.xcLogin(address, username, password)
-                    save(type, address, xc.username, xc.password, epgUrls, userAgent, editing, name, xcReady = true)
+                    save(type, address, xc.username, xc.password, epgUrls, userAgent, editing, name, xcReady = true, dvrKey = key)
                 } catch (e: Exception) {
                     if (e is kotlinx.coroutines.CancellationException) throw e
                     android.util.Log.w("AppViewModel", "Dispatcharr sign-in failed: $e")
@@ -332,13 +343,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val pass = password.ifEmpty { null }
         val agent = userAgent.trim().ifEmpty { null }
         if (editing != null) {
-            saveEdit(editing, editing.copy(name = name.trim().ifEmpty { Uri.parse(trimmed).host ?: editing.name }, url = trimmed, username = login, password = pass, userAgent = agent))
+            saveEdit(editing, editing.copy(name = name.trim().ifEmpty { Uri.parse(trimmed).host ?: editing.name }, url = trimmed, username = login, password = pass, userAgent = agent,
+                dvrKey = dvrKey.trim().ifEmpty { editing.dvrKey }))
             return
         }
         val entity = ProviderEntity(
             name = name.trim().ifEmpty { Uri.parse(trimmed).host!! }, type = type, url = trimmed,
             username = login, password = pass,
-            userAgent = agent, streamFormat = StreamFormat.TS,
+            userAgent = agent, streamFormat = StreamFormat.TS, dvrKey = dvrKey.trim().takeIf { type == ProviderType.DISPATCHARR }.orEmpty(),
             epgOverrideUrls = epgUrls.split('\n', ',', ' ').map { it.trim() }.filter { it.isNotEmpty() },
             lastSync = null,
         )

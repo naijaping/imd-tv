@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recording on a Dispatcharr server -->
+<resources>
+    <string name="set_b_dp_dvr_key">API key for recording (optional)</string>
+    <string name="set_b_dp_dvr_key_keep">API key for recording (blank keeps it)</string>
+    <string name="set_b_dp_rec_title">Record on the Dispatcharr server</string>
+    <string name="set_b_dp_rec_no_key">Add the API key under Edit playlist first: recordings are saved on this box</string>
+    <string name="set_b_dp_rec_on">On: the server records and keeps recordings; the box can be off</string>
+    <string name="set_b_dp_rec_off">Off: recordings are saved on this box</string>
+    <string name="set_b_dp_rec_view_only">This Dispatcharr user can only watch recordings: an admin must set its DVR access to Manage</string>
+    <string name="set_b_dp_rec_no_access">This Dispatcharr user has no recording access</string>
+    <string name="vod_rec_srv_badge">Server</string>
+    <string name="vod_rec_srv_recording">Recording %1$s on the server</string>
+    <string name="vod_rec_srv_scheduled">Scheduled %1$s, %2$s %3$s on the server</string>
+    <string name="vod_rec_srv_series">Series recording set on the server: %1$s</string>
+    <string name="vod_rec_srv_interrupted">Interrupted on the server</string>
+    <string name="vod_rec_srv_failed">Failed on the server</string>
+    <string name="vod_rec_srv_unreachable">Can\'t reach the Dispatcharr server</string>
+    <string name="vod_rec_srv_bad_key">The Dispatcharr server refused the API key</string>
+    <string name="vod_rec_srv_not_allowed">This Dispatcharr user isn\'t allowed to manage recordings</string>
+    <string name="vod_rec_srv_refused">The Dispatcharr server refused it: %1$s</string>
+    <string name="vod_rec_srv_gone">That recording is no longer on the server</string>
+    <string name="vod_rec_srv_no_guide">This channel has no guide on the Dispatcharr server, so a series can\'t be set</string>
+</resources>

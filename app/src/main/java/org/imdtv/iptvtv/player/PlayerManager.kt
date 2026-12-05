@@ -591,7 +591,8 @@ class PlayerManager(private val context: Context) {
     var smbSettings: () -> org.imdtv.iptvtv.recording.SmbSettings = { org.imdtv.iptvtv.recording.SmbSettings("", "", "", "", "") }
 
     /** A recording (file path or smb://) from [startMs]; no guard: it uses no provider connection. */
-    fun playRecording(location: String, startMs: Long) {
+    /** [headers]: a Dispatcharr server recording's API key (kept for a reload of the same address). */
+    fun playRecording(location: String, startMs: Long, headers: Map<String, String> = emptyMap()) {
         fallback = null; clipMs = 0; channelDelayMs = null
         handler.removeCallbacks(retry)
         resolving?.cancel()
@@ -604,19 +605,26 @@ class PlayerManager(private val context: Context) {
         this.userAgent = null
         this.login = null
         this.drm = null
+        this.recordingHeaders = headers
         closeShift()
         _formats.value = StreamFormats.UNKNOWN
         val smb = location.startsWith("smb://")
-        val factory: androidx.media3.datasource.DataSource.Factory =
-            if (smb) androidx.media3.datasource.DataSource.Factory { org.imdtv.iptvtv.recording.SmbDataSource(smbSettings) } else DefaultDataSource.Factory(context)
-        val uri = if (smb) android.net.Uri.parse(location) else android.net.Uri.fromFile(java.io.File(location))
+        val web = location.startsWith("http://") || location.startsWith("https://")
+        val factory: androidx.media3.datasource.DataSource.Factory = when {
+            smb -> androidx.media3.datasource.DataSource.Factory { org.imdtv.iptvtv.recording.SmbDataSource(smbSettings) }
+            web -> androidx.media3.datasource.DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setDefaultRequestProperties(headers)
+            else -> DefaultDataSource.Factory(context)
+        }
+        val uri = if (smb || web) android.net.Uri.parse(location) else android.net.Uri.fromFile(java.io.File(location))
         player.setMediaSource(androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(factory).createMediaSource(MediaItem.fromUri(uri)))
         player.prepare()
         if (startMs > 0) player.seekTo(startMs)
     }
 
+    private var recordingHeaders: Map<String, String> = emptyMap()
+
     private fun reload(u: String, userAgent: String?, login: Login?, vod: Boolean, drm: Drm?, positionMs: Long?) {
-        if (org.imdtv.iptvtv.recording.isRecordingLocation(u)) playRecording(u, positionMs ?: 0)
+        if (org.imdtv.iptvtv.recording.isRecordingLocation(u)) playRecording(u, positionMs ?: 0, recordingHeaders)
         else play(u, userAgent, login, vod, drm, startMs = positionMs ?: 0)
     }
 

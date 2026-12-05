@@ -82,6 +82,8 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
     var model by rememberSaveable { mutableStateOf(stalkerEdit?.model.orEmpty()) }
     var epg by rememberSaveable { mutableStateOf("") }
     var agent by rememberSaveable { mutableStateOf(editing?.userAgent.orEmpty()) }
+    // Dispatcharr's API key for recording on the server: like a password, editing starts blank and blank keeps it.
+    var dvrKey by rememberSaveable { mutableStateOf("") }
 
     var name by rememberSaveable { mutableStateOf(editing?.name.orEmpty()) }
     var sendLogs by remember { mutableStateOf(false) }
@@ -92,7 +94,7 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
     val start = remember { FocusRequester() }
     val save = remember { FocusRequester() }
     // What was typed may never have been saved (a failed add is removed), so the scrubber is given it directly.
-    if (sendLogs) org.imdtv.iptvtv.ui.settings.SendLogsPage(listOf(user, pass, deviceId, deviceId2)) { sendLogs = false; runCatching { save.requestFocus() } }
+    if (sendLogs) org.imdtv.iptvtv.ui.settings.SendLogsPage(listOf(user, pass, deviceId, deviceId2, dvrKey)) { sendLogs = false; runCatching { save.requestFocus() } }
     val phoneForm: @Composable (Modifier) -> Unit = { mod ->
         // Secrets are never sent to the phone (plain HTTP on the LAN): editing, they start blank and blank keeps them.
         val edit = editing != null
@@ -109,6 +111,7 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
             f("pass", stringResource(R.string.set_b_password), "", true, x),
             f("duser", stringResource(R.string.set_b_username), user.takeIf { type == d }.orEmpty(), false, d),
             f("dpass", stringResource(R.string.set_b_dp_password_or_key), "", true, d),
+            f("dkey", stringResource(R.string.set_b_dp_dvr_key), "", true, d),
             f("mac", stringResource(R.string.set_b_mac_form), "", true, st),
             f("serial", stringResource(R.string.set_b_serial_optional), "", true, st),
             f("deviceId", stringResource(R.string.set_b_device_id), "", true, st),
@@ -128,7 +131,7 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
                 if (!edit) type = FORM_TYPES.find { it.name == form["type"] } ?: type
                 when (type) {
                     ProviderType.XTREAM -> { url = get("xurl"); user = get("user"); pass = secret("pass", pass) }
-                    ProviderType.DISPATCHARR -> { url = get("durl"); user = get("duser"); pass = secret("dpass", pass) }
+                    ProviderType.DISPATCHARR -> { url = get("durl"); user = get("duser"); pass = secret("dpass", pass); dvrKey = secret("dkey", dvrKey) }
                     ProviderType.M3U -> { url = secret("murl", url); epg = get("epg") }
                     ProviderType.PLEX, ProviderType.JELLYFIN, ProviderType.STREMIO, ProviderType.EMBY, ProviderType.SMB -> Unit // added under Media servers, never by this form
                     ProviderType.STALKER -> { url = get("surl"); user = secret("mac", user); pass = secret("serial", pass)
@@ -201,6 +204,8 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
                         editing != null -> R.string.set_b_dp_password_keep
                         else -> R.string.set_b_dp_password_or_key
                     }), pass, KeyboardType.Password, secret = true) { pass = it }
+                    if (type == ProviderType.DISPATCHARR)
+                        FormField(stringResource(if (editing?.dvrKey.isNullOrBlank()) R.string.set_b_dp_dvr_key else R.string.set_b_dp_dvr_key_keep), dvrKey, KeyboardType.Password, secret = true) { dvrKey = it }
                 } else if (editing == null) {
                     FormField(stringResource(R.string.set_b_epg_urls), epg, KeyboardType.Uri) { epg = it }
                 }
@@ -211,7 +216,7 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
                     value = name.ifBlank { stringResource(R.string.set_b_automatic) }, initial = name, saveLabel = stringResource(R.string.set_b_confirm)) { name = it } // "Save" here read as the form's Save (user, 2026-11-15)
                 FormButton(stringResource(R.string.set_b_save), Modifier.fillMaxWidth().focusRequester(save)) {
                     val secret = if (type == ProviderType.STALKER) org.imdtv.iptvtv.data.source.StalkerLogin(user, pass, deviceId, deviceId2, model).packed().orEmpty() else pass
-                    vm.save(type, url, user, secret, epg, agent, editing, name)
+                    vm.save(type, url, user, secret, epg, agent, editing, name, dvrKey = dvrKey)
                 }
                 // Below Save, not above it: a line above pushed Save off the bottom of the Stalker form.
                 state.error?.let {

@@ -783,8 +783,11 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     fun cancelReminder(ch: ChannelEntity, p: GuideProgramme) { viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { c.reminders.remove(ch.id, p.start) } }
 
     /** Channel id → the recording running on it. */
-    val recordingOnChannel: StateFlow<Map<Long, Long>> = c.recordings.running
-        .map { m -> m.values.mapNotNull { r -> r.channelId?.let { it to r.id } }.toMap() }
+    val recordingOnChannel: StateFlow<Map<Long, Long>> = kotlinx.coroutines.flow.combine(c.recordings.running, c.recordings.observe()) { m, rows ->
+        // The Dispatcharr server's running ones too, so the OSD's Record button stops them.
+        rows.filter { it.serverId != null && it.status == org.imdtv.iptvtv.recording.RecStatus.RECORDING }.mapNotNull { r -> r.channelId?.let { it to r.id } }.toMap() +
+            m.values.mapNotNull { r -> r.channelId?.let { it to r.id } }.toMap()
+    }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** Now and the next programmes (up to 8, next 24 h) for "Record a later programme…". */
@@ -805,7 +808,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** The scheduled (or running) recording of [p] on [ch]: cancelled, or stopped if it has started. */
     fun cancelRecording(ch: ChannelEntity, p: GuideProgramme) {
         viewModelScope.launch {
-            val r = c.db.recordingDao().onChannel(ch.id, listOf(org.imdtv.iptvtv.recording.RecStatus.SCHEDULED, org.imdtv.iptvtv.recording.RecStatus.RECORDING))
+            val r = c.db.recordingDao().onChannelAny(ch.id, listOf(org.imdtv.iptvtv.recording.RecStatus.SCHEDULED, org.imdtv.iptvtv.recording.RecStatus.RECORDING))
                 .firstOrNull { it.programmeStart == p.start } ?: return@launch
             if (r.status == org.imdtv.iptvtv.recording.RecStatus.RECORDING) c.recordings.stop(r.id) else c.recordings.cancel(r.id)
         }

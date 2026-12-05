@@ -48,6 +48,8 @@ class AppContainer(context: Context) {
     /** The installed add-ons as one VOD source (details, streams, subtitles); never a playlist, so never the one in use. */
     val addonSource by lazy { org.imdtv.iptvtv.data.source.StremioSource(null, emptySet(), addonClient) { addons.enabledNow() } }
     val dispatcharr by lazy { org.imdtv.iptvtv.data.source.DispatcharrAuth(http, json) }
+    val dispatcharrDvr by lazy { org.imdtv.iptvtv.data.source.DispatcharrDvr(http, json) }
+    val serverRecordings by lazy { org.imdtv.iptvtv.recording.ServerRecordings(db, dispatcharrDvr) }
     val prefs: DataStore<Preferences> by lazy { settingsStore(appContext) }
 
     /** A fresh source per call: M3U caches its parse per instance, i.e. per sync. */
@@ -178,7 +180,7 @@ class AppContainer(context: Context) {
             stopService = { org.imdtv.iptvtv.recording.RecordingService.stop(appContext, it) },
             stopPlayer = { main.post { if (player.isInitialized()) playerManager.stop() } },
             watching = ::isWatching, scope = background,
-            programmes = ::channelProgrammes, inFront = { inFront },
+            programmes = ::channelProgrammes, inFront = { inFront }, server = serverRecordings,
         )
     }
 

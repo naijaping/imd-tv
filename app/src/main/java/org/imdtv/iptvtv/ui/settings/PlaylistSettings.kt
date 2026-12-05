@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.settings
 
+import org.imdtv.iptvtv.data.source.uiText
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
@@ -115,6 +116,7 @@ fun PlaylistPage(
             else providers.filter { it.id != id && it.enabled }.minByOrNull { it.type.mediaServer }?.let { vm.setEnabled(id, false); onUse(it.id) }
         }
         if (p.type == org.imdtv.iptvtv.data.db.ProviderType.XTREAM) AccountRow(vm, p)
+        if (p.type == org.imdtv.iptvtv.data.db.ProviderType.DISPATCHARR) RecordToServerRow(vm, p)
         SettingRow(stringResource(R.string.set_a_update_playlist), update[id] ?: updatedLabel(p.lastSync), null) { vm.updatePlaylist(id) }
         listOf(org.imdtv.iptvtv.data.model.Kind.LIVE to R.string.set_a_kind_live, org.imdtv.iptvtv.data.model.Kind.MOVIE to R.string.set_a_kind_movies, org.imdtv.iptvtv.data.model.Kind.SERIES to R.string.set_a_kind_series).filter { !plex || it.first != org.imdtv.iptvtv.data.model.Kind.LIVE }.forEach { (kind, labelRes) ->
             val on = p.loads(kind)
@@ -130,6 +132,35 @@ fun PlaylistPage(
             null, busy = deleting,
         ) { if (deleting) Unit else if (confirmDelete) onDelete(id) else confirmDelete = true }
 
+    }
+}
+
+/**
+ * Dispatcharr: Record to the server (on) or this box (off). Needs the API key (Edit playlist) of a user Dispatcharr lets
+ * manage recordings; the key is checked when the row shows and when it's switched on.
+ */
+@Composable
+private fun RecordToServerRow(vm: SettingsViewModel, p: ProviderEntity) {
+    var asked by remember { mutableStateOf(0) }
+    val access by androidx.compose.runtime.produceState<Result<org.imdtv.iptvtv.data.source.DvrAccess>?>(null, p.id, p.dvrKey, asked) {
+        value = if (p.dvrKey.isBlank()) null else vm.dvrAccess(p)
+    }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val a = access?.getOrNull()
+    val text = when {
+        p.dvrKey.isBlank() -> stringResource(R.string.set_b_dp_rec_no_key)
+        access == null -> stringResource(R.string.live_looking)
+        a == null -> access?.exceptionOrNull()?.let { e -> if (e is org.imdtv.iptvtv.data.source.UiMessage) e.uiText(context) else null }
+            ?: stringResource(R.string.vod_rec_srv_unreachable)
+        a == org.imdtv.iptvtv.data.source.DvrAccess.VIEW -> stringResource(R.string.set_b_dp_rec_view_only)
+        a == org.imdtv.iptvtv.data.source.DvrAccess.NONE -> stringResource(R.string.set_b_dp_rec_no_access)
+        p.recordToServer -> stringResource(R.string.set_b_dp_rec_on)
+        else -> stringResource(R.string.set_b_dp_rec_off)
+    }
+    // Switched on only for a key that may schedule (or a server not answering now: it's checked again at each recording).
+    val mayManage = access?.let { r -> r.getOrNull()?.let { it == org.imdtv.iptvtv.data.source.DvrAccess.MANAGE } ?: true } ?: false
+    SwitchRow(stringResource(R.string.set_b_dp_rec_title), text, p.recordToServer && p.dvrKey.isNotBlank(), enabled = p.dvrKey.isNotBlank()) { on ->
+        if (!on || mayManage) vm.setRecordToServer(p.id, on) else asked++
     }
 }
 

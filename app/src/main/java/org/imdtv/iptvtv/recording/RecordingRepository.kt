@@ -42,6 +42,8 @@ class RecordingRepository(
     /** The app is in front (a series clash found after a guide update is then also told in a notice). */
     private val inFront: () -> Boolean = { false },
     private val now: () -> Long = System::currentTimeMillis,
+    /** Dispatcharr playlists set to Record to: Dispatcharr server (null: none, as in tests). */
+    val server: ServerRecordings? = null,
 ) {
     private val dao = db.recordingDao()
     val prompt = MutableStateFlow<Prompt?>(null)
@@ -78,6 +80,13 @@ class RecordingRepository(
 
     /** From now to the end of [current] (plus End late), or 4 hours without a guide. */
     suspend fun recordNow(ch: ChannelEntity, displayName: String, current: GuideProgramme?) {
+        server?.target(ch.providerId)?.let { srv ->
+            val title = current?.title ?: displayName
+            // The server starts a start already passed now, and adds its own End late.
+            return onServer(Prompt.Notice("Recording $title", res = R.string.vod_rec_srv_recording, args = listOf(title))) {
+                server.schedule(srv, ch, title, current?.desc, current?.start ?: now(), current?.stop ?: (now() + NO_GUIDE_CAP), programme = current != null)
+            }
+        }
         val s = settings()
         val t = now()
         val r = row(ch, displayName, s, current?.title ?: "Live recording", current?.desc, t,
@@ -97,6 +106,11 @@ class RecordingRepository(
      * alongside other recordings, the user is asked first (Record anyway / Cancel): never a silent failure at the start.
      */
     suspend fun schedule(ch: ChannelEntity, displayName: String, p: GuideProgramme) {
+        server?.target(ch.providerId)?.let { srv ->
+            return onServer(Prompt.Notice("Scheduled ${p.title} on the server", res = R.string.vod_rec_srv_scheduled, args = listOf(p.title, dayDate(p.start), clockTime(p.start)))) {
+                server.schedule(srv, ch, p.title, p.desc, p.start, p.stop, programme = true)
+            }
+        }
         val s = settings()
         val (start, end) = window(p, s)
         val clash = clashesWith(start, end, ch.id, busyOn(ch.providerId), limitFor(ch.providerId))
@@ -120,8 +134,9 @@ class RecordingRepository(
 
     /** A scheduled recording: forgotten (row and alarms). One of a series is kept as Skipped, so the series doesn't schedule it again. */
     suspend fun cancel(id: Long) {
-        disarm(id)
         val r = dao.get(id)
+        if (r?.serverId != null) return onServer(null) { server?.delete(r) }
+        disarm(id)
         if (r?.seriesRuleId != null && r.status == RecStatus.SCHEDULED && db.seriesRuleDao().get(r.seriesRuleId) != null)
             dao.update(r.copy(status = RecStatus.SKIPPED, statusReason = "Cancelled"))
         else dao.delete(id)
@@ -134,6 +149,13 @@ class RecordingRepository(
      * scheduled now. Showings that clash with other recordings are asked about once: record anyway, or skip them.
      */
     suspend fun recordSeries(ch: ChannelEntity, displayName: String, p: GuideProgramme, newOnly: Boolean) {
+        server?.target(ch.providerId)?.let { srv ->
+            val title = Series.shownTitle(p.title)
+            return onServer(Prompt.Notice("Series recording set on the server", res = R.string.vod_rec_srv_series, args = listOf(title))) {
+                // The server matches the guide's own title (Dispatcharr's guide is the one the app shows).
+                server.recordSeries(srv, ch, p.title, newOnly)
+            }
+        }
         val key = Series.keyOf(p) ?: return
         val rule = org.imdtv.iptvtv.data.db.SeriesRuleEntity(providerId = ch.providerId, channelId = ch.id, channelName = displayName,
             seriesKey = key, title = Series.shownTitle(p.title), newOnly = newOnly, created = now())
@@ -200,12 +222,19 @@ class RecordingRepository(
             episodeKey = Series.episodeKey(p), statusReason = "Skipped — clashes with ${with.joinToString()}"))
     }
 
-    /** A running recording: the service stops it and keeps what was saved. */
-    fun stop(id: Long) = stopService(id)
+    /** A running recording: the service (or the Dispatcharr server) stops it and keeps what was saved. */
+    fun stop(id: Long) {
+        if (id in running.value) return stopService(id)
+        scope.launch {
+            val r = dao.get(id)
+            if (r?.serverId != null) onServer(null) { server?.stop(r) } else stopService(id)
+        }
+    }
 
     /** A finished one: its file (via [deleteFile]) and row. Running ones are stopped first by the UI (Stop recording). */
     suspend fun delete(id: Long, deleteFile: suspend (RecordingEntity) -> Unit) {
         val r = dao.get(id) ?: return
+        if (r.serverId != null) return onServer(null) { server?.delete(r) } // the server deletes its file
         if (r.status == RecStatus.SCHEDULED) return cancel(id)
         if (r.location != null) runCatching { deleteFile(r) }
         dao.delete(id)
@@ -293,6 +322,25 @@ class RecordingRepository(
         db.seriesRuleDao().deleteAll()
         dao.withStatus(RecStatus.SCHEDULED).forEach { cancel(it.id) }
         running.value.keys.forEach(stopService)
+    }
+
+    // --- Dispatcharr server ---
+
+    /** Reads the servers' recordings (Recordings opening): a failure is told once, the rows stay as they were. */
+    suspend fun refreshServer() { server?.let { srv -> onServer(null) { srv.refresh() } } }
+
+    /** [block] on the server; then [done] is told, or why the server refused (wrong key, no permission, unreachable…). */
+    private suspend fun onServer(done: Prompt.Notice?, block: suspend () -> Unit) {
+        try {
+            block()
+            done?.let { prompt.value = it }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            android.util.Log.w("IptvRecording", "Dispatcharr server: ${e::class.simpleName}: ${e.message}")
+            val m = e as? org.imdtv.iptvtv.data.source.UiMessage
+            prompt.value = if (m?.resId != null) Prompt.Notice(e.message.orEmpty(), res = m.resId!!, args = m.args)
+                else Prompt.Notice(e.message.orEmpty(), res = R.string.vod_rec_srv_unreachable)
+        }
     }
 
     private companion object {

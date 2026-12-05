@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recording on a Dispatcharr server -->
+<resources>
+    <string name="set_b_dp_dvr_key">API-sleutel voor opnemen (optioneel)</string>
+    <string name="set_b_dp_dvr_key_keep">API-sleutel voor opnemen (leeg = behouden)</string>
+    <string name="set_b_dp_rec_title">Opnemen op de Dispatcharr-server</string>
+    <string name="set_b_dp_rec_no_key">Voeg eerst de API-sleutel toe bij Playlist bewerken: opnames worden op deze box bewaard</string>
+    <string name="set_b_dp_rec_on">Aan: de server neemt op en bewaart opnames; de box mag uit staan</string>
+    <string name="set_b_dp_rec_off">Uit: opnames worden op deze box bewaard</string>
+    <string name="set_b_dp_rec_view_only">Deze Dispatcharr-gebruiker mag opnames alleen bekijken: een beheerder moet de DVR-toegang op Manage zetten</string>
+    <string name="set_b_dp_rec_no_access">Deze Dispatcharr-gebruiker heeft geen toegang tot opnames</string>
+    <string name="vod_rec_srv_badge">Server</string>
+    <string name="vod_rec_srv_recording">%1$s wordt opgenomen op de server</string>
+    <string name="vod_rec_srv_scheduled">%1$s gepland, %2$s %3$s op de server</string>
+    <string name="vod_rec_srv_series">Serie-opname ingesteld op de server: %1$s</string>
+    <string name="vod_rec_srv_interrupted">Onderbroken op de server</string>
+    <string name="vod_rec_srv_failed">Mislukt op de server</string>
+    <string name="vod_rec_srv_unreachable">Kan de Dispatcharr-server niet bereiken</string>
+    <string name="vod_rec_srv_bad_key">De Dispatcharr-server weigerde de API-sleutel</string>
+    <string name="vod_rec_srv_not_allowed">Deze Dispatcharr-gebruiker mag geen opnames beheren</string>
+    <string name="vod_rec_srv_refused">Geweigerd door de Dispatcharr-server: %1$s</string>
+    <string name="vod_rec_srv_gone">Die opname staat niet meer op de server</string>
+    <string name="vod_rec_srv_no_guide">Deze zender heeft geen gids op de Dispatcharr-server, dus geen serie-opname</string>
+</resources>
