@@ -63,6 +63,8 @@ class HomeScreenTest {
             val c = app.container
             // The settings store is shared by the tests in this process: start from a new install's (no last category, channel…).
             c.prefs.edit { it.clear() }
+            // Recordings other app-level tests scheduled (shared process): Home here has no Recordings row.
+            c.db.openHelper.writableDatabase.execSQL("DELETE FROM recording")
             val p = c.db.providerDao().insert(ProviderEntity(name = "Test", type = ProviderType.M3U, url = "http://127.0.0.1:9/x.m3u", username = null, password = null,
                 userAgent = null, streamFormat = StreamFormat.TS, epgOverrideUrls = emptyList(), lastSync = now))
             c.db.categoryDao().upsert(listOf(CategoryEntity(id = 1, providerId = p, kind = Kind.LIVE, remoteId = "1", name = "UK Entertainment"),
