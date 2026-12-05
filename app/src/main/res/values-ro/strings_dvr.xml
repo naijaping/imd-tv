@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">Cheie API pentru înregistrare (opțional)</string>
     <string name="set_b_dp_dvr_key_keep">Cheie API pentru înregistrare (gol = se păstrează)</string>
-    <string name="set_b_dp_rec_title">Înregistrează pe serverul Dispatcharr</string>
-    <string name="set_b_dp_rec_no_key">Adaugă întâi cheia API la Editează lista: înregistrările se salvează pe acest box</string>
-    <string name="set_b_dp_rec_on">Da: serverul înregistrează și păstrează înregistrările; box-ul poate fi oprit</string>
-    <string name="set_b_dp_rec_off">Nu: înregistrările se salvează pe acest box</string>
+    <string name="set_b_dp_rec_no_key">Fără cheie API: adaug-o la Editează lista. Până atunci această listă înregistrează pe acest box</string>
     <string name="set_b_dp_rec_view_only">Acest utilizator Dispatcharr poate doar să vadă înregistrările: un admin trebuie să-i seteze accesul DVR pe Manage</string>
     <string name="set_b_dp_rec_no_access">Acest utilizator Dispatcharr nu are acces la înregistrări</string>
     <string name="vod_rec_srv_badge">Server</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">Refuzat de serverul Dispatcharr: %1$s</string>
     <string name="vod_rec_srv_gone">Înregistrarea nu mai este pe server</string>
     <string name="vod_rec_srv_no_guide">Acest canal nu are ghid pe serverul Dispatcharr, deci serialul nu poate fi setat</string>
+    <string name="set_b_dp_rec_ready">Gata: acest server înregistrează canalele acestei liste. Canalele altor liste se înregistrează pe acest box</string>
+    <string name="vod_rec_store_server_title">Server Dispatcharr</string>
 </resources>

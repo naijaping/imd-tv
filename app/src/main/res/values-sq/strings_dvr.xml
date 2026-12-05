@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">Çelës API për regjistrim (opsional)</string>
     <string name="set_b_dp_dvr_key_keep">Çelës API për regjistrim (bosh = mbahet)</string>
-    <string name="set_b_dp_rec_title">Regjistro në serverin Dispatcharr</string>
-    <string name="set_b_dp_rec_no_key">Shto fillimisht çelësin API te Ndrysho listën: regjistrimet ruhen në këtë kuti</string>
-    <string name="set_b_dp_rec_on">Po: serveri regjistron dhe i ruan regjistrimet; kutia mund të jetë e fikur</string>
-    <string name="set_b_dp_rec_off">Jo: regjistrimet ruhen në këtë kuti</string>
+    <string name="set_b_dp_rec_no_key">Pa çelës API: shtoje te Ndrysho listën. Deri atëherë kjo listë regjistron në këtë kuti</string>
     <string name="set_b_dp_rec_view_only">Ky përdorues Dispatcharr mund vetëm të shohë regjistrimet: një admin duhet t\'ia vendosë aksesin DVR në Manage</string>
     <string name="set_b_dp_rec_no_access">Ky përdorues Dispatcharr nuk ka akses në regjistrime</string>
     <string name="vod_rec_srv_badge">Server</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">Serveri Dispatcharr e refuzoi: %1$s</string>
     <string name="vod_rec_srv_gone">Ai regjistrim nuk është më në server</string>
     <string name="vod_rec_srv_no_guide">Ky kanal nuk ka guidë në serverin Dispatcharr, ndaj seriali nuk mund të vendoset</string>
+    <string name="set_b_dp_rec_ready">Gati: ky server regjistron kanalet e kësaj liste. Kanalet e listave të tjera regjistrohen në këtë kuti</string>
+    <string name="vod_rec_store_server_title">Server Dispatcharr</string>
 </resources>

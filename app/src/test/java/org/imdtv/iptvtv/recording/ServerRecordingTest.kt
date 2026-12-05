@@ -51,6 +51,8 @@ class ServerRecordingTest {
     /** Status for every non-GET call (201 = accepted). */
     @Volatile private var writeCode = 201
     private val armed = mutableListOf<Long>()
+    /** Settings › Recording › Save to. */
+    private var saveTo = RecStorage.SERVER
 
     @Before fun setUp() {
         db = androidx.room.Room.inMemoryDatabaseBuilder(androidx.test.core.app.ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
@@ -80,17 +82,20 @@ class ServerRecordingTest {
     private val dvr by lazy { DispatcharrDvr(OkHttpClient(), json) }
 
     private fun TestScope.repo() = RecordingRepository(
-        db, settings = { AppSettings(recordingOn = true) }, arm = { armed += it.id }, disarm = {},
+        db, settings = { AppSettings(recordingOn = true, recordTo = saveTo) }, arm = { armed += it.id }, disarm = {},
         limitOf = { null }, storedLimit = { null }, activeProviderId = { 1L },
         startService = {}, stopService = {}, stopPlayer = {}, watching = { false }, scope = this,
-        server = ServerRecordings(db, dvr),
+        server = servers(),
     )
+
+    private fun servers() = ServerRecordings(db, dvr) { saveTo == RecStorage.SERVER }
 
     /** A Dispatcharr playlist with channel 7 (its Xtream stream id is Dispatcharr's channel id). */
     private suspend fun channel(toServer: Boolean = true, withKey: Boolean = true): ChannelEntity {
         val p = db.providerDao().insert(ProviderEntity(name = "d", type = ProviderType.DISPATCHARR, url = base, username = "tv", password = "xc",
             userAgent = null, streamFormat = StreamFormat.TS, epgOverrideUrls = emptyList(), lastSync = null,
-            dvrKey = if (withKey) key else "", recordToServer = toServer))
+            dvrKey = if (withKey) key else ""))
+        saveTo = if (toServer) RecStorage.SERVER else RecStorage.INTERNAL
         db.categoryDao().upsert(listOf(CategoryEntity(providerId = p, kind = Kind.LIVE, remoteId = "c", name = "c")))
         val cat = db.categoryDao().byRemoteIds(p, Kind.LIVE).single().id
         db.channelDao().upsert(listOf(ChannelEntity(providerId = p, categoryId = cat, remoteId = "7", name = "BBC One", logo = "http://l/1.png",
@@ -213,6 +218,16 @@ class ServerRecordingTest {
         assertNull(rows().single().serverId); assertEquals(1, armed.size)
     }
 
+    @Test fun otherPlaylistsRecordOnTheBoxInternalStorage() = runTest {
+        val r = repo(); channel()
+        val m3u = db.providerDao().insert(ProviderEntity(name = "m", type = ProviderType.M3U, url = "http://x/l.m3u", username = null, password = null,
+            userAgent = null, streamFormat = StreamFormat.TS, epgOverrideUrls = emptyList(), lastSync = null))
+        db.channelDao().upsert(listOf(ChannelEntity(providerId = m3u, categoryId = null, remoteId = "a", name = "Other", logo = null,
+            number = 2, tvgId = null, streamUrl = "http://s/a.ts")))
+        r.schedule(db.channelDao().byProvider(m3u).single(), "Other", prog(now + 3_600_000, now + 7_200_000))
+        assertTrue(requests.none { it.method == "POST" }); assertEquals(1, armed.size)
+    }
+
     @Test fun recordToServerWithoutKeyRecordsHere() = runTest {
         val r = repo(); val ch = channel(toServer = true, withKey = false)
         r.schedule(ch, "BBC One", prog(now + 3_600_000, now + 7_200_000))
@@ -222,7 +237,7 @@ class ServerRecordingTest {
     @Test fun playbackSendsTheKeyInAHeader() = runTest {
         repo(); channel()
         listBody = "[${rec(10, "completed", now - 7_200_000, now - 3_600_000)}]"
-        val s = ServerRecordings(db, dvr); s.refresh()
+        val s = servers(); s.refresh()
         val (url, headers) = s.playback(rows().single())!!
         assertEquals("$base/api/channels/recordings/10/file/", url)
         assertEquals(key, headers["X-API-Key"])
@@ -244,7 +259,9 @@ class ServerRecordingTest {
         val ch = channel()
         val p = db.providerDao().get(ch.providerId)!!
         assertEquals(key, p.dvrKey)
-        assertTrue(p.recordsOnServer)
+        assertTrue(servers().target(p.id) != null)
+        saveTo = RecStorage.USB
+        assertNull("Save to elsewhere: the box records", servers().target(p.id))
         // An older master's snapshot has no key: it still reads.
         val old = org.imdtv.iptvtv.data.sync.SLogin("u", "p")
         assertNull(old.dvrKey)

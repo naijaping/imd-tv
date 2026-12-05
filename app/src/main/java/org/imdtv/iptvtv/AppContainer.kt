@@ -49,7 +49,9 @@ class AppContainer(context: Context) {
     val addonSource by lazy { org.imdtv.iptvtv.data.source.StremioSource(null, emptySet(), addonClient) { addons.enabledNow() } }
     val dispatcharr by lazy { org.imdtv.iptvtv.data.source.DispatcharrAuth(http, json) }
     val dispatcharrDvr by lazy { org.imdtv.iptvtv.data.source.DispatcharrDvr(http, json) }
-    val serverRecordings by lazy { org.imdtv.iptvtv.recording.ServerRecordings(db, dispatcharrDvr) }
+    val serverRecordings by lazy {
+        org.imdtv.iptvtv.recording.ServerRecordings(db, dispatcharrDvr) { settings.settings.first().recordTo == org.imdtv.iptvtv.recording.RecStorage.SERVER }
+    }
     val prefs: DataStore<Preferences> by lazy { settingsStore(appContext) }
 
     /** A fresh source per call: M3U caches its parse per instance, i.e. per sync. */
@@ -217,6 +219,8 @@ class AppContainer(context: Context) {
             .let { dirs -> dirs.firstOrNull { it.path == s.recordUsbPath } ?: dirs.firstOrNull() }
             ?.let { org.imdtv.iptvtv.recording.FileStore(s.recordTo, it) }
         org.imdtv.iptvtv.recording.RecStorage.SMB -> org.imdtv.iptvtv.recording.SmbStore(smbSettings(s))
+        // Dispatcharr server: only channels from other playlists record on the box, in its internal storage.
+        org.imdtv.iptvtv.recording.RecStorage.SERVER -> org.imdtv.iptvtv.recording.FileStore(org.imdtv.iptvtv.recording.RecStorage.INTERNAL, org.imdtv.iptvtv.recording.internalDir(appContext))
     }
 
     /** Removes a recording's file wherever it is (box, USB drive or network share). */

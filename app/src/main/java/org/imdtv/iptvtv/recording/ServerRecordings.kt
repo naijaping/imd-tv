@@ -13,16 +13,20 @@ import org.imdtv.iptvtv.data.source.ServerRecording
 data class DvrTarget(val providerId: Long, val base: String, val key: String)
 
 /**
- * Recordings made by a Dispatcharr server (Record to: Dispatcharr server). The server records and keeps the files; the box
+ * Recordings made by a Dispatcharr server (Settings › Recording › Save to: Dispatcharr server). The server records and keeps the files; the box
  * mirrors its list into `recording` rows ([RecordingEntity.serverId] set) so they show with the box's own in
  * Recordings, the guide and Home. The list is read when Recordings opens and after each action: nothing polls.
  */
-class ServerRecordings(private val db: AppDatabase, private val api: DispatcharrDvr) {
+class ServerRecordings(
+    private val db: AppDatabase, private val api: DispatcharrDvr,
+    /** Settings › Recording › Save to is "Dispatcharr server". */
+    private val toServer: suspend () -> Boolean,
+) {
     private val dao = db.recordingDao()
     private val lock = Mutex()
 
-    /** Recording on [providerId] goes to its server (Record to: Dispatcharr server, with a key). */
-    suspend fun target(providerId: Long): DvrTarget? = db.providerDao().get(providerId)?.takeIf { it.recordsOnServer }?.let(::targetOf)
+    /** Recording on [providerId] goes to its server: Save to is Dispatcharr server and it's a Dispatcharr playlist with a key. */
+    suspend fun target(providerId: Long): DvrTarget? = if (!toServer()) null else db.providerDao().get(providerId)?.let(::keyedOf)
 
     /** A server row's playlist (to play, stop or delete it): any Dispatcharr playlist with a key. */
     suspend fun keyed(providerId: Long): DvrTarget? = db.providerDao().get(providerId)?.let(::keyedOf)
@@ -94,7 +98,6 @@ class ServerRecordings(private val db: AppDatabase, private val api: Dispatcharr
     }
 
     companion object {
-        fun targetOf(p: ProviderEntity) = if (p.recordsOnServer) DvrTarget(p.id, p.url.trimEnd('/'), p.dvrKey) else null
         fun keyedOf(p: ProviderEntity) =
             if (p.type == ProviderType.DISPATCHARR && p.dvrKey.isNotBlank()) DvrTarget(p.id, p.url.trimEnd('/'), p.dvrKey) else null
 

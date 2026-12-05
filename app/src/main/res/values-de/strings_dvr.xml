@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">API-Schlüssel für Aufnahmen (optional)</string>
     <string name="set_b_dp_dvr_key_keep">API-Schlüssel für Aufnahmen (leer = beibehalten)</string>
-    <string name="set_b_dp_rec_title">Auf dem Dispatcharr-Server aufnehmen</string>
-    <string name="set_b_dp_rec_no_key">Zuerst unter „Playlist bearbeiten“ den API-Schlüssel eingeben: Aufnahmen werden auf dieser Box gespeichert</string>
-    <string name="set_b_dp_rec_on">Ein: Der Server nimmt auf und speichert; die Box kann aus sein</string>
-    <string name="set_b_dp_rec_off">Aus: Aufnahmen werden auf dieser Box gespeichert</string>
+    <string name="set_b_dp_rec_no_key">Kein API-Schlüssel: unter „Playlist bearbeiten“ eintragen. Bis dahin nimmt diese Playlist auf dieser Box auf</string>
     <string name="set_b_dp_rec_view_only">Dieser Dispatcharr-Benutzer darf Aufnahmen nur ansehen: Ein Admin muss den DVR-Zugriff auf „Manage“ setzen</string>
     <string name="set_b_dp_rec_no_access">Dieser Dispatcharr-Benutzer hat keinen Aufnahmezugriff</string>
     <string name="vod_rec_srv_badge">Server</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">Vom Dispatcharr-Server abgelehnt: %1$s</string>
     <string name="vod_rec_srv_gone">Diese Aufnahme ist nicht mehr auf dem Server</string>
     <string name="vod_rec_srv_no_guide">Dieser Sender hat auf dem Dispatcharr-Server keinen Guide, daher keine Serienaufnahme</string>
+    <string name="set_b_dp_rec_ready">Bereit: Dieser Server nimmt die Sender dieser Playlist auf. Sender anderer Playlists werden auf dieser Box aufgenommen</string>
+    <string name="vod_rec_store_server_title">Dispatcharr-Server</string>
 </resources>

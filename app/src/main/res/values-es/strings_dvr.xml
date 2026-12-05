@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">Clave API para grabar (opcional)</string>
     <string name="set_b_dp_dvr_key_keep">Clave API para grabar (vacía = se mantiene)</string>
-    <string name="set_b_dp_rec_title">Grabar en el servidor Dispatcharr</string>
-    <string name="set_b_dp_rec_no_key">Añade antes la clave API en Editar lista: las grabaciones se guardan en este equipo</string>
-    <string name="set_b_dp_rec_on">Sí: el servidor graba y guarda las grabaciones; el equipo puede estar apagado</string>
-    <string name="set_b_dp_rec_off">No: las grabaciones se guardan en este equipo</string>
+    <string name="set_b_dp_rec_no_key">Sin clave API: añádela en Editar lista. Mientras tanto esta lista graba en este equipo</string>
     <string name="set_b_dp_rec_view_only">Este usuario de Dispatcharr solo puede ver grabaciones: un administrador debe poner su acceso DVR en Manage</string>
     <string name="set_b_dp_rec_no_access">Este usuario de Dispatcharr no tiene acceso a grabaciones</string>
     <string name="vod_rec_srv_badge">Servidor</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">El servidor Dispatcharr lo rechazó: %1$s</string>
     <string name="vod_rec_srv_gone">Esa grabación ya no está en el servidor</string>
     <string name="vod_rec_srv_no_guide">Este canal no tiene guía en el servidor Dispatcharr, así que no se puede grabar la serie</string>
+    <string name="set_b_dp_rec_ready">Listo: este servidor graba los canales de esta lista. Los de otras listas se graban en este equipo</string>
+    <string name="vod_rec_store_server_title">Servidor Dispatcharr</string>
 </resources>

@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">API key for recording (optional)</string>
     <string name="set_b_dp_dvr_key_keep">API key for recording (blank keeps it)</string>
-    <string name="set_b_dp_rec_title">Record on the Dispatcharr server</string>
-    <string name="set_b_dp_rec_no_key">Add the API key under Edit playlist first: recordings are saved on this box</string>
-    <string name="set_b_dp_rec_on">On: the server records and keeps recordings; the box can be off</string>
-    <string name="set_b_dp_rec_off">Off: recordings are saved on this box</string>
+    <string name="set_b_dp_rec_no_key">No API key: add it under Edit playlist. Until then this playlist records on this box</string>
     <string name="set_b_dp_rec_view_only">This Dispatcharr user can only watch recordings: an admin must set its DVR access to Manage</string>
     <string name="set_b_dp_rec_no_access">This Dispatcharr user has no recording access</string>
     <string name="vod_rec_srv_badge">Server</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">The Dispatcharr server refused it: %1$s</string>
     <string name="vod_rec_srv_gone">That recording is no longer on the server</string>
     <string name="vod_rec_srv_no_guide">This channel has no guide on the Dispatcharr server, so a series can\'t be set</string>
+    <string name="set_b_dp_rec_ready">Ready: this server records this playlist\'s channels. Other playlists\' channels record on this box</string>
+    <string name="vod_rec_store_server_title">Dispatcharr server</string>
 </resources>

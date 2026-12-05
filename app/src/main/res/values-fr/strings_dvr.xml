@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">Clé API pour l\'enregistrement (facultatif)</string>
     <string name="set_b_dp_dvr_key_keep">Clé API pour l\'enregistrement (vide = conservée)</string>
-    <string name="set_b_dp_rec_title">Enregistrer sur le serveur Dispatcharr</string>
-    <string name="set_b_dp_rec_no_key">Ajoutez d\'abord la clé API dans Modifier la playlist : les enregistrements sont gardés sur ce boîtier</string>
-    <string name="set_b_dp_rec_on">Oui : le serveur enregistre et garde les enregistrements ; le boîtier peut être éteint</string>
-    <string name="set_b_dp_rec_off">Non : les enregistrements sont gardés sur ce boîtier</string>
+    <string name="set_b_dp_rec_no_key">Pas de clé API : ajoutez-la dans Modifier la playlist. En attendant, cette playlist enregistre sur ce boîtier</string>
     <string name="set_b_dp_rec_view_only">Cet utilisateur Dispatcharr peut seulement regarder les enregistrements : un admin doit régler son accès DVR sur Manage</string>
     <string name="set_b_dp_rec_no_access">Cet utilisateur Dispatcharr n\'a pas accès aux enregistrements</string>
     <string name="vod_rec_srv_badge">Serveur</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">Refusé par le serveur Dispatcharr : %1$s</string>
     <string name="vod_rec_srv_gone">Cet enregistrement n\'est plus sur le serveur</string>
     <string name="vod_rec_srv_no_guide">Cette chaîne n\'a pas de guide sur le serveur Dispatcharr : impossible d\'enregistrer la série</string>
+    <string name="set_b_dp_rec_ready">Prêt : ce serveur enregistre les chaînes de cette playlist. Celles des autres playlists s\'enregistrent sur ce boîtier</string>
+    <string name="vod_rec_store_server_title">Serveur Dispatcharr</string>
 </resources>

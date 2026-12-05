@@ -50,7 +50,6 @@ abstract class ProviderDao {
     @Query("UPDATE provider SET categoryStrip = :s WHERE id = :id") abstract suspend fun setCategoryStrip(id: Long, s: String)
     @Query("UPDATE provider SET contentOff = :s WHERE id = :id") abstract suspend fun setContentOff(id: Long, s: String)
     @Query("UPDATE provider SET enabled = :on WHERE id = :id") abstract suspend fun setEnabled(id: Long, on: Boolean)
-    @Query("UPDATE provider SET recordToServer = :on WHERE id = :id") abstract suspend fun setRecordToServer(id: Long, on: Boolean)
     @Query("UPDATE provider SET dvrKey = :sealed WHERE id = :id") protected abstract suspend fun setDvrKeyRaw(id: Long, sealed: String)
     /** Dispatcharr's recording API key (encrypted here; empty removes it). */
     suspend fun setDvrKey(id: Long, key: String) = setDvrKeyRaw(id, Secrets.encrypt(key.trim()).orEmpty())

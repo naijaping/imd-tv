@@ -69,7 +69,7 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     }
 }
 
-fun RecStorage.label() = when (this) { RecStorage.INTERNAL -> "internal storage"; RecStorage.USB -> "the USB drive"; RecStorage.SMB -> "the network share" }
+fun RecStorage.label() = when (this) { RecStorage.INTERNAL -> "internal storage"; RecStorage.USB -> "the USB drive"; RecStorage.SMB -> "the network share"; RecStorage.SERVER -> "internal storage" } // SERVER: a box recording falls back to internal storage
 
 private class Counting(out: OutputStream) : FilterOutputStream(out) {
     var count = 0L

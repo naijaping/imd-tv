@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">API-nyckel för inspelning (valfritt)</string>
     <string name="set_b_dp_dvr_key_keep">API-nyckel för inspelning (tom = behålls)</string>
-    <string name="set_b_dp_rec_title">Spela in på Dispatcharr-servern</string>
-    <string name="set_b_dp_rec_no_key">Lägg först till API-nyckeln under Redigera spellista: inspelningar sparas på den här boxen</string>
-    <string name="set_b_dp_rec_on">På: servern spelar in och sparar inspelningar; boxen kan vara avstängd</string>
-    <string name="set_b_dp_rec_off">Av: inspelningar sparas på den här boxen</string>
+    <string name="set_b_dp_rec_no_key">Ingen API-nyckel: lägg till den under Redigera spellista. Tills dess spelar spellistan in på boxen</string>
     <string name="set_b_dp_rec_view_only">Den här Dispatcharr-användaren kan bara titta på inspelningar: en admin måste sätta DVR-åtkomsten till Manage</string>
     <string name="set_b_dp_rec_no_access">Den här Dispatcharr-användaren har ingen åtkomst till inspelningar</string>
     <string name="vod_rec_srv_badge">Server</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">Dispatcharr-servern avvisade: %1$s</string>
     <string name="vod_rec_srv_gone">Den inspelningen finns inte längre på servern</string>
     <string name="vod_rec_srv_no_guide">Kanalen har ingen guide på Dispatcharr-servern, så serien kan inte ställas in</string>
+    <string name="set_b_dp_rec_ready">Klar: servern spelar in den här spellistans kanaler. Andra spellistors kanaler spelas in på boxen</string>
+    <string name="vod_rec_store_server_title">Dispatcharr-server</string>
 </resources>

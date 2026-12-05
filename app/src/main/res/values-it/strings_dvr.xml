@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">Chiave API per registrare (facoltativa)</string>
     <string name="set_b_dp_dvr_key_keep">Chiave API per registrare (vuota = mantenuta)</string>
-    <string name="set_b_dp_rec_title">Registra sul server Dispatcharr</string>
-    <string name="set_b_dp_rec_no_key">Aggiungi prima la chiave API in Modifica playlist: le registrazioni restano su questo box</string>
-    <string name="set_b_dp_rec_on">Sì: il server registra e conserva le registrazioni; il box può essere spento</string>
-    <string name="set_b_dp_rec_off">No: le registrazioni restano su questo box</string>
+    <string name="set_b_dp_rec_no_key">Nessuna chiave API: aggiungila in Modifica playlist. Fino ad allora questa playlist registra su questo box</string>
     <string name="set_b_dp_rec_view_only">Questo utente Dispatcharr può solo guardare le registrazioni: un admin deve impostare l\'accesso DVR su Manage</string>
     <string name="set_b_dp_rec_no_access">Questo utente Dispatcharr non ha accesso alle registrazioni</string>
     <string name="vod_rec_srv_badge">Server</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">Rifiutato dal server Dispatcharr: %1$s</string>
     <string name="vod_rec_srv_gone">Quella registrazione non è più sul server</string>
     <string name="vod_rec_srv_no_guide">Questo canale non ha guida sul server Dispatcharr: la serie non si può impostare</string>
+    <string name="set_b_dp_rec_ready">Pronto: questo server registra i canali di questa playlist. Quelli delle altre playlist si registrano su questo box</string>
+    <string name="vod_rec_store_server_title">Server Dispatcharr</string>
 </resources>

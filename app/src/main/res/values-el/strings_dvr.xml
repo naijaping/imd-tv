@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">Κλειδί API για εγγραφή (προαιρετικό)</string>
     <string name="set_b_dp_dvr_key_keep">Κλειδί API για εγγραφή (κενό = διατήρηση)</string>
-    <string name="set_b_dp_rec_title">Εγγραφή στον διακομιστή Dispatcharr</string>
-    <string name="set_b_dp_rec_no_key">Προσθέστε πρώτα το κλειδί API στην Επεξεργασία λίστας: οι εγγραφές αποθηκεύονται σε αυτό το box</string>
-    <string name="set_b_dp_rec_on">Ναι: ο διακομιστής γράφει και κρατά τις εγγραφές· το box μπορεί να είναι κλειστό</string>
-    <string name="set_b_dp_rec_off">Όχι: οι εγγραφές αποθηκεύονται σε αυτό το box</string>
+    <string name="set_b_dp_rec_no_key">Χωρίς κλειδί API: προσθέστε το στην Επεξεργασία λίστας. Μέχρι τότε αυτή η λίστα γράφει σε αυτό το box</string>
     <string name="set_b_dp_rec_view_only">Αυτός ο χρήστης Dispatcharr μπορεί μόνο να βλέπει εγγραφές: ένας διαχειριστής πρέπει να ορίσει την πρόσβαση DVR σε Manage</string>
     <string name="set_b_dp_rec_no_access">Αυτός ο χρήστης Dispatcharr δεν έχει πρόσβαση σε εγγραφές</string>
     <string name="vod_rec_srv_badge">Διακομιστής</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">Ο διακομιστής Dispatcharr το απέρριψε: %1$s</string>
     <string name="vod_rec_srv_gone">Η εγγραφή δεν υπάρχει πια στον διακομιστή</string>
     <string name="vod_rec_srv_no_guide">Αυτό το κανάλι δεν έχει οδηγό στον διακομιστή Dispatcharr, άρα δεν ορίζεται σειρά</string>
+    <string name="set_b_dp_rec_ready">Έτοιμο: αυτός ο διακομιστής γράφει τα κανάλια αυτής της λίστας. Τα κανάλια άλλων λιστών γράφονται σε αυτό το box</string>
+    <string name="vod_rec_store_server_title">Διακομιστής Dispatcharr</string>
 </resources>

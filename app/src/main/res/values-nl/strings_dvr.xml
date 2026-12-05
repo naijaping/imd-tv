@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">API-sleutel voor opnemen (optioneel)</string>
     <string name="set_b_dp_dvr_key_keep">API-sleutel voor opnemen (leeg = behouden)</string>
-    <string name="set_b_dp_rec_title">Opnemen op de Dispatcharr-server</string>
-    <string name="set_b_dp_rec_no_key">Voeg eerst de API-sleutel toe bij Playlist bewerken: opnames worden op deze box bewaard</string>
-    <string name="set_b_dp_rec_on">Aan: de server neemt op en bewaart opnames; de box mag uit staan</string>
-    <string name="set_b_dp_rec_off">Uit: opnames worden op deze box bewaard</string>
+    <string name="set_b_dp_rec_no_key">Geen API-sleutel: voeg hem toe bij Playlist bewerken. Tot dan neemt deze playlist op deze box op</string>
     <string name="set_b_dp_rec_view_only">Deze Dispatcharr-gebruiker mag opnames alleen bekijken: een beheerder moet de DVR-toegang op Manage zetten</string>
     <string name="set_b_dp_rec_no_access">Deze Dispatcharr-gebruiker heeft geen toegang tot opnames</string>
     <string name="vod_rec_srv_badge">Server</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">Geweigerd door de Dispatcharr-server: %1$s</string>
     <string name="vod_rec_srv_gone">Die opname staat niet meer op de server</string>
     <string name="vod_rec_srv_no_guide">Deze zender heeft geen gids op de Dispatcharr-server, dus geen serie-opname</string>
+    <string name="set_b_dp_rec_ready">Klaar: deze server neemt de zenders van deze playlist op. Zenders van andere playlists worden op deze box opgenomen</string>
+    <string name="vod_rec_store_server_title">Dispatcharr-server</string>
 </resources>

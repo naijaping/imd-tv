@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">Kayıt için API anahtarı (isteğe bağlı)</string>
     <string name="set_b_dp_dvr_key_keep">Kayıt için API anahtarı (boş = korunur)</string>
-    <string name="set_b_dp_rec_title">Dispatcharr sunucusuna kaydet</string>
-    <string name="set_b_dp_rec_no_key">Önce Listeyi düzenle\'de API anahtarını ekleyin: kayıtlar bu kutuda saklanır</string>
-    <string name="set_b_dp_rec_on">Açık: sunucu kaydeder ve saklar; kutu kapalı olabilir</string>
-    <string name="set_b_dp_rec_off">Kapalı: kayıtlar bu kutuda saklanır</string>
+    <string name="set_b_dp_rec_no_key">API anahtarı yok: Listeyi düzenle\'de ekleyin. O zamana kadar bu liste bu kutuda kaydeder</string>
     <string name="set_b_dp_rec_view_only">Bu Dispatcharr kullanıcısı kayıtları yalnızca izleyebilir: bir yönetici DVR erişimini Manage yapmalı</string>
     <string name="set_b_dp_rec_no_access">Bu Dispatcharr kullanıcısının kayıt erişimi yok</string>
     <string name="vod_rec_srv_badge">Sunucu</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">Dispatcharr sunucusu reddetti: %1$s</string>
     <string name="vod_rec_srv_gone">Bu kayıt artık sunucuda yok</string>
     <string name="vod_rec_srv_no_guide">Bu kanalın Dispatcharr sunucusunda rehberi yok, dizi kaydı ayarlanamaz</string>
+    <string name="set_b_dp_rec_ready">Hazır: bu sunucu bu listenin kanallarını kaydeder. Diğer listelerin kanalları bu kutuda kaydedilir</string>
+    <string name="vod_rec_store_server_title">Dispatcharr sunucusu</string>
 </resources>

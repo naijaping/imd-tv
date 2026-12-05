@@ -172,9 +172,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     /** Dispatcharr: what its API key may do with recordings (a failure says why: wrong key, unreachable…). */
     suspend fun dvrAccess(p: org.imdtv.iptvtv.data.db.ProviderEntity): Result<org.imdtv.iptvtv.data.source.DvrAccess> =
         runCatching { c.dispatcharrDvr.access(p.url, p.dvrKey) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
-    fun setRecordToServer(id: Long, on: Boolean) {
-        viewModelScope.launch { c.db.providerDao().setRecordToServer(id, on); runCatching { c.serverRecordings.refresh(id) } }
-    }
+    /** Save to changed: the servers' recordings are read again (none when the keys are gone). */
+    fun refreshServerRecordings() { viewModelScope.launch { runCatching { c.serverRecordings.refresh() } } }
 
     fun updatePlaylist(id: Long) {
         if (!updating.add(id)) { again += id; return } // runs once more when this one ends, not two full syncs at once

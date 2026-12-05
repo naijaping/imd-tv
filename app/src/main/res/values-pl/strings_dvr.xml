@@ -3,10 +3,7 @@
 <resources>
     <string name="set_b_dp_dvr_key">Klucz API do nagrywania (opcjonalny)</string>
     <string name="set_b_dp_dvr_key_keep">Klucz API do nagrywania (puste = bez zmian)</string>
-    <string name="set_b_dp_rec_title">Nagrywaj na serwerze Dispatcharr</string>
-    <string name="set_b_dp_rec_no_key">Najpierw dodaj klucz API w Edytuj playlistę: nagrania są zapisywane na tym urządzeniu</string>
-    <string name="set_b_dp_rec_on">Wł.: serwer nagrywa i przechowuje nagrania; urządzenie może być wyłączone</string>
-    <string name="set_b_dp_rec_off">Wył.: nagrania są zapisywane na tym urządzeniu</string>
+    <string name="set_b_dp_rec_no_key">Brak klucza API: dodaj go w Edytuj playlistę. Do tego czasu ta playlista nagrywa na tym urządzeniu</string>
     <string name="set_b_dp_rec_view_only">Ten użytkownik Dispatcharr może tylko oglądać nagrania: administrator musi ustawić dostęp DVR na Manage</string>
     <string name="set_b_dp_rec_no_access">Ten użytkownik Dispatcharr nie ma dostępu do nagrań</string>
     <string name="vod_rec_srv_badge">Serwer</string>
@@ -21,4 +18,6 @@
     <string name="vod_rec_srv_refused">Serwer Dispatcharr odrzucił: %1$s</string>
     <string name="vod_rec_srv_gone">Tego nagrania nie ma już na serwerze</string>
     <string name="vod_rec_srv_no_guide">Ten kanał nie ma przewodnika na serwerze Dispatcharr, więc nie można ustawić serialu</string>
+    <string name="set_b_dp_rec_ready">Gotowe: ten serwer nagrywa kanały tej playlisty. Kanały innych playlist nagrywa to urządzenie</string>
+    <string name="vod_rec_store_server_title">Serwer Dispatcharr</string>
 </resources>

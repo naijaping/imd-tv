@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
 import org.imdtv.iptvtv.data.settings.END_LATE
+import org.imdtv.iptvtv.data.source.uiText
 import org.imdtv.iptvtv.data.settings.START_EARLY
 import org.imdtv.iptvtv.ui.MenuFrame
 import org.imdtv.iptvtv.ui.MenuItem
@@ -64,10 +65,18 @@ fun RecordingPage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequest
         }
         if (!s.recordingOn) return@Column
         val usbLabel = stringResource(if (drives.isEmpty()) R.string.vod_rec_usb_none else R.string.vod_rec_usb)
-        ChoiceRow(stringResource(R.string.vod_rec_save_to), stringResource(R.string.vod_rec_save_to_expl), RecStorage.entries, s.recordTo,
-            { when (it) { RecStorage.INTERNAL -> stringResource(R.string.vod_rec_store_internal_title); RecStorage.USB -> usbLabel; RecStorage.SMB -> stringResource(R.string.vod_rec_store_smb_title) } }, default = AppSettings().recordTo) { to ->
-            if (to == RecStorage.USB && drives.isEmpty()) vm.notice(str(R.string.vod_rec_plug_usb)) else vm.update { it.copy(recordTo = to) }
+        // Dispatcharr server is offered when there is a Dispatcharr playlist (or it's already chosen).
+        val providers by vm.providers.collectAsState()
+        val dispatcharr = providers.filter { it.type == org.imdtv.iptvtv.data.db.ProviderType.DISPATCHARR }
+        val choices = RecStorage.entries.filter { it != RecStorage.SERVER || dispatcharr.isNotEmpty() || s.recordTo == RecStorage.SERVER }
+        ChoiceRow(stringResource(R.string.vod_rec_save_to), stringResource(R.string.vod_rec_save_to_expl), choices, s.recordTo,
+            { when (it) { RecStorage.INTERNAL -> stringResource(R.string.vod_rec_store_internal_title); RecStorage.USB -> usbLabel; RecStorage.SMB -> stringResource(R.string.vod_rec_store_smb_title)
+                RecStorage.SERVER -> stringResource(R.string.vod_rec_store_server_title) } }, default = AppSettings().recordTo) { to ->
+            if (to == RecStorage.USB && drives.isEmpty()) vm.notice(str(R.string.vod_rec_plug_usb))
+            else { vm.update { it.copy(recordTo = to) }; if (to == RecStorage.SERVER || s.recordTo == RecStorage.SERVER) vm.refreshServerRecordings() }
         }
+        // Each Dispatcharr playlist: whether its server can record (API key, the user's DVR access); OK checks again.
+        if (s.recordTo == RecStorage.SERVER) dispatcharr.forEach { p -> androidx.compose.runtime.key(p.id) { ServerStatusRow(vm, p) } }
         if (s.recordTo == RecStorage.USB && drives.size > 1) {
             val current = drives.firstOrNull { it.path == s.recordUsbPath } ?: drives.first()
             ChoiceRow(stringResource(R.string.vod_rec_usb), stringResource(R.string.vod_rec_usb_expl), drives, current, { driveName(context, it) }) { d -> vm.update { it.copy(recordUsbPath = d.path) } }
@@ -84,7 +93,7 @@ fun RecordingPage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequest
                 scope.launch { test = vm.testShare(s)?.let { context.getString(R.string.vod_rec_test_failed, it) } ?: str(R.string.vod_ok) }
             }
         }
-        SettingRow(stringResource(R.string.vod_rec_free_space_title), stringResource(R.string.vod_rec_free_space_expl), free?.let { freeSpaceText(context, it) } ?: "…") {}
+        if (s.recordTo != RecStorage.SERVER) SettingRow(stringResource(R.string.vod_rec_free_space_title), stringResource(R.string.vod_rec_free_space_expl), free?.let { freeSpaceText(context, it) } ?: "…") {}
         ChoiceRow(stringResource(R.string.vod_rec_start_early), stringResource(R.string.vod_rec_start_early_expl), START_EARLY, s.startEarlyMin, { stringResource(R.string.vod_minutes_short, it) }, default = AppSettings().startEarlyMin) { m ->
             vm.update { it.copy(startEarlyMin = m) }
         }
@@ -105,6 +114,28 @@ fun RecordingPage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequest
         MenuItem(stringResource(R.string.vod_rec_turn_off), Modifier.focusRequester(f)) { confirmOff = false; vm.recordingOff() }
         MenuItem(stringResource(R.string.vod_cancel), Modifier) { confirmOff = false }
     }
+}
+
+/** A Dispatcharr playlist under Save to: Dispatcharr server — ready, or why its server won't record. OK asks again. */
+@Composable
+private fun ServerStatusRow(vm: SettingsViewModel, p: org.imdtv.iptvtv.data.db.ProviderEntity) {
+    var asked by remember { mutableStateOf(0) }
+    val access by androidx.compose.runtime.produceState<Result<org.imdtv.iptvtv.data.source.DvrAccess>?>(null, p.id, p.dvrKey, asked) {
+        value = null
+        value = if (p.dvrKey.isBlank()) null else vm.dvrAccess(p)
+    }
+    val context = LocalContext.current
+    val a = access?.getOrNull()
+    val text = when {
+        p.dvrKey.isBlank() -> stringResource(R.string.set_b_dp_rec_no_key)
+        access == null -> stringResource(R.string.live_looking)
+        a == null -> access?.exceptionOrNull()?.let { e -> if (e is org.imdtv.iptvtv.data.source.UiMessage) e.uiText(context) else null }
+            ?: stringResource(R.string.vod_rec_srv_unreachable)
+        a == org.imdtv.iptvtv.data.source.DvrAccess.VIEW -> stringResource(R.string.set_b_dp_rec_view_only)
+        a == org.imdtv.iptvtv.data.source.DvrAccess.NONE -> stringResource(R.string.set_b_dp_rec_no_access)
+        else -> stringResource(R.string.set_b_dp_rec_ready)
+    }
+    SettingRow(p.name, text, null) { asked++ }
 }
 
 /** A drive's name as Android shows it ("SanDisk", "USB drive"), from the volume holding [dir]. */

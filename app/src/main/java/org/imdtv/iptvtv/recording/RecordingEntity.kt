@@ -10,7 +10,11 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 enum class RecStatus { SCHEDULED, RECORDING, DONE, STOPPED, FAILED, SKIPPED, MISSED }
-enum class RecStorage { INTERNAL, USB, SMB }
+/**
+ * Save to. SERVER: a Dispatcharr playlist's recordings are made by its server (with its API key); other playlists'
+ * channels, which have no server to ask, record on this box's internal storage.
+ */
+enum class RecStorage { INTERNAL, USB, SMB, SERVER }
 
 /** One recording, scheduled or made. No foreign keys: rows (and their files) outlive deleted playlists and channels. */
 @Entity(tableName = "recording", indices = [Index("status"), Index("scheduledStart")])

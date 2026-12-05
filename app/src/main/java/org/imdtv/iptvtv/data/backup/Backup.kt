@@ -49,8 +49,6 @@ data class BPlaylist(
     val contentOff: String = "",
     /** "Use this playlist" (older backups: on). */
     val enabled: Boolean = true,
-    /** Dispatcharr: Record to the server (older backups: this box). Its API key is a login: never in a backup file. */
-    val recordToServer: Boolean = false,
     /** Channel numbers the user changed (older backups have none). */
     val channelNumbers: List<BChannelNumber> = emptyList(),
     /** Channels with Parental Lock on, by remote id (older backups have none). */
