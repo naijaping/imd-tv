@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_e_all_names">Të gjitha vetëm me emër</string>
+    <string name="set_e_all_names_expl">Çdo element tregon vetëm emrin, pa ikonë</string>
+    <string name="set_e_name_only">Vetëm emri</string>
+    <string name="set_e_hide">Fshih</string>
+    <string name="set_e_show">Shfaq</string>
+    <string name="set_e_hidden">I fshehur</string>
+    <string name="set_e_settings_always">Cilësimet janë gjithmonë në meny, që të kthehesh këtu</string>
+    <string name="set_e_keep_one">Mbaj të paktën një element tjetër në meny</string>
+    <string name="set_e_start_moved">Ky ishte ekrani i nisjes: aplikacioni do të hapet te %1$s</string>
+</resources>

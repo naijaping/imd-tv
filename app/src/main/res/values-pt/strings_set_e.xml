@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_e_all_names">Todos só com nome</string>
+    <string name="set_e_all_names_expl">Cada item mostra só o nome, sem ícone</string>
+    <string name="set_e_name_only">Só nome</string>
+    <string name="set_e_hide">Ocultar</string>
+    <string name="set_e_show">Mostrar</string>
+    <string name="set_e_hidden">Oculto</string>
+    <string name="set_e_settings_always">Definições está sempre no menu, para poder voltar aqui</string>
+    <string name="set_e_keep_one">Deixe pelo menos outro item no menu</string>
+    <string name="set_e_start_moved">Era o ecrã inicial: a app vai abrir em %1$s</string>
+</resources>

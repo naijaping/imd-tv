@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_e_all_names">Tous avec le nom seul</string>
+    <string name="set_e_all_names_expl">Chaque élément affiche seulement son nom, sans icône</string>
+    <string name="set_e_name_only">Nom seul</string>
+    <string name="set_e_hide">Masquer</string>
+    <string name="set_e_show">Afficher</string>
+    <string name="set_e_hidden">Masqué</string>
+    <string name="set_e_settings_always">Paramètres reste toujours dans le menu, pour pouvoir revenir ici</string>
+    <string name="set_e_keep_one">Gardez au moins un autre élément dans le menu</string>
+    <string name="set_e_start_moved">C\'était l\'écran de démarrage : l\'appli s\'ouvrira sur %1$s</string>
+</resources>

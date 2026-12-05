@@ -6,10 +6,21 @@ import kotlinx.serialization.json.Json
 
 /**
  * One top menu item as the user set it (Settings › Top menu): [id] is the item's stable identity (the tab's name, e.g.
- * "LIVE"), never its position or label; [name] a custom name (null = the translated default); [iconOnly] its style.
+ * "LIVE"), never its position or label; [name] a custom name (null = the translated default); its style: icon + name
+ * (both false), [iconOnly] or [nameOnly]; [hidden]: not in the menu (still reachable from elsewhere, e.g. full screen's Guide).
+ * New fields default to the old behaviour, so menus saved by an older version read as before.
  */
 @Serializable
-data class TopMenuEntry(val id: String, val name: String? = null, val iconOnly: Boolean = false)
+data class TopMenuEntry(val id: String, val name: String? = null, val iconOnly: Boolean = false, val nameOnly: Boolean = false, val hidden: Boolean = false) {
+    val style: MenuStyle get() = when { iconOnly -> MenuStyle.ICON; nameOnly -> MenuStyle.NAME; else -> MenuStyle.BOTH }
+    fun withStyle(s: MenuStyle) = copy(iconOnly = s == MenuStyle.ICON, nameOnly = s == MenuStyle.NAME)
+}
+
+/** A top menu item's display style. */
+enum class MenuStyle { BOTH, ICON, NAME }
+
+/** Why an item can't be hidden (null = it can). */
+enum class HideBlock { SETTINGS, LAST_VISIBLE }
 
 object TopMenu {
     /** A custom name's longest (the menu ends a long one with "…" anyway). */
@@ -43,6 +54,16 @@ object TopMenu {
         if (i < 0) return list
         val j = (i + delta).coerceIn(0, list.lastIndex)
         return if (i == j) list else list.toMutableList().apply { add(j, removeAt(i)) }
+    }
+
+    /**
+     * Whether [id] may be hidden in [list] (normalised, [shown] = the ids the menu would show at all): never Settings, and
+     * never the last other item still visible (the menu must always lead somewhere besides Settings).
+     */
+    fun hideBlock(list: List<TopMenuEntry>, id: String, shown: Set<String>): HideBlock? = when {
+        id == SETTINGS_ID -> HideBlock.SETTINGS
+        list.none { it.id != id && it.id != SETTINGS_ID && !it.hidden && it.id in shown } -> HideBlock.LAST_VISIBLE
+        else -> null
     }
 
     fun encode(list: List<TopMenuEntry>): String = json.encodeToString(ser, list)

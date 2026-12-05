@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_e_all_names">Tümü yalnızca ad</string>
+    <string name="set_e_all_names_expl">Her öğe yalnızca adını gösterir, simge yok</string>
+    <string name="set_e_name_only">Yalnızca ad</string>
+    <string name="set_e_hide">Gizle</string>
+    <string name="set_e_show">Göster</string>
+    <string name="set_e_hidden">Gizli</string>
+    <string name="set_e_settings_always">Ayarlar her zaman menüde kalır, buraya dönebilmen için</string>
+    <string name="set_e_keep_one">Menüde en az bir öğe daha bırak</string>
+    <string name="set_e_start_moved">Bu başlangıç ekranıydı: uygulama artık %1$s ile açılacak</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_e_all_names">Όλα μόνο με όνομα</string>
+    <string name="set_e_all_names_expl">Κάθε στοιχείο δείχνει μόνο το όνομά του, χωρίς εικονίδιο</string>
+    <string name="set_e_name_only">Μόνο όνομα</string>
+    <string name="set_e_hide">Απόκρυψη</string>
+    <string name="set_e_show">Εμφάνιση</string>
+    <string name="set_e_hidden">Κρυφό</string>
+    <string name="set_e_settings_always">Οι Ρυθμίσεις μένουν πάντα στο μενού, για να επιστρέφεις εδώ</string>
+    <string name="set_e_keep_one">Κράτα τουλάχιστον ένα ακόμα στοιχείο στο μενού</string>
+    <string name="set_e_start_moved">Ήταν η οθόνη έναρξης: η εφαρμογή θα ανοίγει στο %1$s</string>
+</resources>

@@ -291,6 +291,8 @@ class MainActivity : ComponentActivity() {
                     app.stack.first { it.last() != Screen.Loading }
                     tuneTo(id)
                 }
+                // Series as the first tab (Home and the guide hidden from the menu): its grid shows series, as picking it would.
+                LaunchedEffect(tab) { if (tab == Tab.SERIES && vod.kind.value != Kind.SERIES) vod.setKind(Kind.SERIES) }
                 // A theme without Home (Retro) picked while on it: the TV guide instead.
                 LaunchedEffect(themeId, tab) { if (tab == Tab.HOME && !org.imdtv.iptvtv.ui.hasHome(themeId)) selectTab(Tab.LIVE) }
                 // Recording switched off while its tab is open: back to Live.

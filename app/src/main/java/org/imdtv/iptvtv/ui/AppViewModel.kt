@@ -76,8 +76,14 @@ fun tabShowing(t: Tab, current: Tab, stack: List<Screen>): Boolean = t != Tab.SE
 fun startStack(hasProvider: Boolean, s: AppSettings, lastChannelExists: Boolean, homeAvailable: Boolean = true): List<Screen> = when {
     !hasProvider -> listOf(Screen.Setup())
     s.lastChannelOnStart && s.lastLiveChannelId != null && lastChannelExists -> listOf(Screen.Live, Screen.Player("", live = true))
-    homeAvailable && startsOnHome(s) -> listOf(Screen.Home)
-    else -> listOf(Screen.Live)
+    else -> listOf(tabRoot(startTab(s, homeAvailable)))
+}
+
+/** The start screen's tab (Home or the TV guide); hidden from the top menu, the menu's first item instead (by id, not place). */
+fun startTab(s: AppSettings, homeAvailable: Boolean = true): Tab {
+    val wanted = if (homeAvailable && startsOnHome(s)) Tab.HOME else Tab.LIVE
+    val shown = menuItems(s).map { it.tab }.filter { it != Tab.SETTINGS && (it != Tab.HOME || homeAvailable) }
+    return if (shown.isEmpty() || wanted in shown) wanted else shown.first()
 }
 
 /** Settings › General › Start screen: Home, the TV guide, or whichever of them was opened last. */
@@ -142,7 +148,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // Must belong to the active playlist: the id may be left over from one since switched or deleted.
             val last = s.lastLiveChannelId?.let { c.db.channelDao().get(it) }?.takeIf { it.providerId == active }
             val start = startStack(hasProvider, s, last != null, homeAvailable = hasHome(s.theme))
-            if (start == listOf(Screen.Home)) tab.value = Tab.HOME
+            if (start.size == 1 && start.single() !is Screen.Setup) tab.value = startTab(s, hasHome(s.theme))
             if (start.last() is Screen.Player && last != null) {
                 startChannel.value = last
                 stack.value = listOf(Screen.Live, Screen.Player(last.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(last.providerId)?.nameStrip, s.removeNameSymbols)), live = true))

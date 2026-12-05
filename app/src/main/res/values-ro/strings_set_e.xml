@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_e_all_names">Toate doar cu nume</string>
+    <string name="set_e_all_names_expl">Fiecare element arată doar numele, fără pictogramă</string>
+    <string name="set_e_name_only">Doar nume</string>
+    <string name="set_e_hide">Ascunde</string>
+    <string name="set_e_show">Arată</string>
+    <string name="set_e_hidden">Ascuns</string>
+    <string name="set_e_settings_always">Setări rămâne mereu în meniu, ca să poți reveni aici</string>
+    <string name="set_e_keep_one">Păstrează cel puțin un alt element în meniu</string>
+    <string name="set_e_start_moved">Acesta era ecranul de pornire: aplicația se va deschide pe %1$s</string>
+</resources>

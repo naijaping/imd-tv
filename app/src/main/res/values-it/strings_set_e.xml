@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_e_all_names">Tutti solo con nome</string>
+    <string name="set_e_all_names_expl">Ogni voce mostra solo il nome, senza icona</string>
+    <string name="set_e_name_only">Solo nome</string>
+    <string name="set_e_hide">Nascondi</string>
+    <string name="set_e_show">Mostra</string>
+    <string name="set_e_hidden">Nascosta</string>
+    <string name="set_e_settings_always">Impostazioni resta sempre nel menu, per poter tornare qui</string>
+    <string name="set_e_keep_one">Lascia almeno un\'altra voce nel menu</string>
+    <string name="set_e_start_moved">Era la schermata iniziale: l\'app si aprirà su %1$s</string>
+</resources>

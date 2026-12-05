@@ -122,9 +122,13 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
     val dim by androidx.compose.animation.core.animateFloatAsState(if (hasFocus) 1f else idleAlpha, androidx.compose.animation.core.tween(180), label = "menuDim")
     // Names share what width there is: each ends in "…" before the menu could reach the time or the logo.
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+    // Names share the width left after the items' padding, gaps and icons (none for Name only), so the menu never reaches the time.
     val named = list.count { !it.iconOnly }.coerceAtLeast(1)
+    val icons = list.count { !it.nameOnly }
     val labelMax = if (!constraints.hasBoundedWidth) LABEL_MAX
-        else ((maxWidth - (if (trailing) 140.dp else 0.dp) - 12.dp - (40.dp + 4.dp) * list.size - 6.dp * named) / named).coerceIn(24.dp, LABEL_MAX)
+        else ((maxWidth - (if (trailing) 140.dp else 0.dp) - 12.dp - (26.dp + 4.dp) * list.size - 14.dp * icons - 6.dp * named) / named).coerceIn(24.dp, LABEL_MAX)
+    // The tab showing may be hidden from the menu (opened from elsewhere): entering the menu then lands on its first item.
+    val focusTab = if (list.any { it.tab == selected }) selected else list.firstOrNull()?.tab
     // Entering the menu from below lands on the current tab, not the nearest one.
     Row(
         Modifier.onFocusChanged { hasFocus = it.hasFocus }.focusProperties { enter = { selectedFocus ?: FocusRequester.Default } }.focusGroup()
@@ -136,7 +140,7 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
         list.forEach { item ->
             val t = item.tab
             val label = item.customName ?: stringResource(t.labelRes)
-            FocusBox(onClick = { onSelect(t) }, modifier = (if (t == selected && selectedFocus != null) Modifier.focusRequester(selectedFocus) else Modifier)
+            FocusBox(onClick = { onSelect(t) }, modifier = (if (t == focusTab && selectedFocus != null) Modifier.focusRequester(selectedFocus) else Modifier)
                 .onFocusChanged { if (it.isFocused) onHighlight(t) }.testTag("menu_${t.name}")) { f ->
                 val fg = when { f -> Color.Black; t == selected -> Color.White; else -> LocalTheme.current.colors.muted }
                 Row(
@@ -146,9 +150,9 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
                         .heightIn(min = 26.dp).padding(horizontal = 13.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(painterResource(t.icon), contentDescription = label.takeIf { item.iconOnly }, tint = fg, modifier = Modifier.size(14.dp))
+                    if (!item.nameOnly) Icon(painterResource(t.icon), contentDescription = label.takeIf { item.iconOnly }, tint = fg, modifier = Modifier.size(14.dp))
                     if (!item.iconOnly) Text(label, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = fg, maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp).widthIn(max = labelMax))
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(start = if (item.nameOnly) 0.dp else 6.dp).widthIn(max = labelMax))
                 }
                 // Icon only: its name while it has focus, in a small label under it (its own window: nothing moves).
                 if (item.iconOnly && f) androidx.compose.ui.window.Popup(popupPositionProvider = BelowAnchor,
@@ -168,7 +172,7 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
 }
 
 /** A top menu item as shown: its tab (its identity), custom name (null = the translated default) and style. */
-data class MenuItemSpec(val tab: Tab, val customName: String?, val iconOnly: Boolean)
+data class MenuItemSpec(val tab: Tab, val customName: String?, val iconOnly: Boolean, val nameOnly: Boolean = false)
 
 /** A menu name's widest before "…". */
 private val LABEL_MAX = 120.dp
@@ -176,7 +180,7 @@ private val LABEL_MAX = 120.dp
 /** Settings › Top menu applied: the items in the user's order, with Recordings only while recording is on. */
 fun menuItems(s: org.imdtv.iptvtv.data.settings.AppSettings): List<MenuItemSpec> =
     org.imdtv.iptvtv.data.settings.TopMenu.normalized(s.topMenu, Tab.entries.map { it.name }).mapNotNull { e ->
-        Tab.entries.find { it.name == e.id }?.let { MenuItemSpec(it, e.name, e.iconOnly) }
+        Tab.entries.find { it.name == e.id }?.takeIf { !e.hidden || it == Tab.SETTINGS }?.let { MenuItemSpec(it, e.name, e.iconOnly, e.nameOnly) }
     }.filter { (it.tab != Tab.RECORDINGS || s.recordingOn) && (it.tab != Tab.SPORTS || s.sportsTab) }
 
 /** Places a popup centred under its anchor (an icon-only item's name). */

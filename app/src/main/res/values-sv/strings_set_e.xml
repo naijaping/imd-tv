@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_e_all_names">Alla bara med namn</string>
+    <string name="set_e_all_names_expl">Varje objekt visar bara sitt namn, ingen ikon</string>
+    <string name="set_e_name_only">Bara namn</string>
+    <string name="set_e_hide">Dölj</string>
+    <string name="set_e_show">Visa</string>
+    <string name="set_e_hidden">Dold</string>
+    <string name="set_e_settings_always">Inställningar finns alltid i menyn, så att du kan komma tillbaka hit</string>
+    <string name="set_e_keep_one">Behåll minst ett annat objekt i menyn</string>
+    <string name="set_e_start_moved">Det här var startskärmen: appen öppnas nu på %1$s</string>
+</resources>
