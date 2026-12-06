@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import androidx.datastore.preferences.core.edit
 import org.imdtv.iptvtv.IptvApp
 import org.imdtv.iptvtv.MainActivity
@@ -124,16 +125,30 @@ class VodDetailStreamTest {
         rule.runOnUiThread { appVm.open(item) }
         waitFor(20_000) { appVm.stack.value.last() is org.imdtv.iptvtv.ui.Screen.Detail }
         waitFor(20_000) { focused().isNotEmpty() }
-        press(Key.DirectionCenter) // Play
-        waitFor(20_000) { vod.streamChoice.value != null && rule.onAllNodes(isRoot()).fetchSemanticsNodes().size == 2 }
-        // An add-on answers with one stream; OK on it in the list (a real key press, as on the remote).
-        val stream = org.imdtv.iptvtv.data.addons.AddonStream("Stream 1", null, "http://127.0.0.1:9/picked.mp4", null, emptyList())
-        rule.runOnUiThread { vod.streamChoice.value = vod.streamChoice.value!!.copy(groups = listOf(org.imdtv.iptvtv.data.addons.StreamGroup("A", org.imdtv.iptvtv.data.addons.StreamGroup.State.DONE, listOf(stream))), asked = true) }
-        waitFor(20_000) { focused().contains("Stream 1") || rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Focused, true), true).fetchSemanticsNodes().isNotEmpty() }
-        Thread.sleep(500); rule.waitForIdle()
-        press(Key.DirectionCenter)
-        waitFor(20_000) { appVm.stack.value.last() is org.imdtv.iptvtv.ui.Screen.Player }
         val c = ApplicationProvider.getApplicationContext<IptvApp>().container
+        val stream = org.imdtv.iptvtv.data.addons.AddonStream("Stream 1", null, "http://127.0.0.1:9/picked.mp4", null, emptyList())
+        /** OK on Play, an add-on answers with one stream, OK on it in the list (real key presses, as on the remote). */
+        fun pick() {
+            press(Key.DirectionCenter) // Play
+            waitFor(20_000) { vod.streamChoice.value != null && rule.onAllNodes(isRoot()).fetchSemanticsNodes().size == 2 }
+            rule.runOnUiThread { vod.streamChoice.value = vod.streamChoice.value!!.copy(groups = listOf(org.imdtv.iptvtv.data.addons.StreamGroup("A", org.imdtv.iptvtv.data.addons.StreamGroup.State.DONE, listOf(stream))), asked = true) }
+            Thread.sleep(500); rule.waitForIdle()
+            press(Key.DirectionCenter)
+            waitFor(20_000) { vod.streamChoice.value == null }
+        }
+        // Playback › External player on: the picked stream goes to the other app, never played here behind the page
+        // (it was: sound with no picture, the page still showing). Here no app can open it: a notice, nothing plays.
+        runBlocking { c.settings.update { it.copy(externalPlayer = true) } }
+        waitFor(5_000) { runBlocking { c.settings.settings.first().externalPlayer } }
+        pick()
+        Thread.sleep(2500); rule.waitForIdle()
+        assertTrue(appVm.stack.value.last() is org.imdtv.iptvtv.ui.Screen.Detail)
+        assertTrue(c.playerManager.playingUrl.value != "http://127.0.0.1:9/picked.mp4")
+        // Off: full screen in the app's player.
+        runBlocking { c.settings.update { it.copy(externalPlayer = false) } }
+        waitFor(20_000) { focused().isNotEmpty() && rule.onAllNodes(isRoot()).fetchSemanticsNodes().size == 1 }
+        pick()
+        waitFor(20_000) { appVm.stack.value.last() is org.imdtv.iptvtv.ui.Screen.Player }
         assertEquals("http://127.0.0.1:9/picked.mp4", c.playerManager.playingUrl.value)
     }
 }

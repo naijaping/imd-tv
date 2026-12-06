@@ -338,14 +338,12 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
             if (url.startsWith(org.imdtv.iptvtv.data.source.STREMIO_PLAY)) {
                 // A Stremio account's titles ask its add-ons; an add-on title (or no Stremio playlist) the Addons page's.
                 val src = (p?.let { source(it) } as? org.imdtv.iptvtv.data.source.StremioSource) ?: c.addonSource
-                chooseStream(src, url, title, p, item, episode, startMs, onStart)
+                chooseStream(src, url, title, p, item, episode, startMs, onStart, external)
                 return@launch
             }
             if (external != null) {
                 val link = if (org.imdtv.iptvtv.data.source.isStalkerLink(url)) runCatching { c.stalkerLinks.resolve(url) }.getOrNull() else url
-                val opened = link != null && org.imdtv.iptvtv.player.canOpenExternally(link) &&
-                    org.imdtv.iptvtv.player.openExternally(app, org.imdtv.iptvtv.data.source.streamRequest(link, p?.userAgent, p?.login()), external, startMs)
-                if (!opened) android.widget.Toast.makeText(app, R.string.vod_external_none, android.widget.Toast.LENGTH_LONG).show()
+                openExternal(link, p, external, startMs)
                 return@launch
             }
             // #47: Plex keeps sidecar subtitles as separate streams; a failed lookup just plays without them.
@@ -365,8 +363,9 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     private var choiceJob: kotlinx.coroutines.Job? = null
     private var onChosen: ((org.imdtv.iptvtv.data.addons.AddonStream) -> Unit)? = null
 
+    /** [external]: Playback › External player is on: the picked stream opens there, as a playlist title's does. */
     private suspend fun chooseStream(src: org.imdtv.iptvtv.data.source.StremioSource, url: String, title: String, p: ProviderEntity?, item: VodItem?,
-                             episode: String, startMs: Long, onStart: () -> Unit) {
+                             episode: String, startMs: Long, onStart: () -> Unit, external: String? = null) {
         cancelStreams()
         val auto = c.settings.settings.first().autoPlayFirstStream
         // Subtitles are asked for at the same time; by the time a stream is picked they've usually answered.
@@ -378,6 +377,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
                 started = true
                 choiceJob?.cancel(); streamChoice.value = null; onChosen = null
                 viewModelScope.launch {
+                    if (external != null) { openExternal(link, p, external, startMs); return@launch }
                     val extra = kotlinx.coroutines.withTimeoutOrNull(1_500) { subs.await() }.orEmpty()
                     val all = (s.subtitles + extra).distinctBy { it.url }.map { org.imdtv.iptvtv.player.ExternalSubtitle(it.url, it.lang).side() }
                     startPlay(p, link, item, episode, startMs, all)
@@ -393,6 +393,13 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
                 if (auto) (org.imdtv.iptvtv.data.addons.autoPick(groups) as? org.imdtv.iptvtv.data.addons.AutoPick.Play)?.let { onChosen?.invoke(it.stream) }
             }
         }
+    }
+
+    /** [link] in the chosen external player (Playback › External player); a notice when no app can play it. */
+    private fun openExternal(link: String?, p: ProviderEntity?, title: String, startMs: Long) {
+        val opened = link != null && org.imdtv.iptvtv.player.canOpenExternally(link) &&
+            org.imdtv.iptvtv.player.openExternally(app, org.imdtv.iptvtv.data.source.streamRequest(link, p?.userAgent, p?.login()), title, startMs)
+        if (!opened) android.widget.Toast.makeText(app, R.string.vod_external_none, android.widget.Toast.LENGTH_LONG).show()
     }
 
     /** OK on a stream in the list. */
