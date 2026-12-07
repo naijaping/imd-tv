@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Movies and Shows: the hero with nothing to show -->
+<resources>
+    <string name="vod_empty_movies">Δεν υπάρχουν ακόμη ταινίες – προσθέστε λίστα ή πρόσθετο στις Ρυθμίσεις</string>
+    <string name="vod_empty_series">Δεν υπάρχουν ακόμη σειρές – προσθέστε λίστα ή πρόσθετο στις Ρυθμίσεις</string>
+</resources>

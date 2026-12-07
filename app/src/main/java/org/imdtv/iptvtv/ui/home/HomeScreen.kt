@@ -201,9 +201,7 @@ fun HomeScreen(
         val heroArt = shownHero?.let { heroArt(it, vod) }
         org.imdtv.iptvtv.ui.HeroMediaWindow(heroArt, settings.logoOrder, live.player, video = playingCh != null,
             modifier = Modifier.align(Alignment.TopEnd), showArt = settings.homeHeroImage, nowPlaying = playingCh?.shownName())
-        org.imdtv.iptvtv.ui.live.TopBar(settings.brandLogoPath, settings.brandLogoScale, nav, {
-            org.imdtv.iptvtv.ui.TopClock(settings.showDateTime, settings.showDate && settings.datePlace == org.imdtv.iptvtv.data.settings.DatePlace.UNDER_TIME, pingMs)
-        }, Modifier.padding(start = screenStartPadding, top = 22.dp, end = screenStartPadding))
+        org.imdtv.iptvtv.ui.live.AppTopBar(settings, nav, pingMs)
         // Never taller than the room above the rows (a big logo with a long title mustn't run into the first row's title).
         val heroModifier = Modifier.padding(start = screenStartPadding, top = HERO_TOP).width(500.dp)
         if (shownHero != null) HomeHero(shownHero, vod, live, settings.heroTitleScale, settings.homeLogoScale, heroModifier.heightIn(max = ROWS_TOP - HERO_TOP - 6.dp))
@@ -290,24 +288,12 @@ private fun HomeHero(card: HomeCard, vod: VodViewModel, live: LiveViewModel, tit
         is ChannelCard, is ProgrammeCard -> listOf("LIVE").takeIf { card is ChannelCard || (card as ProgrammeCard).p.start <= now }.orEmpty()
         is RecordingCard -> emptyList()
     }
-    Column(modifier) {
-        val ch = when (card) { is ChannelCard -> card.ch; is ProgrammeCard -> card.ch; else -> null }
+    val ch = when (card) { is ChannelCard -> card.ch; is ProgrammeCard -> card.ch; else -> null }
+    val logos = live.logoSource.collectAsState().value
+    // The two largest logo sizes take a description line, so the hero still ends above the rows.
+    org.imdtv.iptvtv.ui.HeroText(title, desc, meta, badges, titleScale, if (logoScale >= 1.75f) 1 else 2, modifier, titleTag = "homeHeroTitle",
         // The channel's logo trimmed and left-aligned (as the guide's Logo only), so its left edge is the screen's start line.
-        if (ch != null) org.imdtv.iptvtv.ui.HeroChannelLogo(ch, live.logoSource.collectAsState().value, logoScale, ch.shownName(),
-            Modifier.padding(bottom = org.imdtv.iptvtv.ui.HERO_LOGO_GAP))
-        Text(title, fontSize = 28.sp * titleScale, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.testTag("homeHeroTitle"))
-        // The two largest logo sizes take a description line, so the hero still ends above the rows.
-        if (!desc.isNullOrBlank()) Text(desc, fontSize = 14.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .92f), maxLines = if (logoScale >= 1.75f) 1 else 2,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (meta.isNotEmpty()) Text(meta, fontSize = 13.sp, color = muted)
-            badges.forEach { b ->
-                Text(b, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
-                    modifier = Modifier.border(1.dp, Color(0xB3FFFFFF), RoundedCornerShape(3.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
-            }
-        }
-    }
+        leading = ch?.let { { org.imdtv.iptvtv.ui.HeroChannelLogo(it, logos, logoScale, it.shownName(), Modifier.padding(bottom = org.imdtv.iptvtv.ui.HERO_LOGO_GAP)) } })
 }
 
 @Composable

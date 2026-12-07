@@ -188,6 +188,10 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     /** #55: the title opened from the rows/grid, so Back lands on it (the screen is rebuilt after the detail page). */
     data class Reopen(val kind: Kind, val gridId: Long?, val row: Any?, val index: Int, val listIndex: Int, val listOffset: Int)
     var reopen: Reopen? = null
+    /** The last poster focused on Movies or Shows: where they come back to from another tab or playback. */
+    var lastSeen: Reopen? = null
+    /** The tab and category the hero's title belongs to: another one starts it from its first title. */
+    var heroScope: Pair<Kind, Long?>? = null
     val details = MutableStateFlow<Map<Long, VodDetail>>(emptyMap())
     // Every focused title added one (series with all their episodes) for as long as the app ran: keep the recent ones.
     private val detailCache = org.imdtv.iptvtv.data.SizedLru<Long, VodDetail>(DETAIL_CACHE_UNITS) { 1 + it.episodes.size / 20 }

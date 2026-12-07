@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Movies and Shows: the hero with nothing to show -->
+<resources>
+    <string name="vod_empty_movies">Aún no hay películas: añade una lista o un complemento en Ajustes</string>
+    <string name="vod_empty_series">Aún no hay series: añade una lista o un complemento en Ajustes</string>
+</resources>

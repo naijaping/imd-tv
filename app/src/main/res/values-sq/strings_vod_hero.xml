@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Movies and Shows: the hero with nothing to show -->
+<resources>
+    <string name="vod_empty_movies">Ende pa filma – shto një listë ose shtojcë te Cilësimet</string>
+    <string name="vod_empty_series">Ende pa seriale – shto një listë ose shtojcë te Cilësimet</string>
+</resources>

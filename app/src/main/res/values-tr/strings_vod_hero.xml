@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Movies and Shows: the hero with nothing to show -->
+<resources>
+    <string name="vod_empty_movies">Henüz film yok – Ayarlar\'dan bir liste veya eklenti ekleyin</string>
+    <string name="vod_empty_series">Henüz dizi yok – Ayarlar\'dan bir liste veya eklenti ekleyin</string>
+</resources>

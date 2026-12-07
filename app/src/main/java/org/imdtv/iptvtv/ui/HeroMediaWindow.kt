@@ -57,6 +57,7 @@ import androidx.media3.ui.PlayerView
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import androidx.compose.foundation.border
 import kotlinx.coroutines.delay
 import org.imdtv.iptvtv.R
 import org.imdtv.iptvtv.data.db.ChannelEntity
@@ -216,5 +217,28 @@ fun Modifier.guideBackground(): Modifier = composed {
     drawWithCache {
         val img = org.imdtv.iptvtv.ui.live.backgroundBitmap(colors, this, size, Offset.Zero, size)
         onDrawBehind { drawImage(img) }
+    }
+}
+
+/**
+ * The hero's text on the left (Home, Movies, Shows: one look): [leading] (a channel's logo), the title, [desc] (at most
+ * [descLines] lines, then "…"), then the [meta] line with [badges] as outlined boxes (FHD, LIVE…).
+ */
+@Composable
+fun HeroText(title: String, desc: String?, meta: String, badges: List<String>, titleScale: Float, descLines: Int, modifier: Modifier,
+             titleTag: String = "heroTitle", leading: (@Composable () -> Unit)? = null) {
+    Column(modifier) {
+        leading?.invoke()
+        Text(title, fontSize = 28.sp * titleScale, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag(titleTag))
+        if (!desc.isNullOrBlank()) Text(desc, fontSize = 14.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .92f), maxLines = descLines,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (meta.isNotEmpty()) Text(meta, fontSize = 13.sp, color = LocalTheme.current.colors.muted)
+            badges.forEach { b ->
+                Text(b, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
+                    modifier = Modifier.border(1.dp, Color(0xB3FFFFFF), RoundedCornerShape(3.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
+            }
+        }
     }
 }

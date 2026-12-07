@@ -76,9 +76,7 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
         org.imdtv.iptvtv.ui.HeroMediaWindow(guideArt(vm), vm.logoSource.collectAsState().value, vm.player, video = state.previewing && previewingId != null,
             modifier = Modifier.align(Alignment.TopEnd), width = windowH * 16 / 9, height = windowH, settleMs = ART_DEBOUNCE_MS,
             liveBadge = settings.showLiveIndicator, fadeInto = org.imdtv.iptvtv.ui.ScreenBackground.GUIDE)
-        TopBar(settings.brandLogoPath, settings.brandLogoScale, nav, {
-            org.imdtv.iptvtv.ui.TopClock(settings.showDateTime, settings.showDate && settings.datePlace == org.imdtv.iptvtv.data.settings.DatePlace.UNDER_TIME, pingMs)
-        }, Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 22.dp, end = org.imdtv.iptvtv.ui.screenStartPadding))
+        AppTopBar(settings, nav, pingMs)
         // Left, as on Home: on the screen's start line, as wide as Home's.
         GuideHero(vm, Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 80.dp).width(500.dp), settings.headerSize,
             // Room above the "◀ category" line: larger header sizes shrink to fit it.
@@ -147,6 +145,17 @@ private val BRAND_LOGO_GAP = 12.dp
  * to [BRAND_LOGO_MAX] × Branding logo size), so nothing overlaps. The row is the menu's height; the logo and the time
  * block are centred on it and may reach above and below. The logo isn't focusable: Up still enters the menu.
  */
+/**
+ * THE top bar of Home, the TV guide, Movies and Shows (one component, so they can't drift apart): the branding logo on
+ * the screen's start line (Branding › logo and size), the top menu pill ([nav]: [org.imdtv.iptvtv.ui.TopNav] without its
+ * own clock), and the time on its own at the right (Show date under it, ping).
+ */
+@Composable
+fun AppTopBar(s: org.imdtv.iptvtv.data.settings.AppSettings, nav: @Composable () -> Unit, pingMs: Int?, modifier: Modifier = Modifier) =
+    TopBar(s.brandLogoPath, s.brandLogoScale, nav, {
+        org.imdtv.iptvtv.ui.TopClock(s.showDateTime, s.showDate && s.datePlace == org.imdtv.iptvtv.data.settings.DatePlace.UNDER_TIME, pingMs)
+    }, modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 22.dp, end = org.imdtv.iptvtv.ui.screenStartPadding))
+
 @Composable
 internal fun TopBar(path: String?, scale: Float, nav: @Composable () -> Unit, clock: @Composable () -> Unit, modifier: Modifier) {
     Layout(content = {

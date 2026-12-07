@@ -368,7 +368,8 @@ class MainActivity : ComponentActivity() {
                         }
                         else when {
                             themeId == ThemeId.CELESTIAL_RETRO && grid == null -> retroMenu(tab)
-                            else -> VodHomeScreen(vod, nav, onOpen = app::open, twoRows = settings.vodTwoRows, onUsePlaylist = { live.usePlaylistAt(it.providerId, null) })
+                            // Home's and the guide's top bar (logo, menu, the time outside it): the menu without its own clock.
+                            else -> VodHomeScreen(vod, liveNav, settings, pingMs, onOpen = app::open, twoRows = settings.vodTwoRows, onUsePlaylist = { live.usePlaylistAt(it.providerId, null) })
                         }
                         Screen.Search -> when {
                             themeId == ThemeId.CELESTIAL_RETRO -> retroMenu(Tab.SEARCH)
