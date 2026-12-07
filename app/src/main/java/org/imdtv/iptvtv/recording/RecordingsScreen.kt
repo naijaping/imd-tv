@@ -155,8 +155,9 @@ fun RecordingsScreen(nav: (@Composable () -> Unit)?, onPlay: (RecordingEntity) -
         rowFocus[id]?.let { runCatching { it.requestFocus() } }
     }
     Box(if (nav != null) Modifier.fillMaxSize().themeBackground(colors.vodBg) else Modifier.fillMaxSize()) {
-        Column(Modifier.padding(if (nav != null) androidx.compose.foundation.layout.PaddingValues(start = 50.dp, end = 50.dp, top = 22.dp) else androidx.compose.foundation.layout.PaddingValues(0.dp))) {
-            nav?.invoke()
+        // The shared top bar (Home's, with its own margins), then the list on the screen's start line.
+        nav?.invoke()
+        Column(Modifier.padding(if (nav != null) androidx.compose.foundation.layout.PaddingValues(start = org.imdtv.iptvtv.ui.screenStartPadding, end = org.imdtv.iptvtv.ui.screenStartPadding, top = 56.dp) else androidx.compose.foundation.layout.PaddingValues(0.dp))) {
             val list = rows
             if (list != null && list.isEmpty()) {
                 FocusBox(onClick = {}, modifier = firstModifier.padding(top = 32.dp)) { f ->

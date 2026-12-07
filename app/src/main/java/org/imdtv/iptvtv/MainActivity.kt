@@ -373,7 +373,8 @@ class MainActivity : ComponentActivity() {
                         }
                         Screen.Search -> when {
                             themeId == ThemeId.CELESTIAL_RETRO -> retroMenu(Tab.SEARCH)
-                            else -> org.imdtv.iptvtv.ui.search.SearchScreen(searchVm, nav, searchChannel, app::open, live = live)
+                            // The shared top bar (Home's): the page already has its margins.
+                            else -> org.imdtv.iptvtv.ui.search.SearchScreen(searchVm, { org.imdtv.iptvtv.ui.live.AppTopBar(settings, liveNav, pingMs, padded = false) }, searchChannel, app::open, live = live)
                         }
                         Screen.Home -> org.imdtv.iptvtv.ui.home.HomeScreen(home, vod, live, liveNav, pingMs, onOpen = app::open,
                             onPlay = { url, item, episode, startMs, title -> vod.play(url, item, episode, startMs, title) { app.playFullScreen(title, live = false) } },
@@ -382,10 +383,10 @@ class MainActivity : ComponentActivity() {
                             openedFromMenu = { openedFromMenu[0].also { openedFromMenu[0] = false } }, focusMenu = { runCatching { menuFocus.requestFocus() } })
                         Screen.Recordings -> when {
                             themeId == ThemeId.CELESTIAL_RETRO -> retroMenu(Tab.RECORDINGS)
-                            else -> org.imdtv.iptvtv.recording.RecordingsScreen(nav, app::playRecording)
+                            else -> org.imdtv.iptvtv.recording.RecordingsScreen({ org.imdtv.iptvtv.ui.live.AppTopBar(settings, liveNav, pingMs) }, app::playRecording)
                         }
                         // SportsHub (#26): one Glass layout for every theme for now; full size where the theme has no top nav.
-                        Screen.Sports -> org.imdtv.iptvtv.ui.sports.SportsScreen(sportsVm, live, nav, { ch -> sportsVm.returning = true; full(ch) }, { g -> sportsVm.returning = true; app.openMatch(g) })
+                        Screen.Sports -> org.imdtv.iptvtv.ui.sports.SportsScreen(sportsVm, live, { org.imdtv.iptvtv.ui.live.AppTopBar(settings, liveNav, pingMs) }, { ch -> sportsVm.returning = true; full(ch) }, { g -> sportsVm.returning = true; app.openMatch(g) })
                         is Screen.SportsMatch -> org.imdtv.iptvtv.ui.sports.MatchScreen(sportsVm, live, top.game, full)
                         is Screen.Detail -> VodDetailScreen(vod, top.item, onPlay = { url, title, episode, startMs ->
                             // Network shares (smb://) need the app's own player; another app plays a title when chosen (Playback › External player).

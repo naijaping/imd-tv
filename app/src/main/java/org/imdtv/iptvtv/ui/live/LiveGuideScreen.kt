@@ -151,10 +151,11 @@ private val BRAND_LOGO_GAP = 12.dp
  * own clock), and the time on its own at the right (Show date under it, ping).
  */
 @Composable
-fun AppTopBar(s: org.imdtv.iptvtv.data.settings.AppSettings, nav: @Composable () -> Unit, pingMs: Int?, modifier: Modifier = Modifier) =
+fun AppTopBar(s: org.imdtv.iptvtv.data.settings.AppSettings, nav: @Composable () -> Unit, pingMs: Int?, modifier: Modifier = Modifier,
+              /** False inside a page that already has the screen's margins and top padding (Search). */ padded: Boolean = true) =
     TopBar(s.brandLogoPath, s.brandLogoScale, nav, {
         org.imdtv.iptvtv.ui.TopClock(s.showDateTime, s.showDate && s.datePlace == org.imdtv.iptvtv.data.settings.DatePlace.UNDER_TIME, pingMs)
-    }, modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 22.dp, end = org.imdtv.iptvtv.ui.screenStartPadding))
+    }, if (padded) modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 22.dp, end = org.imdtv.iptvtv.ui.screenStartPadding) else modifier)
 
 @Composable
 internal fun TopBar(path: String?, scale: Float, nav: @Composable () -> Unit, clock: @Composable () -> Unit, modifier: Modifier) {

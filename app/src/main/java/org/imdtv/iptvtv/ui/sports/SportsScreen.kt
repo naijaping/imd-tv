@@ -226,7 +226,7 @@ fun SportsScreen(vm: SportsViewModel, live: LiveViewModel, nav: @Composable () -
     @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides ScrollIfNeeded) {
     Box(Modifier.sportsBackground { screen = it }) {
-        Box(Modifier.padding(start = 24.dp, top = 22.dp)) { nav() }
+        nav() // the shared top bar (Home's): logo, menu, the time on its own; its own margins
         // Down from the nav lands on the open page's pill, not on whichever pill is under the SportsHub tab.
         val pageFocus = remember { FocusRequester() }
         @Composable fun PagePill(res: Int, p: SportsPage) =
