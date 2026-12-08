@@ -220,93 +220,115 @@ private fun MultiviewPicker(live: LiveViewModel, current: List<ChannelEntity>, m
     val start = live.entry.collectAsState().value
     var at by remember(entries) { mutableStateOf(entries.indexOfFirst { it.key == start?.key }.coerceAtLeast(0)) }
     val entry: RailEntry? = entries.getOrNull(at)
+    // The selection: channels (by id), the playing ones first, apart from the category being browsed. Browsing only changes
+    // the list below it: never the selection, the tiles, the guide's category or the playlist in use.
     val chosen = remember { mutableStateListOf<ChannelEntity>().also { it.addAll(current) } }
     val t = System.currentTimeMillis()
     val list by produceState<List<ChannelEntity>?>(null, entry?.key) { value = entry?.let { live.multiviewChannels(it) } }
-    // The ones playing first (ticked), then the category's.
-    val shown = remember(list, current) { current + list.orEmpty().filter { c -> current.none { it.id == c.id } } }
-    val now by produceState(emptyMap<Long, GuideProgramme>(), shown.map { it.id }) { value = live.onNowFor(shown, t) }
-    val categoryNames = remember(rail) { rail.orEmpty().mapNotNull { (it.entry as? RailEntry.Provider)?.category }.associate { it.id to it.name } }
+    val all = remember(list, chosen.toList()) { (chosen + list.orEmpty()).distinctBy { it.id } }
+    val now by produceState(emptyMap<Long, GuideProgramme>(), all.map { it.id }) { value = live.onNowFor(all, t) }
+    // Each card shows its channel's own category.
+    val categoryNames by produceState(emptyMap<Long, String>(), all.mapNotNull { it.categoryId }.toSet()) {
+        value = live.categoryNames(all.mapNotNull { it.categoryId }.toSet())
+    }
     var notice by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(notice) { if (notice != null) { delay(2_500); notice = null } }
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { firstFocus.requestFocus() } }
     val tooMany = stringResource(R.string.mv_max, max)
+    fun toggle(ch: ChannelEntity) {
+        val picked = chosen.any { it.id == ch.id }
+        when {
+            replace != null -> onApply(current.map { if (it.id == replace.id) ch else it }.distinctBy { it.id })
+            picked -> chosen.removeAll { it.id == ch.id }
+            chosen.size >= max -> notice = tooMany
+            else -> chosen.add(ch)
+        }
+    }
+    @Composable fun Card(ch: ChannelEntity, key: String) {
+        val picked = chosen.any { it.id == ch.id }
+        PickerCard(ch, ch.categoryId?.let { categoryNames[it] }.orEmpty(), now[ch.id], t, strip, logoSource, picked = picked,
+            full = !picked && chosen.size >= max, mark = replace == null, testTag = key) { toggle(ch) }
+    }
 
-    Column(Modifier.fillMaxHeight().width(320.dp).padding(vertical = 20.dp).padding(end = 20.dp).clip(RoundedCornerShape(18.dp))
+    // One scrolling column: the selection, then the category and its channels (the Selected cards stay put while browsing).
+    LazyColumn(Modifier.fillMaxHeight().width(320.dp).padding(vertical = 20.dp).padding(end = 20.dp).clip(RoundedCornerShape(18.dp))
         .background(Brush.linearGradient(colors.bg)).padding(18.dp).testTag("multiviewPicker"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.mv_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-        Text(stringResource(R.string.mv_subtitle, max), fontSize = 13.sp, color = Color(0xCCFFFFFF))
-        // Why fewer than four: the provider's streams, or this box.
-        limit?.let { l ->
-            val why = when {
-                l.providerMax != null && l.providerMax < MULTI_MAX && l.providerMax <= l.decoderMax -> stringResource(R.string.mv_provider_limit, l.providerMax)
-                l.decoderMax < MULTI_MAX -> stringResource(R.string.mv_device_limit, l.decoderMax)
-                else -> null
-            }
-            why?.let { Text(it, fontSize = 11.sp, color = Color(0xB3FFFFFF)) }
-        }
-        if (replace == null) {
-            val n = chosen.size
-            FocusBox(onClick = { if (n >= 2) onApply(chosen.toList()) }, modifier = Modifier.fillMaxWidth().focusRequester(firstFocus).testTag("multiviewWatch")) { f ->
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (f && n >= 2) Color.White else Color(0x33FFFFFF)).padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.mv_watch, n), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                        color = if (n < 2) Color(0x80FFFFFF) else if (f) Color.Black else Color.White)
+        item(key = "head") { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.mv_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+            Text(stringResource(R.string.mv_subtitle, max), fontSize = 13.sp, color = Color(0xCCFFFFFF))
+            // Why fewer than four: the provider's streams, or this box.
+            limit?.let { l ->
+                val why = when {
+                    l.providerMax != null && l.providerMax < MULTI_MAX && l.providerMax <= l.decoderMax -> stringResource(R.string.mv_provider_limit, l.providerMax)
+                    l.decoderMax < MULTI_MAX -> stringResource(R.string.mv_device_limit, l.decoderMax)
+                    else -> null
                 }
+                why?.let { Text(it, fontSize = 11.sp, color = Color(0xB3FFFFFF)) }
             }
-        }
-        // Category: Left / Right.
-        FocusBox(onClick = {}, modifier = Modifier.fillMaxWidth().then(if (replace != null) Modifier.focusRequester(firstFocus) else Modifier)
-            .onPreviewKeyEvent { e ->
-                if (e.type != KeyEventType.KeyDown || entries.isEmpty()) return@onPreviewKeyEvent false
-                when (e.key) {
-                    Key.DirectionLeft -> { at = (at - 1 + entries.size) % entries.size; true }
-                    Key.DirectionRight -> { at = (at + 1) % entries.size; true }
-                    else -> false
-                }
-            }.testTag("multiviewCategory")) { f ->
-            Text("◀  " + (entry?.let { e -> if (e.titleRes != 0) stringResource(e.titleRes) else e.title }.orEmpty()) + "  ▶", fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold, color = if (f) Color.Black else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (f) Color.White else Color.Transparent).padding(horizontal = 10.dp, vertical = 6.dp))
-        }
-        notice?.let { Text(it, fontSize = 12.sp, color = Color(0xFFFFD27A), modifier = Modifier.testTag("multiviewNotice")) }
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(shown, key = { it.id }) { ch ->
-                val picked = chosen.any { it.id == ch.id }
-                val full = !picked && chosen.size >= max
-                val p = now[ch.id]
-                val genre = (if (entry is RailEntry.Provider) entry.title else null) ?: ch.categoryId?.let { categoryNames[it] }.orEmpty()
-                FocusBox(onClick = {
-                    when {
-                        replace != null -> onApply(current.map { if (it.id == replace.id) ch else it }.distinctBy { it.id })
-                        picked -> chosen.removeAll { it.id == ch.id }
-                        full -> notice = tooMany
-                        else -> chosen.add(ch)
-                    }
-                }, modifier = Modifier.fillMaxWidth().testTag("multiviewCard_${ch.id}")) { f ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (f) Color(0x40FFFFFF) else Color(0x1AFFFFFF))
-                        .then(if (f) Modifier.border(1.dp, Color(0x99FFFFFF), RoundedCornerShape(10.dp)) else Modifier).padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            if (genre.isNotEmpty()) Text(genre, fontSize = 11.sp, color = Color(0xB3FFFFFF), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(p?.title ?: ch.displayName(strip), fontSize = 14.sp, fontWeight = if (f) FontWeight.Bold else FontWeight.Normal, color = Color.White,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
-                                p?.let { Text(stringResource(R.string.mv_min_left, ((it.stop - t) / 60_000).coerceAtLeast(0)), fontSize = 12.sp, color = Color(0xCCFFFFFF)) }
-                                Spacer(Modifier.width(8.dp))
-                                ListLogo(ch, logoSource, 54.dp, 18.dp, Modifier.size(54.dp, 18.dp)) {
-                                    Text(ch.displayName(strip), fontSize = 11.sp, color = Color(0xCCFFFFFF), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                            }
-                        }
-                        if (replace == null) Box(Modifier.padding(start = 8.dp).size(22.dp).clip(CircleShape)
-                            .then(if (picked) Modifier.background(Color.White) else Modifier.border(1.5.dp, if (full) Color(0x55FFFFFF) else Color.White, CircleShape)),
-                            contentAlignment = Alignment.Center) {
-                            Text(if (picked) "✓" else "+", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (picked) Color.Black else if (full) Color(0x55FFFFFF) else Color.White)
-                        }
+            if (replace == null) {
+                // Counts the whole selection, from every category.
+                val n = chosen.size
+                FocusBox(onClick = { if (n >= 2) onApply(chosen.toList()) }, modifier = Modifier.fillMaxWidth().focusRequester(firstFocus).testTag("multiviewWatch")) { f ->
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (f && n >= 2) Color.White else Color(0x33FFFFFF)).padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.mv_watch, n), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                            color = if (n < 2) Color(0x80FFFFFF) else if (f) Color.Black else Color.White)
                     }
                 }
+            }
+        } }
+        // Selected: every channel picked, the playing one first, each with its own category; OK unticks.
+        if (replace == null && chosen.isNotEmpty()) {
+            item(key = "selectedTitle") { Text(stringResource(R.string.mv_selected), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xB3FFFFFF), modifier = Modifier.padding(top = 4.dp)) }
+            items(chosen.toList(), key = { "s${it.id}" }) { ch -> Card(ch, "multiviewSelected_${ch.id}") }
+        }
+        // Category: Left / Right (only this list changes).
+        item(key = "category") {
+            FocusBox(onClick = {}, modifier = Modifier.fillMaxWidth().then(if (replace != null) Modifier.focusRequester(firstFocus) else Modifier)
+                .onPreviewKeyEvent { e ->
+                    if (e.type != KeyEventType.KeyDown || entries.isEmpty()) return@onPreviewKeyEvent false
+                    when (e.key) {
+                        Key.DirectionLeft -> { at = (at - 1 + entries.size) % entries.size; true }
+                        Key.DirectionRight -> { at = (at + 1) % entries.size; true }
+                        else -> false
+                    }
+                }.testTag("multiviewCategory")) { f ->
+                Text("◀  " + (entry?.let { e -> if (e.titleRes != 0) stringResource(e.titleRes) else e.title }.orEmpty()) + "  ▶", fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold, color = if (f) Color.Black else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(8.dp)).background(if (f) Color.White else Color.Transparent).padding(horizontal = 10.dp, vertical = 6.dp))
+            }
+        }
+        notice?.let { n -> item(key = "notice") { Text(n, fontSize = 12.sp, color = Color(0xFFFFD27A), modifier = Modifier.testTag("multiviewNotice")) } }
+        // The category's own channels (a selected one shows ✓ here too; the playing one isn't added to other categories).
+        items(list.orEmpty(), key = { "c${it.id}" }) { ch -> Card(ch, "multiviewCard_${ch.id}") }
+    }
+}
+
+/** One channel in the picker: its own category, what's on, time left, logo; ✓ or + on the right ([mark]). */
+@Composable
+private fun PickerCard(ch: ChannelEntity, category: String, p: GuideProgramme?, t: Long, strip: List<String>, logoSource: List<org.imdtv.iptvtv.data.settings.LogoKind>,
+                       picked: Boolean, full: Boolean, mark: Boolean, testTag: String, onClick: () -> Unit) {
+    FocusBox(onClick = onClick, modifier = Modifier.fillMaxWidth().testTag(testTag)) { f ->
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (f) Color(0x40FFFFFF) else Color(0x1AFFFFFF))
+            .then(if (f) Modifier.border(1.dp, Color(0x99FFFFFF), RoundedCornerShape(10.dp)) else Modifier).padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                if (category.isNotEmpty()) Text(category, fontSize = 11.sp, color = Color(0xB3FFFFFF), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(p?.title ?: ch.displayName(strip), fontSize = 14.sp, fontWeight = if (f) FontWeight.Bold else FontWeight.Normal, color = Color.White,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                    p?.let { Text(stringResource(R.string.mv_min_left, ((it.stop - t) / 60_000).coerceAtLeast(0)), fontSize = 12.sp, color = Color(0xCCFFFFFF)) }
+                    Spacer(Modifier.width(8.dp))
+                    ListLogo(ch, logoSource, 54.dp, 18.dp, Modifier.size(54.dp, 18.dp)) {
+                        Text(ch.displayName(strip), fontSize = 11.sp, color = Color(0xCCFFFFFF), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            if (mark) Box(Modifier.padding(start = 8.dp).size(22.dp).clip(CircleShape)
+                .then(if (picked) Modifier.background(Color.White) else Modifier.border(1.5.dp, if (full) Color(0x55FFFFFF) else Color.White, CircleShape)),
+                contentAlignment = Alignment.Center) {
+                Text(if (picked) "✓" else "+", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (picked) Color.Black else if (full) Color(0x55FFFFFF) else Color.White)
             }
         }
     }

@@ -14,4 +14,5 @@
     <string name="mv_device_limit">Esta box reproduz %1$d emissões em simultâneo</string>
     <string name="mv_watch">Ver em Multiview (%1$d)</string>
     <string name="mv_min_left">faltam %1$d min</string>
+    <string name="mv_selected">Selecionados</string>
 </resources>

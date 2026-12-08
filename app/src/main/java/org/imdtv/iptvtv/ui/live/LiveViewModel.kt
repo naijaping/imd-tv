@@ -444,6 +444,9 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun multiviewChannels(e: RailEntry): List<ChannelEntity> =
         railRepo.channels(providerId.first(), e).first().filterNot { isHeaderChannel(it.name) }
 
+    /** The names of the categories [ids] (each channel's own, whichever category is being browsed). */
+    suspend fun categoryNames(ids: Collection<Long>): Map<Long, String> = ids.mapNotNull { id -> c.db.categoryDao().get(id)?.let { id to it.name } }.toMap()
+
     /** What's on at [t] on each of [chs], offset-corrected as the guide shows it. */
     suspend fun onNowFor(chs: List<ChannelEntity>, t: Long): Map<Long, GuideProgramme> =
         chs.groupBy { it.providerId }.flatMap { (p, l) ->

@@ -14,4 +14,5 @@
     <string name="mv_device_limit">Kjo pajisje luan %1$d transmetime njëkohësisht</string>
     <string name="mv_watch">Shiko në Multiview (%1$d)</string>
     <string name="mv_min_left">mbeten %1$d min</string>
+    <string name="mv_selected">Të zgjedhura</string>
 </resources>

@@ -14,4 +14,5 @@
     <string name="mv_device_limit">This box can play %1$d streams at once</string>
     <string name="mv_watch">Watch in Multiview (%1$d)</string>
     <string name="mv_min_left">%1$dmin left</string>
+    <string name="mv_selected">Selected</string>
 </resources>

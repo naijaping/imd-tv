@@ -14,4 +14,5 @@
     <string name="mv_device_limit">Acest dispozitiv redă %1$d fluxuri simultan</string>
     <string name="mv_watch">Vezi în Multiview (%1$d)</string>
     <string name="mv_min_left">%1$d min rămase</string>
+    <string name="mv_selected">Selectate</string>
 </resources>

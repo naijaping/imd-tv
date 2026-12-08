@@ -14,4 +14,5 @@
     <string name="mv_device_limit">Dit kastje speelt %1$d streams tegelijk af</string>
     <string name="mv_watch">Kijk in Multiview (%1$d)</string>
     <string name="mv_min_left">nog %1$d min</string>
+    <string name="mv_selected">Geselecteerd</string>
 </resources>

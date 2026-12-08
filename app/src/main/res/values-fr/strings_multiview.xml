@@ -14,4 +14,5 @@
     <string name="mv_device_limit">Ce boîtier peut lire %1$d flux à la fois</string>
     <string name="mv_watch">Regarder en Multiview (%1$d)</string>
     <string name="mv_min_left">%1$d min restantes</string>
+    <string name="mv_selected">Sélectionnés</string>
 </resources>

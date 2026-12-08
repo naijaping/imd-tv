@@ -14,4 +14,5 @@
     <string name="mv_device_limit">Este equipo puede reproducir %1$d emisiones a la vez</string>
     <string name="mv_watch">Ver en Multiview (%1$d)</string>
     <string name="mv_min_left">quedan %1$d min</string>
+    <string name="mv_selected">Seleccionados</string>
 </resources>

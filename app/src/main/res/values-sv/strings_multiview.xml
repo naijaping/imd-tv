@@ -14,4 +14,5 @@
     <string name="mv_device_limit">Den här boxen spelar %1$d strömmar samtidigt</string>
     <string name="mv_watch">Titta i Multiview (%1$d)</string>
     <string name="mv_min_left">%1$d min kvar</string>
+    <string name="mv_selected">Valda</string>
 </resources>

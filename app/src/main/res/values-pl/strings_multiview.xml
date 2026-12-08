@@ -14,4 +14,5 @@
     <string name="mv_device_limit">To urządzenie odtwarza %1$d strumienie naraz</string>
     <string name="mv_watch">Oglądaj w Multiview (%1$d)</string>
     <string name="mv_min_left">zostało %1$d min</string>
+    <string name="mv_selected">Wybrane</string>
 </resources>

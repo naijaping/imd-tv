@@ -146,11 +146,23 @@ class MultiviewTest {
         // Here the box reports no hardware decoders, so Multiview allows 2 (MultiviewLimits): the cap is what's checked.
         val max = org.imdtv.iptvtv.ui.MultiviewLimits.of(rule.activity, null).max
         assertEquals(2, max)
-        // The playing channel first, ticked; then the category's. Down past Watch and the category line to the second card.
-        press(Key.DirectionDown); press(Key.DirectionDown); press(Key.DirectionDown)
+        // Selected (the playing channel), the category line, then the category's channels: Channel 1 (ticked), Channel 13.
+        press(Key.DirectionDown); press(Key.DirectionDown); press(Key.DirectionDown); press(Key.DirectionDown)
+        waitFor(5_000) { focused().contains("multiviewCard_13") }
         press(Key.DirectionCenter) // tick it: two
         press(Key.DirectionDown); press(Key.DirectionCenter) // a third: refused with a message
         waitFor(15_000) { shown(rule.activity.getString(org.imdtv.iptvtv.R.string.mv_max, max)) }
+        // Browse another category: the selection stays, each with its own category; the playing tile isn't touched.
+        waitFor(15_000) { if (!focused().contains("multiviewCategory")) press(Key.DirectionUp); focused().contains("multiviewCategory") }
+        press(Key.DirectionRight)
+        waitFor(15_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("multiviewCard_2")).fetchSemanticsNodes().isNotEmpty() }
+        fun text(tag: String) = rule.onAllNodes(androidx.compose.ui.test.hasTestTag(tag)).fetchSemanticsNodes().first()
+            .config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text).orEmpty().joinToString { it.text }
+        for (id in listOf(1, 13)) assertTrue(text("multiviewSelected_$id"), text("multiviewSelected_$id").contains("Category 1"))
+        assertTrue(text("multiviewCard_2"), text("multiviewCard_2").contains("Category 2"))
+        // The playing channel isn't added into another category's list.
+        assertTrue(rule.onAllNodes(androidx.compose.ui.test.hasTestTag("multiviewCard_1")).fetchSemanticsNodes().isEmpty())
+        assertEquals(listOf(1L), appVm.multi.value.map { it.id })
         // Up to Watch in Multiview (2).
         val watch = rule.activity.getString(org.imdtv.iptvtv.R.string.mv_watch, 2)
         waitFor(15_000) { if (!focused().contains(watch)) press(Key.DirectionUp); focused().contains(watch) }

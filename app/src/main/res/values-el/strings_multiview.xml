@@ -14,4 +14,5 @@
     <string name="mv_device_limit">Η συσκευή παίζει %1$d ροές ταυτόχρονα</string>
     <string name="mv_watch">Προβολή σε Multiview (%1$d)</string>
     <string name="mv_min_left">απομένουν %1$d λεπ.</string>
+    <string name="mv_selected">Επιλεγμένα</string>
 </resources>
