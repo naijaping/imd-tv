@@ -23,6 +23,51 @@ class PlayerManagerTest {
 
     @After fun release() = manager.player.release()
 
+    // --- Multiview tiles ---
+
+    @Test
+    fun tileDecoderFailureMovesToSoftwareVideoNotAHardwareRetry() {
+        val tile = PlayerManager(context, tile = "1 BBC One")
+        val got = mutableListOf<androidx.media3.common.PlaybackException>()
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined).launch { tile.errors.collect { got += it } }
+        tile.play("http://x/1.ts", null)
+        val hardware = tile.player
+        tile.streamError(androidx.media3.common.PlaybackException("no decoder", null, androidx.media3.common.PlaybackException.ERROR_CODE_DECODER_INIT_FAILED))
+        // A new player (software video first) on the same stream at once: no retry that would take a hardware decoder back.
+        assertNotSame(hardware, tile.player)
+        assertEquals("http://x/1.ts", tile.player.currentMediaItem?.localConfiguration?.uri.toString())
+        assertTrue(got.isEmpty())
+        // Failing again (software too): the usual retries, on the same player.
+        val software = tile.player
+        tile.streamError(androidx.media3.common.PlaybackException("again", null, androidx.media3.common.PlaybackException.ERROR_CODE_DECODER_INIT_FAILED))
+        assertSame(software, tile.player)
+        job.cancel(); tile.release()
+    }
+
+    @Test
+    fun mainPlayerDecoderFailureRetriesAsBefore() {
+        manager.play("http://x/1.ts", null)
+        val p = manager.player
+        manager.streamError(androidx.media3.common.PlaybackException("no decoder", null, androidx.media3.common.PlaybackException.ERROR_CODE_DECODER_INIT_FAILED))
+        assertSame(p, manager.player)
+    }
+
+    @Test
+    fun tilesStandAloneAndSoundIsVolumeOnly() {
+        val a = PlayerManager(context, tile = "1 A"); val b = PlayerManager(context, tile = "2 B")
+        a.play("http://x/a.ts", null); b.play("http://x/b.ts", null)
+        val itemA = a.player.currentMediaItem; val itemB = b.player.currentMediaItem
+        // Sound moves from A to B: volumes only, neither stream loaded again.
+        a.setVolume(0f); b.setVolume(1f)
+        assertEquals(0f, a.player.volume); assertEquals(1f, b.player.volume)
+        assertSame(itemA, a.player.currentMediaItem); assertSame(itemB, b.player.currentMediaItem)
+        // B goes (Remove, Change channel): A plays on.
+        b.release()
+        assertSame(itemA, a.player.currentMediaItem)
+        assertEquals("http://x/a.ts", a.playingUrl.value)
+        a.release()
+    }
+
     @Test
     fun playingSameUrlTwiceDoesNotReprepare() {
         manager.play("http://x/1.ts", null)

@@ -70,9 +70,17 @@ private val LIVE_CAPTIONS = listOf(
  */
 internal fun readAheadFor(availRam: Long, maxHeap: Long): Long = minOf(availRam / 4, maxHeap - (256L shl 20)).coerceIn(16L shl 20, 256L shl 20)
 
-/** The app's single ExoPlayer. Create and use on the main thread. */
+/**
+ * The app's single ExoPlayer, or one Multiview tile's ([tile]: its label in the debug log, e.g. "2 BBC One"). Create and
+ * use on the main thread. A tile's player stands alone: small buffers, no reload while it is only loading, and a
+ * decoder failure moves it to the software video decoder rather than taking a hardware one back from another tile.
+ */
 @OptIn(UnstableApi::class)
-class PlayerManager(private val context: Context) {
+class PlayerManager(private val context: Context, val tile: String? = null) {
+    /** Multiview, debug builds: what each tile's player does and why (logcat tag IptvTile). */
+    private fun tileLog(event: String) { if (tile != null && org.imdtv.iptvtv.BuildConfig.DEBUG) Log.d(TILE_TAG, "[$tile] $event") }
+    /** A tile whose hardware video decoder failed: software decoders first from then on (never back to hardware). */
+    private var softwareVideo = false
     /** The mode [player] was built with. A change waits until the player is idle (spec §4.4). */
     var audioDecoder: AudioDecoder = AudioDecoder.SOFTWARE
         private set
@@ -115,9 +123,17 @@ class PlayerManager(private val context: Context) {
         }.setExtensionRendererMode(
             if (d == AudioDecoder.SOFTWARE) DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER
             else DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON,
-        ),
+        ).apply {
+            // A tile: another decoder when the first can't open (the box's hardware ones may all be taken by the other tiles).
+            if (tile != null) setEnableDecoderFallback(true)
+            if (softwareVideo) setMediaCodecSelector(SOFTWARE_FIRST)
+        },
     ).apply {
-        bufferMs(bufferS)?.let { (start, stall) ->
+        // A tile: bounded buffers (four tiles with the full-screen player's ~36 MB, 50 s each pressed a small box's memory).
+        if (tile != null) setLoadControl(androidx.media3.exoplayer.DefaultLoadControl.Builder()
+            .setBufferDurationsMs(TILE_MIN_BUFFER_MS, TILE_MAX_BUFFER_MS, TILE_START_MS, TILE_REBUFFER_MS)
+            .setTargetBufferBytes(TILE_BUFFER_BYTES).setPrioritizeTimeOverSizeThresholds(false).build())
+        else bufferMs(bufferS)?.let { (start, stall) ->
             setLoadControl(androidx.media3.exoplayer.DefaultLoadControl.Builder().setBufferDurationsMs(
                 maxOf(androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_MIN_BUFFER_MS, start), maxOf(androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_MAX_BUFFER_MS, start), start, stall).build())
         }
@@ -133,9 +149,9 @@ class PlayerManager(private val context: Context) {
         if (u != null) { this.url = null; reload(u, userAgent, login, vod, drm, null) } else applyDecoder()
     }
 
-    /** Swaps in a player built for [wantedDecoder], keeping the listener and the attached view. */
-    private fun applyDecoder() {
-        if (wantedDecoder == audioDecoder && wantedBufferSeconds == bufferSeconds) return
+    /** Swaps in a player built for [wantedDecoder], keeping the listener and the attached view. [force]: rebuild anyway (a tile to software video). */
+    private fun applyDecoder(force: Boolean = false) {
+        if (!force && wantedDecoder == audioDecoder && wantedBufferSeconds == bufferSeconds) return
         val old = player
         old.removeListener(listener)
         player = build(wantedDecoder, wantedBufferSeconds).also { it.addListener(listener); it.addAnalyticsListener(diagnostics); applySubtitles(it) }
@@ -219,6 +235,7 @@ class PlayerManager(private val context: Context) {
     private val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 Log.i(TAG, "state ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[state]} ${tail(url)}")
+                tileLog("state ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[state]}")
                 if (state == Player.STATE_READY) retries = 0
                 _buffering.value = state == Player.STATE_BUFFERING
                 if (state == Player.STATE_ENDED && vod) url?.let { _ended.tryEmit(it) }
@@ -245,6 +262,15 @@ class PlayerManager(private val context: Context) {
     @androidx.annotation.VisibleForTesting
     internal fun streamError(error: PlaybackException) {
         Log.w(TAG, "error ${error.errorCodeName} ${tail(url)} (retry ${minOf(retries + 1, MAX_RETRIES)}/$MAX_RETRIES)", error)
+        tileLog("error ${error.errorCodeName}: ${error.cause}")
+        // A tile's decoder failed (none free, or the box's own limit): software video from now on, this tile only.
+        // Retrying on hardware took a decoder back from another tile, which then failed and retried in turn.
+        if (tile != null && !softwareVideo && error.errorCode in DECODER_ERRORS && url != null) {
+            softwareVideo = true
+            tileLog("decoder failed: software video decoder for this tile")
+            applyDecoder(force = true)
+            return start()
+        }
         fallback?.let { f -> fallback = null; Log.i(TAG, "trying the other link form"); return play(f, userAgent, login, vod, drm, guarded = false) }
         if (!scheduleRetry()) _errors.tryEmit(error)
     }
@@ -252,6 +278,7 @@ class PlayerManager(private val context: Context) {
     /** Queues the next retry (1s, 2s, 4s); false once they are used up. */
     private fun scheduleRetry(): Boolean {
         if (retries >= MAX_RETRIES) { retries = 0; return false }
+        tileLog("retry ${retries + 1}/$MAX_RETRIES in ${1000L shl retries} ms")
         handler.postDelayed(retry, 1000L shl retries++)
         return true
     }
@@ -327,6 +354,7 @@ class PlayerManager(private val context: Context) {
         this.login = login
         this.drm = drm
         _formats.value = StreamFormats.UNKNOWN
+        tileLog("play (new stream)")
         Log.i(TAG, "play ${tail(url)}${if (vod) " (vod)" else ""}${drm?.let { " drm=${it.type}" }.orEmpty()}" +
             if (vod && sideSubs.isNotEmpty()) " + ${sideSubs.size} subtitle files ${sideSubs.joinToString { "${it.language}/${it.mime}" }}" else "")
         start()
@@ -335,7 +363,8 @@ class PlayerManager(private val context: Context) {
         if (!vod) handler.postDelayed(watchdog, WATCH_MS)
     }
 
-    private val stall = StallClock(START_STALL_MS, STALL_MS)
+    // A tile waits longer: several streams share the box's bandwidth and CPU, so a tile freezes a moment when another starts.
+    private val stall = if (tile != null) StallClock(TILE_START_STALL_MS, TILE_STALL_MS) else StallClock(START_STALL_MS, STALL_MS)
     // A live stream can freeze with no error (picture and sound stop); loading it again is what fixed it by hand.
     private val watchdog = object : Runnable {
         override fun run() {
@@ -345,8 +374,11 @@ class PlayerManager(private val context: Context) {
             if (shift != null && !player.playWhenReady) shiftState()?.let { (behind, most) -> if (behind >= most - 5_000 && most > 60_000) { if (shift is Timeshift) shiftTo(0); player.playWhenReady = true } }
             // IDLE = a retry is pending; not playing = paused on purpose.
             if (player.playbackState == Player.STATE_IDLE || !player.playWhenReady) return stall.reset()
+            // A tile still loading isn't frozen: reloading it only made the others wait more (a dead one ends in a read timeout).
+            if (tile != null && player.playbackState == Player.STATE_BUFFERING) return stall.reset()
             if (stall.update(player.currentPosition, android.os.SystemClock.elapsedRealtime())) {
                 Log.w(TAG, "stalled in ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[player.playbackState]}, reloading ${tail(url)}")
+                tileLog("frozen ${(if (tile != null) TILE_STALL_MS else STALL_MS) / 1000}s while READY: reloading (watchdog)")
                 stall.reset() // the reconnect gets the start limit, or a slow provider would be reloaded in a loop
                 start()
             }
@@ -631,6 +663,7 @@ class PlayerManager(private val context: Context) {
     /** Moves the player to [view] without re-preparing, so playback continues uninterrupted. */
     fun attach(view: PlayerView) {
         Log.i(TAG, "attach ${view.hashCode()} (was ${this.view?.hashCode()}, window ${view.isAttachedToWindow})")
+        tileLog("surface attached")
         if (this.view === view) return
         // Compose sizes the view while drawing, after the pre-draw where a SurfaceView makes its surface: on a still screen no next
         // frame came, and full screen stayed black until a key (2 Dec). A size change asks for that frame.
@@ -644,6 +677,7 @@ class PlayerManager(private val context: Context) {
 
     fun detach(view: PlayerView) {
         Log.i(TAG, "detach ${view.hashCode()} (current ${this.view?.hashCode()})")
+        tileLog("surface detached")
         if (this.view !== view) return
         view.player = null
         view.keepScreenOn = false
@@ -703,12 +737,16 @@ class PlayerManager(private val context: Context) {
     var beforeStop: () -> Unit = {}
 
     /** #65: a Multi-Watch tile's player goes with its tile. */
-    fun release() { stop(); scope.cancel(); player.release() }
+    fun release() { tileLog("release"); stop(); scope.cancel(); player.release() }
+
+    /** Multiview: the tile you hear (1) or a muted one (0). Volume only: the stream isn't touched. */
+    fun setVolume(v: Float) { if (player.volume != v) { tileLog("volume $v"); player.volume = v } }
 
     /** #65: the stream [toBackground] saved isn't wanted back (Multi-Watch closed by picking another channel). */
     fun forgetResume() { resume = null }
 
     fun stop() {
+        if (url != null) tileLog("stop")
         _liveHeld.value = false
         fallback = null; clipMs = 0
         beforeStop()
@@ -736,6 +774,22 @@ class PlayerManager(private val context: Context) {
         /** A stream that never started: longer than a slow provider's connect. */
         const val START_STALL_MS = 12_000L
         const val TAG = "IptvPlayer"
+        const val TILE_TAG = "IptvTile"
+        /** Multiview tile buffers: 5–15 s, starting after 1.5 s (3 s after a stall), at most 8 MiB. */
+        const val TILE_MIN_BUFFER_MS = 5_000
+        const val TILE_MAX_BUFFER_MS = 15_000
+        const val TILE_START_MS = 1_500
+        const val TILE_REBUFFER_MS = 3_000
+        const val TILE_BUFFER_BYTES = 8 shl 20
+        /** A tile frozen while READY this long is reloaded (never while it's loading); one that never started, longer. */
+        const val TILE_STALL_MS = 15_000L
+        const val TILE_START_STALL_MS = 30_000L
+        /** Decoder failures (init, query, decoding, format beyond it, unsupported, resources reclaimed). */
+        val DECODER_ERRORS = 4001..4006
+        /** Software decoders first (a tile whose hardware one failed). */
+        val SOFTWARE_FIRST = androidx.media3.exoplayer.mediacodec.MediaCodecSelector { mime, secure, tunneling ->
+            androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling).sortedBy { if (it.softwareOnly) 0 else 1 }
+        }
         /** Last path segment only: Xtream URLs carry the username and password. */
         fun tail(url: String?) = url?.substringBefore('|')?.substringAfterLast('/') // headers may hold tokens too
     }

@@ -454,7 +454,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun multiviewLimit(): org.imdtv.iptvtv.ui.MultiviewLimit =
         org.imdtv.iptvtv.ui.MultiviewLimits.of(getApplication(), c.db.providerDao().get(providerId.first())?.maxConnections)
 
-    fun tilePlayer(): org.imdtv.iptvtv.player.PlayerManager = org.imdtv.iptvtv.player.PlayerManager(getApplication()).also {
+    /** A Multiview tile's own player ([label] names it in the debug log); the app's one player isn't touched. */
+    fun tilePlayer(label: String): org.imdtv.iptvtv.player.PlayerManager = org.imdtv.iptvtv.player.PlayerManager(getApplication(), tile = label).also {
         it.resolveLink = c.stalkerLinks::resolve
         it.setAudioDecoder(settings.value.audioDecoder)
     }

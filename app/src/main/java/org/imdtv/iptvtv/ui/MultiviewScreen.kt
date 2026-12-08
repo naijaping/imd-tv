@@ -153,7 +153,7 @@ private const val TILE_STAGGER_MS = 800L
 private fun VideoTile(ch: ChannelEntity, name: String, now: GuideProgramme?, t: Long, live: LiveViewModel, onScreen: Boolean, startDelayMs: Long,
                       sound: Boolean, focused: Boolean, modifier: Modifier, onFocused: () -> Unit, onClick: () -> Unit) {
     // One player per tile, released as soon as the tile goes (leaving Multiview, Remove, Change channel).
-    val pm = remember { live.tilePlayer() }
+    val pm = remember { live.tilePlayer("${ch.id} $name") }
     DisposableEffect(pm) { onDispose { pm.release() } }
     var problem by remember { mutableStateOf<String?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -165,7 +165,8 @@ private fun VideoTile(ch: ChannelEntity, name: String, now: GuideProgramme?, t: 
     }
     // A stream that fails (or a box that can't decode one more) says so in its tile; the others play on.
     LaunchedEffect(pm) { pm.errors.collect { problem = context.getString(R.string.mv_cant_play) } }
-    LaunchedEffect(sound) { pm.player.volume = if (sound) 1f else 0f }
+    // Sound follows focus by volume alone: the stream is never stopped or loaded again for it.
+    LaunchedEffect(sound) { pm.setVolume(if (sound) 1f else 0f) }
     val buffering by pm.buffering.collectAsState()
     val shape = RoundedCornerShape(cardCornerRadius)
     FocusBox(onClick, modifier.testTag("multiviewTile_${ch.id}"), onFocused) { _ ->
