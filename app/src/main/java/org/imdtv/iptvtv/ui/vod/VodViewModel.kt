@@ -191,13 +191,19 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     /** The last poster focused on Movies or Shows: where they come back to from another tab or playback. */
     var lastSeen: Reopen? = null
     /** The tab and category the hero's title belongs to: another one starts it from its first title. */
-    var heroScope: Pair<Kind, Long?>? = null
+    var heroScope: Any? = null
     val details = MutableStateFlow<Map<Long, VodDetail>>(emptyMap())
     // Every focused title added one (series with all their episodes) for as long as the app ran: keep the recent ones.
     private val detailCache = org.imdtv.iptvtv.data.SizedLru<Long, VodDetail>(DETAIL_CACHE_UNITS) { 1 + it.episodes.size / 20 }
 
     init {
         viewModelScope.launch { clearQueryOnScopeChange(searchScope, query) }
+        // The last add-on choice on this tab, once the add-ons have loaded; dropped if its add-on or catalog went.
+        viewModelScope.launch {
+            c.addons.enabled.first()
+            restorePick(kind.value)
+            addonGroups.collect { g -> addonPick.value?.let { p -> if (AddonPick.decode(p.encode(), g) == null) addonPick.value = null } }
+        }
         // Leave a grid whose category vanished or belongs to a previously active provider.
         viewModelScope.launch {
             categories.collect { list ->
@@ -213,6 +219,8 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         kind.value = k
         gridCategory.value = null
         focused.value = null
+        addonPick.value = null
+        restorePick(k)
     }
 
     suspend fun inCategory(categoryId: Long, limit: Int = ROW_LIMIT): List<VodItem> {
@@ -414,18 +422,48 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
 
     // --- Stremio add-on catalogs as home rows (Settings › Addons) ---
 
-    /** A catalog row: "Cinemeta – Popular", in add-on order. */
-    data class AddonRow(val key: String, val title: String, val addon: org.imdtv.iptvtv.data.source.StremioAddon, val catalog: org.imdtv.iptvtv.data.source.StremioCatalog)
+    /** A catalog row: "Cinemeta – Popular", in add-on order; [genre]: only that genre (a genre picked in the categories panel). */
+    data class AddonRow(val key: String, val title: String, val addon: org.imdtv.iptvtv.data.source.StremioAddon, val catalog: org.imdtv.iptvtv.data.source.StremioCatalog,
+                        val genre: String? = null)
+
+    // --- Add-on categories (the categories panel's add-on groups) ---
+
+    /** What the panel's add-on part offers for this tab, in Settings › Addons order; from the saved manifests (no fetch). */
+    private val enabledAddons = c.addons.enabled.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val addonGroups: StateFlow<List<AddonGroup>> = combine(enabledAddons, kind) { list, k -> addonGroupsOf(list, k) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** The add-on choice shown now (null = none: All, or a playlist category in [gridCategory]). */
+    val addonPick = MutableStateFlow<AddonPick?>(null)
+    /** Add-on groups and genre lists opened in the panel (catalog lists start open, genre lists closed). */
+    val expandedAddon = MutableStateFlow<Set<String>>(emptySet())
+
+    /** A choice from the panel: an add-on choice clears a playlist category and back. Remembered per tab (Movies, Shows). */
+    fun pickAddon(p: AddonPick?) {
+        addonPick.value = p
+        if (p != null) gridCategory.value = null
+        focused.value = null
+        pickPrefs.edit().putString("pick_${kind.value.name}", p?.let(AddonPick::encode)).apply()
+    }
+    private val pickPrefs = app.getSharedPreferences("vod_categories", android.content.Context.MODE_PRIVATE)
+    /** The last add-on choice on [k]'s tab, once its add-on and catalog are still there. */
+    private fun restorePick(k: Kind) {
+        val saved = pickPrefs.getString("pick_${k.name}", null) ?: return
+        addonPick.value = AddonPick.decode(saved, addonGroupsOf(enabledAddons.value, k))
+    }
+
+    /** One page of [row] (its genre, if any), from [skip]; null = the add-on didn't answer. */
+    suspend fun addonPageOrNull(row: AddonRow, skip: Int): List<VodItem>? =
+        try { c.addonClient.catalog(row.addon, row.catalog, skip, genre = row.genre).mapNotNull { addonItem(it, row.catalog.kind ?: kind.value) } }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) { Log.w("IptvVod", "${row.addon.name} – ${row.catalog.name}${row.genre?.let { " / $it" }.orEmpty()}: ${e.message}"); null }
 
     val addonRows: StateFlow<List<AddonRow>> = combine(c.addons.enabled, kind) { list, k ->
         list.flatMapIndexed { i, a -> a.catalogs.filter { it.kind == k }.map { AddonRow("$i/${it.key}", "${a.name} – ${it.name}", a, it) } }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** One page of [row] from [skip]; the caller's scope cancels it when the row leaves the screen. Failures give an empty page. */
-    suspend fun addonPage(row: AddonRow, skip: Int): List<VodItem> =
-        try { c.addonClient.catalog(row.addon, row.catalog, skip).mapNotNull { addonItem(it, row.catalog.kind ?: kind.value) } }
-        catch (e: kotlinx.coroutines.CancellationException) { throw e }
-        catch (e: Exception) { Log.w("IptvVod", "${row.addon.name} – ${row.catalog.name}: ${e.message}"); emptyList() }
+    suspend fun addonPage(row: AddonRow, skip: Int): List<VodItem> = addonPageOrNull(row, skip).orEmpty()
 
     private fun addonItem(m: kotlinx.serialization.json.JsonElement, k: Kind): VodItem? = c.addonSource.card(m)?.let { card ->
         VodItem(addonItemId(k, card.id), k, card.id, card.name, card.poster, card.year, card.rating, null,

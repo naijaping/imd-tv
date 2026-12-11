@@ -5,4 +5,8 @@
     <string name="vod_empty_series">Încă nu sunt seriale – adaugă o listă sau un addon în Setări</string>
     <string name="vod_search_bar_movies">Caută filme…</string>
     <string name="vod_search_bar_shows">Caută seriale…</string>
+    <string name="vod_genres">Genuri</string>
+    <string name="vod_genres_all">Genuri (toate sursele)</string>
+    <string name="vod_addon_failed">Nu s-a putut încărca</string>
+    <string name="vod_addon_empty">Nimic aici</string>
 </resources>

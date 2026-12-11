@@ -112,18 +112,22 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, settings: org.i
     val addonFound by vm.addonMatches.collectAsState()
     val addonSearching by vm.addonSearching.collectAsState()
     var railOpen by remember { mutableStateOf(false) }
+    // An add-on catalog or genre picked in the categories panel (null: All, or a playlist category).
+    val pick by vm.addonPick.collectAsState()
+    val pickKey = pick?.encode()
+    val addonGroups by vm.addonGroups.collectAsState()
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val firstItem = remember { FocusRequester() }
     val railFocus = remember { FocusRequester() }
     var refocus by remember { mutableStateOf(0) }
     // Rows load asynchronously, so the first poster grabs focus itself once it exists (per tab / grid).
-    val wantFirst = remember(kind, gridCat?.id) { mutableStateOf(true) }
+    val wantFirst = remember(kind, gridCat?.id, pickKey) { mutableStateOf(true) }
     // Back from a title: its row/grid scrolled back and the title focused, not the first poster (#55).
     // Coming back from another tab or playback: the last poster focused here (same tab and category), if still there.
-    var back by remember(kind, gridCat?.id) { mutableStateOf((vm.reopen ?: vm.lastSeen)?.takeIf { it.kind == kind && it.gridId == gridCat?.id }) }
+    var back by remember(kind, gridCat?.id, pickKey) { mutableStateOf((vm.reopen ?: vm.lastSeen)?.takeIf { it.kind == kind && it.gridId == gridCat?.id && pick == null }) }
     // Fresh per tab / category (grid ↔ rows starts at the top, as before); only Back from a title restores a position.
-    val rowsState = remember(kind, gridCat?.id) { androidx.compose.foundation.lazy.LazyListState(back?.listIndex ?: 0, back?.listOffset ?: 0) }
-    val gridState = remember(kind, gridCat?.id) { androidx.compose.foundation.lazy.grid.LazyGridState(back?.listIndex ?: 0, back?.listOffset ?: 0) }
+    val rowsState = remember(kind, gridCat?.id, pickKey) { androidx.compose.foundation.lazy.LazyListState(back?.listIndex ?: 0, back?.listOffset ?: 0) }
+    val gridState = remember(kind, gridCat?.id, pickKey) { androidx.compose.foundation.lazy.grid.LazyGridState(back?.listIndex ?: 0, back?.listOffset ?: 0) }
     fun at(row: Any?, index: Int, rows: Boolean) =
         if (rows) VodViewModel.Reopen(kind, null, row, index, rowsState.firstVisibleItemIndex, rowsState.firstVisibleItemScrollOffset)
         else VodViewModel.Reopen(kind, gridCat?.id, null, index, gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset)
@@ -132,8 +136,8 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, settings: org.i
     fun seen(row: Any?, index: Int, rows: Boolean) { vm.lastSeen = at(row, index, rows) }
 
     // A new tab or category: the hero starts from its first title (Back from a title or another tab keeps the last).
-    LaunchedEffect(kind, gridCat?.id) {
-        val scope = kind to gridCat?.id
+    LaunchedEffect(kind, gridCat?.id, pickKey) {
+        val scope = Triple(kind, gridCat?.id, pickKey)
         if (vm.heroScope != scope) { vm.heroScope = scope; vm.focused.value = null }
     }
     LaunchedEffect(refocus, railOpen, gridCat?.id, kind) {
@@ -154,7 +158,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, settings: org.i
     // --- The hero: never empty ---
     // The focused poster; with focus on the menu, the search bar or the category tag, the last one focused here, else the
     // first title of the first row (the first search result while searching).
-    var firstShown by remember(kind, gridCat?.id) { mutableStateOf<VodItem?>(null) }
+    var firstShown by remember(kind, gridCat?.id, pickKey) { mutableStateOf<VodItem?>(null) }
     val found = matches?.let { local -> local + addonFound.orEmpty().filter { a -> local.none { it.id == a.id } } }
     val heroItem = if (found != null) focused?.takeIf { f -> found.any { it.id == f.id } } ?: found.firstOrNull()
         else focused ?: if (gridCat != null) grid.firstOrNull() else firstShown
@@ -165,7 +169,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, settings: org.i
     // Nothing to show at all (no playlist rows, no add-on catalogs), once loading has had a moment.
     val updating = vm.updating.collectAsState().value
     val settled by produceState(false, kind) { delay(EMPTY_AFTER_MS); value = true }
-    val empty = settled && !updating && found == null && gridCat == null && favs.isEmpty() && cats.isEmpty() && others.isEmpty() && addonRows.isEmpty()
+    val empty = settled && !updating && found == null && gridCat == null && pick == null && favs.isEmpty() && cats.isEmpty() && others.isEmpty() && addonRows.isEmpty()
 
     val tagFocus = remember { FocusRequester() }
     val searchFocus = remember { FocusRequester() }
@@ -203,7 +207,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, settings: org.i
             FocusBox(onClick = { railOpen = true }, onFocused = { searchLast = false }, modifier = Modifier.focusRequester(tagFocus)
                 .onPreviewKeyEvent(downToRows).onTouchTap { railOpen = true }.testTag("vodCategoryTag")) { f -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.vod_category), fontSize = 11.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(end = 4.dp))
-                Text(stringResource(R.string.vod_category_pill, gridCat?.name ?: stringResource(if (kind == Kind.MOVIE) R.string.vod_all_movies else R.string.vod_all_series)), fontSize = 11.sp,
+                Text(stringResource(R.string.vod_category_pill, pick?.label ?: gridCat?.name ?: stringResource(if (kind == Kind.MOVIE) R.string.vod_all_movies else R.string.vod_all_series)), fontSize = 11.sp,
                     color = if (f) Color.Black else Color.White, fontWeight = FontWeight.Medium,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (f) Color.White else Color(0x1AFFFFFF)).padding(horizontal = 8.dp, vertical = 3.dp))
             } }
@@ -247,6 +251,26 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, settings: org.i
                         Poster(item, Modifier.then(if (i == home) Modifier.focusRequester(firstItem) else Modifier).linked(item, i < 7, links)
                             .onPreviewKeyEvent { if (i % 7 == 0 && leftKey(it)) { openRail(); true } else false },
                             onFocused = { vm.focused.value = item; seen(null, i, rows = false) }, onClick = { opened(null, i, rows = false); onOpen(item) })
+                    }
+                } }
+            } else if (pick is AddonPick.Catalog) {
+                // One add-on catalog as a grid, paging (skip=) as it's scrolled; its first title is the hero's.
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides rowToTop) {
+                    AddonGrid(pick as AddonPick.Catalog, vm, firstItem, claim, openRail, links, onFirst = { firstShown = it }, onOpen = onOpen)
+                }
+            } else if (pick is AddonPick.Genre) {
+                // A genre: a row per catalog that takes it (of one add-on, or of all of them).
+                val poster = if (twoRows) 90.dp else 165.dp
+                val gap = if (twoRows) 8.dp else 18.dp
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                val rowSpec = remember(density) { with(density) { rowToTop((ROW_TITLE + 12.dp).toPx()) } }
+                val sideways = remember(density) { with(density) { rowToTop(8.dp.toPx()) } }
+                val rows = (pick as AddonPick.Genre).rows
+                BoxWithConstraints(Modifier.fillMaxSize()) { androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides rowSpec) {
+                    LazyColumn(Modifier.fillMaxSize(), state = rowsState, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (maxHeight - rowHeight(poster, gap)).coerceAtLeast(0.dp))) {
+                        itemsIndexed(rows, key = { _, r -> r.key }) { i, r ->
+                            AddonPosterRow(r, vm, firstItem.takeIf { i == 0 }, onOpen, openRail, claim, poster, gap, sideways, links, i == 0, { firstShown = it })
+                        }
                     }
                 } }
             } else {
@@ -301,8 +325,11 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, settings: org.i
         var lockMenu by remember { mutableStateOf<CategoryEntity?>(null) }
         lockMenu?.let { cat -> org.imdtv.iptvtv.ui.ContextMenu(cat.name, listOf(
             stringResource(if (cat.parentalLock) R.string.live_menu_parental_off else R.string.live_menu_parental_on) to { vm.setParentalLock(cat, !cat.parentalLock); lockMenu = null })) { lockMenu = null } }
-        if (railOpen) VodRail(cats, gridCat?.id, railFocus, onLongPress = { c -> if (vm.parentalOn.value) lockMenu = c },
-            onPick = { vm.gridCategory.value = it; vm.lastSeen = null; railOpen = false },
+        if (railOpen) VodRail(cats, gridCat?.id.takeIf { pick == null }, railFocus, onLongPress = { c -> if (vm.parentalOn.value) lockMenu = c },
+            onPick = { vm.pickAddon(null); vm.gridCategory.value = it; vm.lastSeen = null; railOpen = false },
+            addonGroups = addonGroups, pick = pick, addonExpanded = vm.expandedAddon.collectAsState().value,
+            onToggleAddon = { k -> vm.expandedAddon.value = vm.expandedAddon.value.let { if (k in it) it - k else it + k } },
+            onPreviewAddon = { vm.pickAddon(it); vm.lastSeen = null }, onPickAddon = { vm.pickAddon(it); vm.lastSeen = null; railOpen = false },
             onClose = { railOpen = false; refocus++ },
             others = others, expanded = vm.expandedPlaylists.collectAsState().value,
             onToggle = { id -> vm.expandedPlaylists.value = vm.expandedPlaylists.value.toggled(id) },
@@ -421,10 +448,20 @@ private fun AddonPosterRow(row: VodViewModel.AddonRow, vm: VodViewModel, focus: 
     var loadingMore by remember(row.key) { mutableStateOf(false) }
     var done by remember(row.key) { mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var failed by remember(row.key) { mutableStateOf(false) }
     LaunchedEffect(row.key) {
-        val page = vm.addonPage(row, 0)
+        val page = vm.addonPageOrNull(row, 0)
+        if (page == null) { failed = true; return@LaunchedEffect }
         items = page
         done = page.isEmpty() || !row.catalog.skip
+    }
+    // An add-on that doesn't answer: its row says so (the others carry on).
+    if (failed) {
+        Column(Modifier.padding(bottom = gap)) {
+            Text(row.title, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.height(ROW_TITLE))
+            Text(stringResource(R.string.vod_addon_failed), fontSize = 13.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(top = 6.dp).testTag("vodAddonRowFailed"))
+        }
+        return
     }
     if (items?.isEmpty() == true) return
     PosterRow(row.title, items, focus, vm, onOpen, openRail, claim, poster = poster, gap = gap, sideways = sideways, links = links, first = first, onFirst = onFirst, onFocusIndex = { i ->
@@ -433,8 +470,8 @@ private fun AddonPosterRow(row: VodViewModel.AddonRow, vm: VodViewModel, focus: 
             loadingMore = true
             scope.launch {
                 try {
-                    val more = vm.addonPage(row, list.size).filter { m -> list.none { it.id == m.id } }
-                    if (more.isEmpty()) done = true else items = list + more
+                    val more = vm.addonPageOrNull(row, list.size)?.filter { m -> list.none { it.id == m.id } }
+                    if (more.isNullOrEmpty()) done = true else items = list + more
                 } finally { loadingMore = false }
             }
         }
@@ -515,17 +552,22 @@ private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String
 @Composable
 private fun VodRail(cats: List<RailCategory>, selectedId: Long?, focus: FocusRequester, onLongPress: (CategoryEntity) -> Unit, onPick: (CategoryEntity?) -> Unit, onClose: () -> Unit,
                     others: List<org.imdtv.iptvtv.data.repo.OtherPlaylist>, expanded: Set<Long>, onToggle: (Long) -> Unit, onPickOther: (CategoryEntity) -> Unit,
-                    activeTitle: String?) {
+                    activeTitle: String?,
+                    /** The add-on groups (Settings › Addons order): their catalogs and genres; [addonExpanded]: toggled sections. */
+                    addonGroups: List<AddonGroup> = emptyList(), pick: AddonPick? = null, addonExpanded: Set<String> = emptySet(),
+                    onToggleAddon: (String) -> Unit = {}, onPreviewAddon: (AddonPick) -> Unit = {}, onPickAddon: (AddonPick) -> Unit = {}) {
     var open by remember { mutableStateOf(true) }
     val (lead, own) = (listOf<RailCategory?>(null) + cats).partition { it == null || it.category.id == VodViewModel.CONTINUE_ID }
     fun key(rc: RailCategory?) = "v${rc?.category?.id ?: -1L}"
     val shownOwn = if (open || activeTitle == null) own else emptyList()
     // Hold Up/Down jumps by section: the top rows, this playlist, then each other playlist, as on the Live rail.
-    val keys = remember(cats, others, expanded, open, activeTitle) {
-        lead.map(::key) + listOfNotNull(activeTitle?.let { "pa" }) + shownOwn.map(::key) + org.imdtv.iptvtv.ui.live.otherPlaylistKeys(others, expanded)
+    // The add-on part: per add-on its catalogs (open) and a Genres list (closed); then every genre of every add-on.
+    val addonItems = remember(addonGroups, addonExpanded) { addonRailItems(addonGroups, addonExpanded) }
+    val keys = remember(cats, others, expanded, open, activeTitle, addonItems) {
+        lead.map(::key) + listOfNotNull(activeTitle?.let { "pa" }) + shownOwn.map(::key) + org.imdtv.iptvtv.ui.live.otherPlaylistKeys(others, expanded) + addonItems.map { it.key }
     }
     val starts = remember(keys) { keys.indices.filter { it == 0 || keys[it].startsWith("p") } }
-    val selectedKey = "v${selectedId ?: -1L}".takeIf { it in keys } ?: "v-1"
+    val selectedKey = pick?.let { p -> addonItems.firstOrNull { it.pick?.encode() == p.encode() }?.key } ?: "v${selectedId ?: -1L}".takeIf { it in keys } ?: "v-1"
     val state = rememberLazyListState(keys.indexOf(selectedKey).coerceAtLeast(0))
     val railKeys = org.imdtv.iptvtv.ui.live.rememberRailKeys(state, keys, starts)
     Column(
@@ -560,9 +602,137 @@ private fun VodRail(cats: List<RailCategory>, selectedId: Long?, focus: FocusReq
             otherPlaylistItems(others, expanded, onToggle, onPickOther, railKeys::track) { title, trailing, header, nested, onClick ->
                 SectionRowBox(title, trailing, header, nested, onClick, Color.White, Color.Black)
             }
+            items(addonItems, key = { it.key }) { item ->
+                val p = item.pick
+                if (p == null && item.header) Box(railKeys.track(item.key)) {
+                    SectionRowBox(item.title ?: stringResource(item.titleRes), if (item.open) "⌃" else "⌄", true, false, { onToggleAddon(item.toggle!!) }, Color.White, Color.Black)
+                } else if (p == null) AddonToggleRow(item.title ?: stringResource(item.titleRes), item.open, item.depth, railKeys.track(item.key)) { onToggleAddon(item.toggle!!) }
+                else AddonRailRow(item, p, item.key == selectedKey, focus, railKeys.track(item.key), onPreviewAddon, onPickAddon)
+            }
         }
     }
 }
+
+/** A line of the panel's add-on part: a section ([toggle]: what OK opens or closes) or a choice ([pick]). */
+private class AddonRailItem(val key: String, val title: String?, val titleRes: Int = 0, val pick: AddonPick? = null, val header: Boolean = false,
+                            val toggle: String? = null, val open: Boolean = false, val depth: Int = 1)
+
+/**
+ * The add-on part's lines, as opened ([expanded]: sections toggled from how they start). Per add-on (open): each catalog
+ * (a catalog that needs a genre isn't a choice itself), and under it its own Genres (closed); then "Genres (all sources)".
+ */
+private fun addonRailItems(groups: List<AddonGroup>, expanded: Set<String>): List<AddonRailItem> = buildList {
+    groups.forEachIndexed { gi, g ->
+        val gk = "pag$gi:${g.key}"
+        val groupOpen = gk !in expanded // add-on groups start open
+        add(AddonRailItem(gk, g.addon.name, header = true, toggle = gk, open = groupOpen))
+        if (!groupOpen) return@forEachIndexed
+        g.catalogs.forEach { c ->
+            val whole = AddonPick.catalog(g, c)
+            val genresKey = "gg$gi:${c.key}"
+            val genresOpen = genresKey in expanded // genre lists start closed
+            if (whole != null) add(AddonRailItem("xc$gi:${c.key}", c.name, pick = whole))
+            if (c.genres.isNotEmpty()) {
+                // "Popular › Genres", or for a catalog that only lists by genre, its name.
+                add(AddonRailItem(genresKey, if (whole == null) c.name else null, R.string.vod_genres, toggle = genresKey, open = genresOpen, depth = if (whole == null) 1 else 2))
+                if (genresOpen) c.genres.forEach { genre -> AddonPick.catalog(g, c, genre)?.let { add(AddonRailItem("xg$gi:${c.key}:$genre", genre, pick = it, depth = if (whole == null) 2 else 3)) } }
+            }
+        }
+    }
+    val all = allGenres(groups)
+    if (all.isNotEmpty()) {
+        val open = "pgall" in expanded
+        add(AddonRailItem("pgall", null, R.string.vod_genres_all, header = true, toggle = "pgall", open = open))
+        if (open) all.forEach { genre -> AddonPick.allGenre(groups, genre)?.let { add(AddonRailItem("xa:$genre", genre, pick = it)) } }
+    }
+}
+
+/**
+ * A catalog or genre in the panel. Resting on it a moment shows it behind the panel (as the TV guide's panel previews a
+ * category; moving on cancels it, and its loads with it); OK or Right picks it and closes the panel.
+ */
+@Composable
+private fun AddonRailRow(item: AddonRailItem, pick: AddonPick, selected: Boolean, focus: FocusRequester, track: Modifier,
+                         onPreview: (AddonPick) -> Unit, onPick: (AddonPick) -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    if (focused) LaunchedEffect(pick.encode()) { delay(PANEL_PREVIEW_MS); onPreview(pick) }
+    FocusBox(onClick = { onPick(pick) }, onFocused = { focused = true }, modifier = (if (selected) Modifier.focusRequester(focus) else Modifier).then(track)
+        .onFocusChanged { if (!it.isFocused) focused = false }
+        .onPreviewKeyEvent { e -> if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) { onPick(pick); true } else false }) { f ->
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(5.dp)).background(if (f) Color.White else Color.Transparent)
+            .padding(start = (11 + 14 * item.depth).dp, end = 11.dp, top = 8.dp, bottom = 8.dp)) {
+            Text(item.title.orEmpty(), fontSize = 14.sp, color = if (f) Color.Black else Color.White, maxLines = 1,
+                overflow = if (f) TextOverflow.Clip else TextOverflow.Ellipsis, modifier = Modifier.weight(1f).then(if (f) Modifier.basicMarquee(3) else Modifier))
+        }
+    }
+}
+
+/** A catalog's Genres (or a catalog that only lists by genre): OK or Right opens or closes its list; indented under its catalog. */
+@Composable
+private fun AddonToggleRow(title: String, open: Boolean, depth: Int, track: Modifier, onToggle: () -> Unit) {
+    FocusBox(onClick = onToggle, modifier = track.onPreviewKeyEvent { e -> if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) { onToggle(); true } else false }) { f ->
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(5.dp)).background(if (f) Color.White else Color.Transparent)
+            .padding(start = (11 + 14 * depth).dp, end = 11.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val fg = if (f) Color.Black else Color.White
+            Text(title, fontSize = 14.sp, color = fg.copy(alpha = if (depth > 1) .8f else 1f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(if (open) "⌃" else "⌄", fontSize = 14.sp, color = fg)
+        }
+    }
+}
+
+/** How long the panel rests on an add-on choice before showing it behind (a quick scroll past loads nothing). */
+private const val PANEL_PREVIEW_MS = 450L
+
+/**
+ * One add-on catalog as a poster grid: its first page, then the next (`skip=`) as focus nears the end. "Couldn't load"
+ * when the add-on doesn't answer. Its requests run in this composable: another choice or leaving cancels them.
+ */
+@Composable
+private fun AddonGrid(pick: AddonPick.Catalog, vm: VodViewModel, firstItem: FocusRequester, claim: @Composable () -> Unit, openRail: () -> Unit,
+                      links: RowLinks, onFirst: (VodItem?) -> Unit, onOpen: (VodItem) -> Unit) {
+    val row = remember(pick) { VodViewModel.AddonRow(pick.encode(), pick.label, pick.addon, pick.catalog, pick.genre) }
+    var items by remember(pick) { mutableStateOf<List<VodItem>?>(null) }
+    var failed by remember(pick) { mutableStateOf(false) }
+    var done by remember(pick) { mutableStateOf(false) }
+    var loadingMore by remember(pick) { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    LaunchedEffect(pick) {
+        val page = vm.addonPageOrNull(row, 0)
+        if (page == null) failed = true else { items = page; done = page.isEmpty() || !pick.catalog.skip }
+    }
+    LaunchedEffect(items?.firstOrNull()?.id) { onFirst(items?.firstOrNull()) }
+    val list = items
+    when {
+        failed -> Text(stringResource(R.string.vod_addon_failed), fontSize = 15.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.testTag("vodAddonFailed"))
+        list == null -> Text(stringResource(R.string.live_looking), fontSize = 15.sp, color = LocalTheme.current.colors.muted)
+        list.isEmpty() -> Text(stringResource(R.string.vod_addon_empty), fontSize = 15.sp, color = LocalTheme.current.colors.muted)
+        else -> LazyVerticalGrid(GridCells.Fixed(7), verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, top = 6.dp, end = 42.dp, bottom = 20.dp),
+            modifier = Modifier.fillMaxSize().offset(x = (-8).dp).testTag("vodAddonGrid")) {
+            itemsIndexed(list, key = { _, it -> it.id }) { i, item ->
+                if (i == 0) claim()
+                Poster(item, Modifier.then(if (i == 0) Modifier.focusRequester(firstItem) else Modifier).linked(item, i < 7, links)
+                    .onPreviewKeyEvent { if (i % 7 == 0 && leftKey(it)) { openRail(); true } else false },
+                    onFocused = {
+                        vm.focused.value = item
+                        // Near the end: the next page (skip = what's here).
+                        if (!done && !loadingMore && i >= list.size - ADDON_GRID_PREFETCH) {
+                            loadingMore = true
+                            scope.launch {
+                                try {
+                                    val more = vm.addonPageOrNull(row, list.size)?.filter { m -> list.none { it.id == m.id } }
+                                    if (more.isNullOrEmpty()) done = true else items = list + more
+                                } finally { loadingMore = false }
+                            }
+                        }
+                    }, onClick = { onOpen(item) })
+            }
+        }
+    }
+}
+
+/** The grid asks for its next page when focus is this many posters (two lines) from its end. */
+private const val ADDON_GRID_PREFETCH = 14
 
 /** Play / Resume is one button whose label changes: swapping it for another once the details load drops its focus onto Favourite. */
 @Composable

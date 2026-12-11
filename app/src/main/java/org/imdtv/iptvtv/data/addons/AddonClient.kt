@@ -123,9 +123,9 @@ class AddonClient(base: OkHttpClient, cacheDir: File?, private val json: Json) {
         return addon to e.toString()
     }
 
-    /** One page of [c]: from [skip], or the titles matching [search]. */
-    suspend fun catalog(a: StremioAddon, c: StremioCatalog, skip: Int = 0, search: String? = null): List<JsonElement> =
-        (get(a.url("catalog", c.type, c.id, AddonUrls.extra("search" to search, "skip" to skip.takeIf { it > 0 }?.toString()))) as? JsonObject)
+    /** One page of [c]: from [skip], or the titles matching [search]; [genre]: only that genre (`genre=Action`). */
+    suspend fun catalog(a: StremioAddon, c: StremioCatalog, skip: Int = 0, search: String? = null, genre: String? = null): List<JsonElement> =
+        (get(a.url("catalog", c.type, c.id, AddonUrls.extra("genre" to genre, "search" to search, "skip" to skip.takeIf { it > 0 }?.toString()))) as? JsonObject)
             ?.get("metas").let { it as? JsonArray }.orEmpty()
 
     /** The details from the first of [addons] that serves meta for [type] / [id] and answers. */

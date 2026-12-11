@@ -5,4 +5,8 @@
     <string name="vod_empty_series">Inga serier än – lägg till en spellista eller ett tillägg i Inställningar</string>
     <string name="vod_search_bar_movies">Sök filmer…</string>
     <string name="vod_search_bar_shows">Sök serier…</string>
+    <string name="vod_genres">Genrer</string>
+    <string name="vod_genres_all">Genrer (alla källor)</string>
+    <string name="vod_addon_failed">Kunde inte laddas</string>
+    <string name="vod_addon_empty">Inget här</string>
 </resources>

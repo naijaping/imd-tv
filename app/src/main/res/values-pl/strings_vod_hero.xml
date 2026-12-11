@@ -5,4 +5,8 @@
     <string name="vod_empty_series">Brak seriali – dodaj playlistę lub dodatek w Ustawieniach</string>
     <string name="vod_search_bar_movies">Szukaj filmów…</string>
     <string name="vod_search_bar_shows">Szukaj seriali…</string>
+    <string name="vod_genres">Gatunki</string>
+    <string name="vod_genres_all">Gatunki (wszystkie źródła)</string>
+    <string name="vod_addon_failed">Nie udało się wczytać</string>
+    <string name="vod_addon_empty">Nic tu nie ma</string>
 </resources>

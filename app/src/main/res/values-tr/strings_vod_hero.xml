@@ -5,4 +5,8 @@
     <string name="vod_empty_series">Henüz dizi yok – Ayarlar\'dan bir liste veya eklenti ekleyin</string>
     <string name="vod_search_bar_movies">Film ara…</string>
     <string name="vod_search_bar_shows">Dizi ara…</string>
+    <string name="vod_genres">Türler</string>
+    <string name="vod_genres_all">Türler (tüm kaynaklar)</string>
+    <string name="vod_addon_failed">Yüklenemedi</string>
+    <string name="vod_addon_empty">Burada bir şey yok</string>
 </resources>

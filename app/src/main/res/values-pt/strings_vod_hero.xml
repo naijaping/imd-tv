@@ -5,4 +5,8 @@
     <string name="vod_empty_series">Ainda sem séries – adicione uma lista ou um addon nas Definições</string>
     <string name="vod_search_bar_movies">Pesquisar filmes…</string>
     <string name="vod_search_bar_shows">Pesquisar séries…</string>
+    <string name="vod_genres">Géneros</string>
+    <string name="vod_genres_all">Géneros (todas as fontes)</string>
+    <string name="vod_addon_failed">Não foi possível carregar</string>
+    <string name="vod_addon_empty">Nada aqui</string>
 </resources>

@@ -5,4 +5,8 @@
     <string name="vod_empty_series">Δεν υπάρχουν ακόμη σειρές – προσθέστε λίστα ή πρόσθετο στις Ρυθμίσεις</string>
     <string name="vod_search_bar_movies">Αναζήτηση ταινιών…</string>
     <string name="vod_search_bar_shows">Αναζήτηση σειρών…</string>
+    <string name="vod_genres">Είδη</string>
+    <string name="vod_genres_all">Είδη (όλες οι πηγές)</string>
+    <string name="vod_addon_failed">Δεν φορτώθηκε</string>
+    <string name="vod_addon_empty">Δεν υπάρχει τίποτα εδώ</string>
 </resources>

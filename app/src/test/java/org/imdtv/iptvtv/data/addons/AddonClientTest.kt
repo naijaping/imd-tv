@@ -113,6 +113,15 @@ class AddonClientTest {
         assertEquals(listOf("/cine/catalog/movie/top.json", "/cine/catalog/movie/top/skip=50.json", "/cine/catalog/movie/top/search=the%20matrix.json"), asked)
     }
 
+    @Test fun genrePagesAskTheCatalogByGenre() = runBlocking {
+        val (cine, _) = client.manifest(url("/cine/manifest.json"))
+        val top = cine.allCatalogs.first { it.type == "movie" && it.id == "top" }
+        client.catalog(cine, top, genre = "Science Fiction")
+        client.catalog(cine, top, skip = 100, genre = "Science Fiction")
+        val asked = synchronized(paths) { paths.filter { it.startsWith("/cine/catalog") } }
+        assertEquals(listOf("/cine/catalog/movie/top/genre=Science%20Fiction.json", "/cine/catalog/movie/top/genre=Science%20Fiction&skip=100.json"), asked)
+    }
+
     @Test fun metaFallsThroughToAnAddonThatServesIt() = runBlocking {
         val (cine, _) = client.manifest(url("/cine/manifest.json"))
         val noMeta = addon("fast")

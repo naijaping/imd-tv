@@ -5,4 +5,8 @@
     <string name="vod_empty_series">No shows yet – add a playlist or addon in Settings</string>
     <string name="vod_search_bar_movies">Search Movies…</string>
     <string name="vod_search_bar_shows">Search Shows…</string>
+    <string name="vod_genres">Genres</string>
+    <string name="vod_genres_all">Genres (all sources)</string>
+    <string name="vod_addon_failed">Couldn\'t load</string>
+    <string name="vod_addon_empty">Nothing here</string>
 </resources>

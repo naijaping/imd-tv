@@ -5,4 +5,8 @@
     <string name="vod_empty_series">Ende pa seriale – shto një listë ose shtojcë te Cilësimet</string>
     <string name="vod_search_bar_movies">Kërko filma…</string>
     <string name="vod_search_bar_shows">Kërko seriale…</string>
+    <string name="vod_genres">Zhanret</string>
+    <string name="vod_genres_all">Zhanret (të gjitha burimet)</string>
+    <string name="vod_addon_failed">Nuk u ngarkua</string>
+    <string name="vod_addon_empty">Asgjë këtu</string>
 </resources>

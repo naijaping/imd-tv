@@ -5,4 +5,8 @@
     <string name="vod_empty_series">Nog geen series – voeg een playlist of add-on toe in Instellingen</string>
     <string name="vod_search_bar_movies">Films zoeken…</string>
     <string name="vod_search_bar_shows">Series zoeken…</string>
+    <string name="vod_genres">Genres</string>
+    <string name="vod_genres_all">Genres (alle bronnen)</string>
+    <string name="vod_addon_failed">Kon niet laden</string>
+    <string name="vod_addon_empty">Niets hier</string>
 </resources>

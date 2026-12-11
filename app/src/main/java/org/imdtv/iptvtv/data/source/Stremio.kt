@@ -172,7 +172,9 @@ data class AddonCard(val id: String, val name: String, val poster: String?, val 
  * (a row can show it); [search]: it takes `search=`; [skip]: it pages with `skip=`.
  */
 data class StremioCatalog(val key: String, val type: String, val id: String, val name: String, val kind: Kind?,
-                          val search: Boolean = false, val skip: Boolean = false, val browse: Boolean = true)
+                          val search: Boolean = false, val skip: Boolean = false, val browse: Boolean = true,
+                          /** The genres it filters by (its `genre` extra's options); [needsGenre]: it only lists with one. */
+                          val genres: List<String> = emptyList(), val needsGenre: Boolean = false)
 
 /** One add-on: where it lives, what it lists and whether it answers streams / details for a type and id. */
 data class StremioAddon(
@@ -226,9 +228,13 @@ data class StremioAddon(
                 val extras = c.arr("extra").mapNotNull { e -> e.str("name")?.let { it to ((e as JsonObject)["isRequired"]?.jsonPrimitive?.booleanOrNull == true || e.str("isRequired") == "true") } } +
                     c.strings("extraSupported").map { it to false } + c.strings("extraRequired").map { it to true }
                 val required = extras.filter { it.second }.map { it.first }.toSet()
+                // The genre extra's options: the categories panel filters by them (`genre=` in the catalog's address).
+                val genres = c.arr("extra").firstOrNull { it.str("name") == "genre" }?.strings("options").orEmpty()
+                    .filter { it.isNotBlank() }.distinctBy { it.lowercase() }
                 StremioCatalog("$id/$type/$cid", type, cid, c.str("name") ?: cid, kind,
                     search = extras.any { it.first == "search" } && required.all { it == "search" },
-                    skip = extras.any { it.first == "skip" }, browse = required.isEmpty())
+                    skip = extras.any { it.first == "skip" }, browse = required.isEmpty(),
+                    genres = genres, needsGenre = genres.isNotEmpty() && required == setOf("genre"))
             }
             val hints = (m as? JsonObject)?.get("behaviorHints") as? JsonObject
             fun hint(k: String) = hints?.get(k)?.let { it as? JsonPrimitive }?.booleanOrNull == true

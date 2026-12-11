@@ -5,4 +5,8 @@
     <string name="vod_empty_series">Ancora nessuna serie – aggiungi una playlist o un addon in Impostazioni</string>
     <string name="vod_search_bar_movies">Cerca film…</string>
     <string name="vod_search_bar_shows">Cerca serie…</string>
+    <string name="vod_genres">Generi</string>
+    <string name="vod_genres_all">Generi (tutte le fonti)</string>
+    <string name="vod_addon_failed">Impossibile caricare</string>
+    <string name="vod_addon_empty">Non c\'è niente qui</string>
 </resources>
