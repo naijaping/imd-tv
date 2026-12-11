@@ -3,4 +3,6 @@
 <resources>
     <string name="vod_empty_movies">Ainda sem filmes – adicione uma lista ou um addon nas Definições</string>
     <string name="vod_empty_series">Ainda sem séries – adicione uma lista ou um addon nas Definições</string>
+    <string name="vod_search_bar_movies">Pesquisar filmes…</string>
+    <string name="vod_search_bar_shows">Pesquisar séries…</string>
 </resources>

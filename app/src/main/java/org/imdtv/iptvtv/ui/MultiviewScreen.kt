@@ -255,8 +255,12 @@ private fun MultiviewPicker(live: LiveViewModel, current: List<ChannelEntity>, m
     LazyColumn(Modifier.fillMaxHeight().width(320.dp).padding(vertical = 20.dp).padding(end = 20.dp).clip(RoundedCornerShape(18.dp))
         .background(Brush.linearGradient(colors.bg)).padding(18.dp).testTag("multiviewPicker"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "head") { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.mv_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-            Text(stringResource(R.string.mv_subtitle, max), fontSize = 13.sp, color = Color(0xCCFFFFFF))
+            // One line at the panel's width (a longer translation ends in "…"); the subtitle a step smaller, close under it.
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.mv_title), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("multiviewTitle"))
+                Text(stringResource(R.string.mv_subtitle, max), fontSize = 12.sp, color = Color(0xCCFFFFFF), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             // Why fewer than four: the provider's streams, or this box.
             limit?.let { l ->
                 val why = when {

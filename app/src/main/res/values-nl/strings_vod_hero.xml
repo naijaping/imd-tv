@@ -3,4 +3,6 @@
 <resources>
     <string name="vod_empty_movies">Nog geen films – voeg een playlist of add-on toe in Instellingen</string>
     <string name="vod_empty_series">Nog geen series – voeg een playlist of add-on toe in Instellingen</string>
+    <string name="vod_search_bar_movies">Films zoeken…</string>
+    <string name="vod_search_bar_shows">Series zoeken…</string>
 </resources>

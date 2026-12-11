@@ -3,4 +3,6 @@
 <resources>
     <string name="vod_empty_movies">Încă nu sunt filme – adaugă o listă sau un addon în Setări</string>
     <string name="vod_empty_series">Încă nu sunt seriale – adaugă o listă sau un addon în Setări</string>
+    <string name="vod_search_bar_movies">Caută filme…</string>
+    <string name="vod_search_bar_shows">Caută seriale…</string>
 </resources>

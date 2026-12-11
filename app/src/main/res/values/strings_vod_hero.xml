@@ -3,4 +3,6 @@
 <resources>
     <string name="vod_empty_movies">No movies yet – add a playlist or addon in Settings</string>
     <string name="vod_empty_series">No shows yet – add a playlist or addon in Settings</string>
+    <string name="vod_search_bar_movies">Search Movies…</string>
+    <string name="vod_search_bar_shows">Search Shows…</string>
 </resources>

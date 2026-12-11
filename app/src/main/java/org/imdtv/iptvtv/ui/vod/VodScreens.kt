@@ -50,6 +50,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.focus.focusProperties
@@ -169,7 +171,14 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, settings: org.i
     val searchFocus = remember { FocusRequester() }
     /** Down from the category tag: the hero's title, else the first poster. */
     val heroReq = remember { FocusRequester() }
-    val links = RowLinks(heroItem?.id, heroReq, tagFocus)
+    // Up from the first row: back to whichever of the two on the category row was focused last.
+    var searchLast by remember { mutableStateOf(false) }
+    val links = RowLinks(heroItem?.id, heroReq, if (searchLast) searchFocus else tagFocus)
+    /** Down from the category row: the hero's title, else the first poster. */
+    val downToRows: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = { k ->
+        if (k.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || k.key != androidx.compose.ui.input.key.Key.DirectionDown) false
+        else { if (runCatching { heroReq.requestFocus() }.isFailure) runCatching { firstItem.requestFocus() }; true }
+    }
     val container = (androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container
 
     Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
@@ -178,14 +187,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, settings: org.i
         org.imdtv.iptvtv.ui.HeroMediaWindow(art, settings.logoOrder, container.playerManager, video = false, modifier = Modifier.align(Alignment.TopEnd))
         // Home's and the TV guide's top bar: branding logo, the menu, the time on its own at the right.
         org.imdtv.iptvtv.ui.live.AppTopBar(settings, nav, pingMs)
-        // In-category search sits just above the title (search spec); it searches what the rows/grid show.
         LaunchedEffect(kind) { vm.warmSearch(); vm.refreshResume() }
-        org.imdtv.iptvtv.ui.search.SearchBar(query, { vm.query.value = it },
-            stringResource(R.string.vod_search_in, gridCat?.name ?: stringResource(if (kind == Kind.MOVIE) R.string.vod_all_movies else R.string.vod_all_series)),
-            Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 62.dp).width(410.dp).focusRequester(searchFocus)
-                .focusProperties { down = tagFocus },
-            // Right opens the category rail (#44): nothing to the bar's right takes focus, so Right went nowhere.
-            onSide = { if (it > 0) railOpen = true else focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Left) })
         val heroModifier = Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = HERO_TEXT_TOP).width(500.dp).heightIn(max = TAG_TOP - HERO_TEXT_TOP - 6.dp)
         when {
             found?.isEmpty() == true -> Text(stringResource(if (addonSearching) R.string.vod_searching_addons else R.string.vod_no_matches), fontSize = 20.sp, color = Color.White,
@@ -198,17 +200,22 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, settings: org.i
         }
         // Category ◀ All Movies: above the first row, on the start line. OK (or Left from a row's first poster) opens the categories.
         Row(Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = TAG_TOP), verticalAlignment = Alignment.CenterVertically) {
-            FocusBox(onClick = { railOpen = true }, modifier = Modifier.focusRequester(tagFocus).focusProperties { up = searchFocus }
-                .onPreviewKeyEvent { k ->
-                    if (k.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || k.key != androidx.compose.ui.input.key.Key.DirectionDown) return@onPreviewKeyEvent false
-                    if (runCatching { heroReq.requestFocus() }.isFailure) runCatching { firstItem.requestFocus() }
-                    true
-                }.onTouchTap { railOpen = true }.testTag("vodCategoryTag")) { f -> Row(verticalAlignment = Alignment.CenterVertically) {
+            FocusBox(onClick = { railOpen = true }, onFocused = { searchLast = false }, modifier = Modifier.focusRequester(tagFocus)
+                .onPreviewKeyEvent(downToRows).onTouchTap { railOpen = true }.testTag("vodCategoryTag")) { f -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.vod_category), fontSize = 11.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(end = 4.dp))
                 Text(stringResource(R.string.vod_category_pill, gridCat?.name ?: stringResource(if (kind == Kind.MOVIE) R.string.vod_all_movies else R.string.vod_all_series)), fontSize = 11.sp,
                     color = if (f) Color.Black else Color.White, fontWeight = FontWeight.Medium,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (f) Color.White else Color(0x1AFFFFFF)).padding(horizontal = 8.dp, vertical = 3.dp))
             } }
+            // The in-category search, beside the tag in its style; it searches what the rows/grid show. Left goes back to the
+            // tag, Right opens the categories (nothing else is to its right), Down to the rows, OK types.
+            org.imdtv.iptvtv.ui.search.SearchBar(query, { vm.query.value = it },
+                gridCat?.name?.let { stringResource(R.string.vod_search_in, it) } ?: stringResource(if (kind == Kind.MOVIE) R.string.vod_search_bar_movies else R.string.vod_search_bar_shows),
+                Modifier.padding(start = 20.dp).widthIn(min = 170.dp, max = 420.dp)
+                    .onFocusChanged { if (it.hasFocus) searchLast = true }.onPreviewKeyEvent(downToRows).testTag("vodSearch"),
+                background = Color(0x1AFFFFFF), corner = 10.dp, textSp = 11f,
+                padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 3.dp), fieldFocus = searchFocus,
+                onSide = { if (it > 0) railOpen = true else focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Left) })
             if (updating) {
                 org.imdtv.iptvtv.ui.Spinner(size = 14.dp, modifier = Modifier.padding(start = 12.dp))
                 Text(stringResource(if (kind == Kind.MOVIE) R.string.vod_updating_movies else R.string.vod_updating_series), fontSize = 11.sp, color = Color.White,
@@ -307,7 +314,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, settings: org.i
 private const val PLACEHOLDERS = 6
 
 /** Top of the hero's text, the category tag and the rows (960×540 dp: the same at 720p and 1080p). */
-private val HERO_TEXT_TOP = 102.dp
+private val HERO_TEXT_TOP = 70.dp
 private val TAG_TOP = 232.dp
 private val ROWS_TOP = 260.dp
 /** The hero waits this long on a title before changing (a fast scroll loads nothing). */
@@ -321,7 +328,10 @@ private class RowLinks(val heroId: Long?, val heroReq: FocusRequester, val tag: 
 /** [item] is the hero's title: Down from the category tag lands on it. [first] row: Up goes to the category tag. */
 private fun Modifier.linked(item: VodItem?, first: Boolean, links: RowLinks?): Modifier = if (links == null) this else this
     .then(if (item != null && item.id == links.heroId) Modifier.focusRequester(links.heroReq) else Modifier)
-    .then(if (first) Modifier.focusProperties { up = links.tag } else Modifier)
+    // Up asks for it outright: a focusProperties redirect to the search bar's text field didn't move focus.
+    .then(if (first) Modifier.onPreviewKeyEvent { k ->
+        if (k.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && k.key == androidx.compose.ui.input.key.Key.DirectionUp) runCatching { links.tag.requestFocus() }.isSuccess else false
+    } else Modifier)
 
 /** The hero's text for a title: title, plot (2 lines), year · runtime or seasons · rating · genres, the picture's size as a badge. */
 @Composable

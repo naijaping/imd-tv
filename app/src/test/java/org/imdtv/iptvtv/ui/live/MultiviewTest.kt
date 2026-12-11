@@ -143,6 +143,9 @@ class MultiviewTest {
         press(Key.DirectionRight); press(Key.DirectionCenter) // Add a channel
         waitFor(15_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("multiviewPicker")).fetchSemanticsNodes().isNotEmpty() }
         settle(); shotIf("multiview-picker")
+        // The title on one line.
+        val title = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("multiviewTitle")).fetchSemanticsNodes().first()
+        assertTrue(with(rule.density) { title.size.height.toDp().value } < 30f)
         // Here the box reports no hardware decoders, so Multiview allows 2 (MultiviewLimits): the cap is what's checked.
         val max = org.imdtv.iptvtv.ui.MultiviewLimits.of(rule.activity, null).max
         assertEquals(2, max)

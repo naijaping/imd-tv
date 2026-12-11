@@ -142,8 +142,25 @@ class VodTopBarTest {
         press(Key.DirectionUp); waitFor(5_000) { focused().contains("vodCategoryTag") }
         // Focus off the rows: the hero still shows the title.
         assertTrue(runCatching { bounds("vodHeroTitle") }.isSuccess)
-        press(Key.DirectionUp); waitFor(5_000) { !focused().contains("vodCategoryTag") && !focused().contains("Film") }
-        press(Key.DirectionDown); waitFor(5_000) { focused().contains("vodCategoryTag") }
+        // The search bar sits on the category row, right of the tag, in its style; the hero's text above both.
+        assertEquals(bounds("vodCategoryTag").top.value, bounds("vodSearch").top.value, 3f)
+        assertTrue(bounds("vodSearch").left > bounds("vodCategoryTag").right)
+        assertTrue(bounds("vodHeroTitle").bottom < bounds("vodCategoryTag").top)
+        assertTrue(has(rule.activity.getString(org.imdtv.iptvtv.R.string.vod_search_bar_movies)))
+        /** Focus is in the search bar's text field (the field itself, under the bar's tag). */
+        fun inSearch() = rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Focused, true)).fetchSemanticsNodes()
+            .any { it.config.contains(SemanticsProperties.EditableText) }
+        // Right → the search bar, Left → the tag; Down → the rows; Up from the first row → whichever was focused last.
+        press(Key.DirectionRight); waitFor(5_000) { inSearch() }
+        press(Key.DirectionDown); waitFor(5_000) { focused() == first }
+        // (Film 2 is also in the second row, where Down's hero card may be: Up again from there.)
+        press(Key.DirectionUp); waitFor(5_000) { inSearch() || focused() == first }
+        if (!inSearch()) { press(Key.DirectionUp); waitFor(5_000) { inSearch() } }
+        press(Key.DirectionLeft); waitFor(5_000) { focused().contains("vodCategoryTag") }
+        press(Key.DirectionUp); waitFor(5_000) { focused().contains("menu_") }
+        press(Key.DirectionDown); waitFor(5_000) { focused().contains("vodCategoryTag") || inSearch() }
+        if (inSearch()) press(Key.DirectionLeft)
+        waitFor(5_000) { focused().contains("vodCategoryTag") }
         press(Key.DirectionDown); waitFor(5_000) { focused() == first }
         // Along the row the hero follows the focused poster (this row's six fit the screen: no scroll to check here).
         press(Key.DirectionRight, 3)

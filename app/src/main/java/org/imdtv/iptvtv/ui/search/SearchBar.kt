@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
@@ -47,7 +48,12 @@ import org.imdtv.iptvtv.R
 fun SearchBar(query: String, onQuery: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier,
               color: Color = Color.White, background: Color = Color(0x26FFFFFF),
               /** Left (-1) / Right (1) while not typing, instead of moving focus (Xcube: switch blade). */
-              onSide: ((Int) -> Unit)? = null) {
+              onSide: ((Int) -> Unit)? = null,
+              /** Corner radius, text size and padding (Movies/Shows: the category tag's pill). */
+              corner: androidx.compose.ui.unit.Dp = 14.dp, textSp: Float = 13f,
+              padding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 5.dp),
+              /** On the text field itself (a focus redirect, e.g. Up from a row, needs the focusable). */
+              fieldFocus: androidx.compose.ui.focus.FocusRequester? = null) {
     var editing by remember { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -55,20 +61,20 @@ fun SearchBar(query: String, onQuery: (String) -> Unit, placeholder: String, mod
     val interaction = remember { MutableInteractionSource() }
     OpenOnTap(interaction) { if (!editing) { editing = true; keyboard?.show() } }
     Row(
-        modifier.background(background, RoundedCornerShape(14.dp))
-            .border(2.dp, if (focused) color else Color.Transparent, RoundedCornerShape(14.dp))
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+        modifier.background(background, RoundedCornerShape(corner))
+            .border(if (corner < 14.dp) 1.5.dp else 2.dp, if (focused) color else Color.Transparent, RoundedCornerShape(corner))
+            .padding(padding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.ic_tab_search), null, tint = color, modifier = Modifier.size(14.dp))
-        Box(Modifier.padding(start = 8.dp)) {
-            if (query.isEmpty()) Text(placeholder, fontSize = 13.sp, color = color.copy(alpha = .7f), maxLines = 1)
+        Icon(painterResource(R.drawable.ic_tab_search), null, tint = color, modifier = Modifier.size((textSp + 1).dp))
+        Box(Modifier.padding(start = (textSp * .6f).dp)) {
+            if (query.isEmpty()) Text(placeholder, fontSize = textSp.sp, color = color.copy(alpha = .7f), maxLines = 1)
             BasicTextField(
                 query, onQuery, singleLine = true, readOnly = !editing, interactionSource = interaction,
-                textStyle = androidx.tv.material3.LocalTextStyle.current.merge(TextStyle(color = color, fontSize = 13.sp)), cursorBrush = SolidColor(color),
+                textStyle = androidx.tv.material3.LocalTextStyle.current.merge(TextStyle(color = color, fontSize = textSp.sp)), cursorBrush = SolidColor(color),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); focus.moveFocus(FocusDirection.Down) }),
-                modifier = Modifier.onFocusChanged {
+                modifier = (if (fieldFocus != null) Modifier.focusRequester(fieldFocus) else Modifier).onFocusChanged {
                     // The first report is "not focused" (on first layout); only a real loss ends typing.
                     if (focused && !it.isFocused) editing = false
                     focused = it.isFocused
