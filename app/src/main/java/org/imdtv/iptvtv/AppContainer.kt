@@ -130,7 +130,7 @@ class AppContainer(context: Context) {
     }
 
     val backup: org.imdtv.iptvtv.data.backup.BackupRepository by lazy {
-        org.imdtv.iptvtv.data.backup.BackupRepository(db, settings, providerRepository)
+        org.imdtv.iptvtv.data.backup.BackupRepository(db, settings, providerRepository, addons, addonFavourites)
     }
 
     val sync: org.imdtv.iptvtv.data.sync.SyncManager by lazy {

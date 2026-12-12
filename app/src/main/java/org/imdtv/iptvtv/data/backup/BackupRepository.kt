@@ -36,12 +36,51 @@ class BackupRepository(
     private val db: AppDatabase,
     private val settings: SettingsRepository,
     private val providers: ProviderRepository,
+    private val addons: org.imdtv.iptvtv.data.addons.AddonRepository? = null,
+    private val addonFavourites: org.imdtv.iptvtv.data.addons.AddonFavourites? = null,
 ) {
-    suspend fun create(): Backup = Backup(
+    /** [addonPassphrase]: the add-on list goes in sealed with it; null = without the list (favourites and progress still go). */
+    suspend fun create(addonPassphrase: String? = null): Backup = Backup(
         // shortcut: media servers (Plex, Jellyfin) aren't in file backups (a backup holds no logins, they have no form to ask for one); add them again after a restore.
         playlists = db.providerDao().all().filter { !it.type.mediaServer }.map { export(it) },
         settings = BSettings.of(settings.settings.first()),
+        addons = addonSection(sealWith = addonPassphrase, plain = false),
     )
+
+    private val addonListSer = kotlinx.serialization.builtins.ListSerializer(org.imdtv.iptvtv.data.addons.InstalledAddon.serializer())
+    private val addonJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    /** The add-ons part: the list sealed ([sealWith]) or [plain] (sync only), favourites, and add-on titles' progress. */
+    private suspend fun addonSection(sealWith: String?, plain: Boolean): BAddons? {
+        val list = addons?.installed().orEmpty()
+        val favs = addonFavourites?.list().orEmpty()
+        val progress = db.progressDao().all(ADDONS).map { BAddonProgress(it.kind.name, it.itemId, it.positionMs, it.durationMs, it.updatedAt, it.completed, it.episode, it.title, it.poster, it.label, it.remoteId) }
+        if (list.isEmpty() && favs.isEmpty() && progress.isEmpty()) return null
+        return BAddons(
+            sealed = if (!plain && sealWith != null && list.isNotEmpty()) AddonSeal.seal(addonJson.encodeToString(addonListSer, list), sealWith) else null,
+            plain = if (plain) list else null, favourites = favs, progress = progress)
+    }
+
+    /** The add-on list in [b], opened with [passphrase]; null for a wrong one. */
+    fun openAddons(b: BAddons, passphrase: String): List<org.imdtv.iptvtv.data.addons.InstalledAddon>? =
+        b.sealed?.let { AddonSeal.open(it, passphrase) }?.let { runCatching { addonJson.decodeFromString(addonListSer, it) }.getOrNull() }
+
+    /**
+     * Puts [b] back: the add-on [list] (opened from the file, or a sync's), favourites and progress. A restore adds to what's
+     * here ([mirror] false); a sync follower takes the master's exactly (list and favourites), progress newest kept.
+     */
+    suspend fun applyAddons(b: BAddons, list: List<org.imdtv.iptvtv.data.addons.InstalledAddon>?, mirror: Boolean) {
+        if (list != null) { if (mirror) addons?.replaceAll(list) else addons?.merge(list) }
+        if (mirror) addonFavourites?.replaceAll(b.favourites) else addonFavourites?.merge(b.favourites)
+        val here = db.progressDao().all(ADDONS).associateBy { Triple(it.kind, it.itemId, it.episode) }
+        for (p in b.progress) {
+            val kind = org.imdtv.iptvtv.data.model.Kind.entries.find { it.name == p.kind } ?: continue
+            val old = here[Triple(kind, p.itemId, p.episode)]
+            if (old != null && old.updatedAt >= p.updatedAt) continue // this box's mark is newer
+            db.progressDao().upsert(org.imdtv.iptvtv.data.db.ProgressEntity(ADDONS, kind, p.itemId, p.positionMs, p.durationMs, p.updatedAt, p.completed,
+                p.episode, p.title, p.poster, p.label, p.remoteId))
+        }
+    }
 
     private suspend fun export(p: ProviderEntity): BPlaylist {
         val own = providers.ownEpgUrls(p)
@@ -143,7 +182,8 @@ class BackupRepository(
         val all = db.providerDao().all()
         val active = providers.activeProviderId.first()
         return org.imdtv.iptvtv.data.sync.SyncSnapshot(
-            Backup(playlists = all.map { export(it) }, settings = BSettings.of(settings.settings.first())),
+            // The add-on list goes as it is: the snapshot is only ever sent encrypted, as the logins with it.
+            Backup(playlists = all.map { export(it) }, settings = BSettings.of(settings.settings.first()), addons = addonSection(sealWith = null, plain = true)),
             all.map { p ->
                 if (p.type == ProviderType.M3U) m3uLogin(p.url)?.let { org.imdtv.iptvtv.data.sync.SLogin(it.username, it.password) }
                 else p.username?.let { org.imdtv.iptvtv.data.sync.SLogin(it, p.password.orEmpty(), p.dvrKey.ifBlank { null }) }
@@ -178,6 +218,8 @@ class BackupRepository(
         if (wasActive !in keep) s.active?.let(ids::get)?.let { providers.setActive(it) }
         db.providerDao().ids().filter { it !in keep }.forEach { providers.remove(it) }
         restoreSettings(s.backup.settings)
+        // The master's add-ons (an older master sends none: this box's stay as they are).
+        s.backup.addons?.let { applyAddons(it, it.plain, mirror = true) }
         return MirrorResult(keep.filter { it !in before }, failed, guideInputs() != guideBefore)
     }
 
@@ -332,3 +374,6 @@ class BackupRepository(
         db.providerDao().ids().forEach { org.imdtv.iptvtv.data.repo.ChannelMerge.applyAuto(db, it, opts) }
     }
 }
+
+/** Add-on titles' progress rows are kept under this provider id (no playlist). */
+private val ADDONS get() = org.imdtv.iptvtv.ui.vod.VodViewModel.ADDONS_PROVIDER

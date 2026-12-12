@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Nada aqui</string>
     <string name="set_b_addon_favourites">Favoritos para títulos de addons</string>
     <string name="set_b_addon_favourites_expl">Favorito e Marcar como visto também em títulos de addons (Stremio, Nuvio). Os favoritos aparecem na fila Favoritos</string>
+    <string name="set_b_addon_pass_expl">Os endereços dos addons podem ter um token pessoal, por isso a cópia guarda-os bloqueados com uma frase-passe. Vai precisar dela para os restaurar.</string>
+    <string name="set_b_addon_pass">Frase-passe dos addons</string>
+    <string name="set_b_addon_pass_min">Pelo menos %1$d caracteres</string>
+    <string name="set_b_addon_save_with">Guardar cópia</string>
+    <string name="set_b_addon_save_with_expl">Com os seus addons, bloqueados com esta frase-passe</string>
+    <string name="set_b_addon_save_without">Guardar sem a lista de addons</string>
+    <string name="set_b_addon_save_without_expl">Listas, definições, favoritos e vistos dos addons; os addons volta a adicioná-los</string>
+    <string name="set_b_addon_unlock_title">Os seus addons</string>
+    <string name="set_b_addon_unlock_expl">A frase-passe definida na cópia</string>
+    <string name="set_b_addon_wrong_pass">Frase-passe errada. Tente de novo ou restaure sem a lista de addons.</string>
+    <string name="set_b_addon_unlock">Desbloquear addons</string>
+    <string name="set_b_addon_unlock_go">Verificar a frase-passe</string>
+    <string name="set_b_addon_restore_without">Restaurar sem a lista de addons</string>
+    <string name="set_b_addon_restore_without_expl">Os favoritos e vistos voltam na mesma</string>
+    <string name="set_b_addon_will_restore">Addons: voltam %1$d, com favoritos e vistos</string>
+    <string name="set_b_addon_list_left_out">Addons: a lista fica de fora; favoritos e vistos voltam</string>
+    <string name="set_b_addon_marks_only">Addons: voltam favoritos e vistos (esta cópia não tem lista de addons)</string>
 </resources>

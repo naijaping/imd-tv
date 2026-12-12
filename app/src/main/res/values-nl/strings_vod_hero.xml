@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Niets hier</string>
     <string name="set_b_addon_favourites">Favorieten voor add-on-titels</string>
     <string name="set_b_addon_favourites_expl">Favoriet en Markeren als gezien ook voor titels uit add-ons (Stremio, Nuvio). Hun favorieten staan in de rij Favorieten</string>
+    <string name="set_b_addon_pass_expl">Add-on-adressen kunnen een persoonlijk token bevatten, dus de back-up vergrendelt ze met een wachtwoordzin. Die heb je nodig om ze terug te zetten.</string>
+    <string name="set_b_addon_pass">Wachtwoordzin voor add-ons</string>
+    <string name="set_b_addon_pass_min">Minstens %1$d tekens</string>
+    <string name="set_b_addon_save_with">Back-up opslaan</string>
+    <string name="set_b_addon_save_with_expl">Met je add-ons, vergrendeld met deze wachtwoordzin</string>
+    <string name="set_b_addon_save_without">Opslaan zonder add-onlijst</string>
+    <string name="set_b_addon_save_without_expl">Playlists, instellingen, add-onfavorieten en gezien-markeringen; de add-ons voeg je zelf weer toe</string>
+    <string name="set_b_addon_unlock_title">Je add-ons</string>
+    <string name="set_b_addon_unlock_expl">De wachtwoordzin die je bij de back-up koos</string>
+    <string name="set_b_addon_wrong_pass">Verkeerde wachtwoordzin. Probeer opnieuw of zet terug zonder add-onlijst.</string>
+    <string name="set_b_addon_unlock">Add-ons ontgrendelen</string>
+    <string name="set_b_addon_unlock_go">Wachtwoordzin controleren</string>
+    <string name="set_b_addon_restore_without">Terugzetten zonder add-onlijst</string>
+    <string name="set_b_addon_restore_without_expl">Favorieten en gezien-markeringen komen toch terug</string>
+    <string name="set_b_addon_will_restore">Add-ons: %1$d komen terug, met favorieten en gezien-markeringen</string>
+    <string name="set_b_addon_list_left_out">Add-ons: de lijst blijft weg; favorieten en gezien-markeringen komen terug</string>
+    <string name="set_b_addon_marks_only">Add-ons: favorieten en gezien-markeringen komen terug (deze back-up heeft geen add-onlijst)</string>
 </resources>

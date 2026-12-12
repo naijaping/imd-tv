@@ -511,11 +511,20 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     val pendingRestore = MutableStateFlow<Backup?>(null)
     val restoreRunning = MutableStateFlow(false)
 
-    fun backUpNow() {
+    /** There are add-ons to back up (Backup now asks for their passphrase first). */
+    val hasAddons: StateFlow<Boolean> = c.addons.entries.map { it.isNotEmpty() }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    /** The opened backup's add-on list, once unlocked with its passphrase. */
+    val restoreAddons = MutableStateFlow<List<org.imdtv.iptvtv.data.addons.InstalledAddon>?>(null)
+    /** Opens [b]'s add-on list with [passphrase]; false = wrong passphrase. */
+    suspend fun unlockAddons(b: org.imdtv.iptvtv.data.backup.BAddons, passphrase: String): Boolean =
+        kotlinx.coroutines.withContext(Dispatchers.Default) { c.backup.openAddons(b, passphrase) }?.also { restoreAddons.value = it } != null
+
+    /** [addonPassphrase]: the add-on list is saved sealed with it; null = without the list. */
+    fun backUpNow(addonPassphrase: String? = null) {
         if (restoreRunning.value) return
         backupStatus.value = str(R.string.set_b_saving)
         viewModelScope.launch {
-            backupStatus.value = try { writeBackup(getApplication(), kotlinx.coroutines.withContext(Dispatchers.Default) { encodeBackup(c.backup.create()) }, settings.value.backupFolder) }
+            backupStatus.value = try { writeBackup(getApplication(), kotlinx.coroutines.withContext(Dispatchers.Default) { encodeBackup(c.backup.create(addonPassphrase)) }, settings.value.backupFolder) }
             catch (e: Exception) { str(R.string.set_b_backup_save_failed, e.message ?: e::class.simpleName ?: "") }
         }
     }
@@ -530,6 +539,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 val text = readBackup(getApplication(), f.uri)
                 val backup = kotlinx.coroutines.withContext(Dispatchers.Default) { decodeBackup(text) }
                 restoreLogins.clear()
+                restoreAddons.value = null
                 pendingRestore.value = backup
                 backupStatus.value = null
             } catch (e: BackupException) {
@@ -554,7 +564,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     /** Typed so far, by playlist index: kept when a restore fails or is cancelled, so it isn't typed again. Memory only. */
     val restoreLogins = androidx.compose.runtime.mutableStateMapOf<Int, Pair<String, String>>()
 
-    fun cancelRestore() { if (!restoreRunning.value) { pendingRestore.value = null; restoreLogins.clear() } }
+    fun cancelRestore() { if (!restoreRunning.value) { pendingRestore.value = null; restoreLogins.clear(); restoreAddons.value = null } }
 
     /** [logins] by playlist index; a playlist that needs a login and has none here was skipped by the user. */
     fun restore(b: Backup, logins: Map<Int, Pair<String, String>>) {
@@ -565,6 +575,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             val r = c.backup.restore(b, logins, ::hasSavedLogin, ::restoreMessage, onPlaylist = { backupStatus.value = str(R.string.set_b_restoring, it.name) },
                 onProgress = { pl, step -> backupStatus.value = str(R.string.set_b_playlist_progress, pl.name, step) }, after = { c.epgMatcher.rematch(it) },
                 xcLogin = { pl, l -> if (pl.type == org.imdtv.iptvtv.data.db.ProviderType.DISPATCHARR.name) c.dispatcharr.xcLogin(pl.url, l.first, l.second).let { it.username to it.password } else l })
+            // Add-ons: the list if it was unlocked, their favourites and progress either way.
+            b.addons?.let { c.backup.applyAddons(it, restoreAddons.value, mirror = false) }
             EpgRefreshWorker.runNow(getApplication(), org.imdtv.iptvtv.work.GuideUpdateReason.RESTORE)
             backupStatus.value = if (r.failed.isEmpty()) str(R.string.set_b_restored, r.applied, r.skipped)
                 else str(R.string.set_b_restored_failed, r.applied, r.skipped, r.failed.joinToString())

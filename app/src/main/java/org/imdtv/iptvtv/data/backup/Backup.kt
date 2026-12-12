@@ -26,7 +26,26 @@ class BackupException(message: String, @androidx.annotation.StringRes val resId:
 
 /** Backup file (spec §7). Never holds a username or password; enums are stored by name so unknown ones read as defaults. */
 @Serializable
-data class Backup(val version: Int = BACKUP_VERSION, val playlists: List<BPlaylist>, val settings: BSettings)
+data class Backup(val version: Int = BACKUP_VERSION, val playlists: List<BPlaylist>, val settings: BSettings,
+                  /** Add-ons (older backups: none). */ val addons: BAddons? = null)
+
+/**
+ * The add-ons: the installed list (addresses may hold tokens) sealed with the user's passphrase in a file ([sealed],
+ * AddonSeal), or [plain] in a sync snapshot (itself encrypted; never written to a file); their favourites and their
+ * titles' watched / progress marks as they are (no secrets).
+ */
+@Serializable
+data class BAddons(
+    val sealed: String? = null,
+    val plain: List<org.imdtv.iptvtv.data.addons.InstalledAddon>? = null,
+    val favourites: List<org.imdtv.iptvtv.data.addons.AddonFavourite> = emptyList(),
+    val progress: List<BAddonProgress> = emptyList(),
+)
+
+/** An add-on title's progress row (Continue watching, Watched). */
+@Serializable
+data class BAddonProgress(val kind: String, val itemId: Long, val positionMs: Long, val durationMs: Long, val updatedAt: Long, val completed: Boolean,
+                          val episode: String = "", val title: String? = null, val poster: String? = null, val label: String? = null, val remoteId: String? = null)
 
 @Serializable
 data class BPlaylist(

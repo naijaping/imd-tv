@@ -28,7 +28,8 @@ data class AddonEntry(val installed: InstalledAddon, val full: StremioAddon) {
 
 /**
  * The Addons page's list, in priority order (catalog rows and stream lists follow it). Kept in the settings store as
- * one encrypted value (the URLs may hold tokens), outside backups and sync: it stays on this box.
+ * one encrypted value (the URLs may hold tokens). Backups carry it sealed with the user's passphrase (AddonSeal);
+ * Master/Follower sync carries it inside its own encrypted snapshot.
  */
 class AddonRepository(private val prefs: DataStore<Preferences>, private val client: AddonClient, private val json: Json,
                       private val now: () -> Long = System::currentTimeMillis) {
@@ -45,6 +46,13 @@ class AddonRepository(private val prefs: DataStore<Preferences>, private val cli
     /** The add-ons switched on, in order, without their switched-off catalogs. */
     val enabled: Flow<List<StremioAddon>> = entries.map { l -> l.filter { it.installed.enabled }.map { it.addon } }
     suspend fun enabledNow(): List<StremioAddon> = enabled.first()
+
+    /** Every installed add-on as saved, addresses included (for backups and sync only). */
+    suspend fun installed(): List<InstalledAddon> = decode(prefs.data.first()[key])
+    /** Restore: the backup's add-ons added, and those already here (same address) updated from it; the rest stay. */
+    suspend fun merge(list: List<InstalledAddon>) = edit { l -> l.map { i -> list.find { it.url == i.url } ?: i } + list.filter { n -> l.none { it.url == n.url } } }
+    /** Sync follower: exactly the master's list, in its order. */
+    suspend fun replaceAll(list: List<InstalledAddon>) = edit { list }
 
     private suspend fun edit(change: (List<InstalledAddon>) -> List<InstalledAddon>) {
         prefs.edit { p -> p[key] = Secrets.encrypt(json.encodeToString(listSer, change(decode(p[key]))))!! }

@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Non c\'è niente qui</string>
     <string name="set_b_addon_favourites">Preferiti per i titoli degli addon</string>
     <string name="set_b_addon_favourites_expl">Preferito e Segna come visto anche per i titoli degli addon (Stremio, Nuvio). I loro preferiti compaiono nella riga Preferiti</string>
+    <string name="set_b_addon_pass_expl">Gli indirizzi degli addon possono contenere un token personale, quindi il backup li blocca con una passphrase. Ti servirà per ripristinarli.</string>
+    <string name="set_b_addon_pass">Passphrase degli addon</string>
+    <string name="set_b_addon_pass_min">Almeno %1$d caratteri</string>
+    <string name="set_b_addon_save_with">Salva backup</string>
+    <string name="set_b_addon_save_with_expl">Con i tuoi addon, bloccati con questa passphrase</string>
+    <string name="set_b_addon_save_without">Salva senza elenco addon</string>
+    <string name="set_b_addon_save_without_expl">Playlist, impostazioni, preferiti e visti degli addon; gli addon li riaggiungi tu</string>
+    <string name="set_b_addon_unlock_title">I tuoi addon</string>
+    <string name="set_b_addon_unlock_expl">La passphrase scelta al backup</string>
+    <string name="set_b_addon_wrong_pass">Passphrase errata. Riprova o ripristina senza elenco addon.</string>
+    <string name="set_b_addon_unlock">Sblocca addon</string>
+    <string name="set_b_addon_unlock_go">Controlla la passphrase</string>
+    <string name="set_b_addon_restore_without">Ripristina senza elenco addon</string>
+    <string name="set_b_addon_restore_without_expl">Preferiti e visti tornano comunque</string>
+    <string name="set_b_addon_will_restore">Addon: ne torneranno %1$d, con preferiti e visti</string>
+    <string name="set_b_addon_list_left_out">Addon: l\'elenco resta fuori; preferiti e visti tornano</string>
+    <string name="set_b_addon_marks_only">Addon: tornano preferiti e visti (questo backup non ha elenco addon)</string>
 </resources>

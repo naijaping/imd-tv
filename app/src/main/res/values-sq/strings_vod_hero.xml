@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Asgjë këtu</string>
     <string name="set_b_addon_favourites">Të preferuarat për titujt e shtojcave</string>
     <string name="set_b_addon_favourites_expl">I preferuar dhe Shëno si të parë edhe për titujt nga shtojcat (Stremio, Nuvio). Të preferuarat e tyre shfaqen në rreshtin Të preferuarat</string>
+    <string name="set_b_addon_pass_expl">Adresat e shtojcave mund të kenë një token personal, ndaj kopja i kyç me një frazë kalimi. Do t\'ju duhet për rikthim.</string>
+    <string name="set_b_addon_pass">Fraza e shtojcave</string>
+    <string name="set_b_addon_pass_min">Të paktën %1$d karaktere</string>
+    <string name="set_b_addon_save_with">Ruaj kopjen</string>
+    <string name="set_b_addon_save_with_expl">Me shtojcat, të kyçura me këtë frazë</string>
+    <string name="set_b_addon_save_without">Ruaj pa listën e shtojcave</string>
+    <string name="set_b_addon_save_without_expl">Lista, cilësime, të preferuarat dhe shënimet e parë të shtojcave; shtojcat i shtoni vetë sërish</string>
+    <string name="set_b_addon_unlock_title">Shtojcat tuaja</string>
+    <string name="set_b_addon_unlock_expl">Fraza që vendosët në kopje</string>
+    <string name="set_b_addon_wrong_pass">Frazë e gabuar. Provoni sërish ose riktheni pa listën e shtojcave.</string>
+    <string name="set_b_addon_unlock">Zhbllokoji shtojcat</string>
+    <string name="set_b_addon_unlock_go">Kontrollo frazën</string>
+    <string name="set_b_addon_restore_without">Rikthe pa listën e shtojcave</string>
+    <string name="set_b_addon_restore_without_expl">Të preferuarat dhe shënimet kthehen gjithsesi</string>
+    <string name="set_b_addon_will_restore">Shtojca: kthehen %1$d, me të preferuarat dhe shënimet</string>
+    <string name="set_b_addon_list_left_out">Shtojca: lista lihet jashtë; të preferuarat dhe shënimet kthehen</string>
+    <string name="set_b_addon_marks_only">Shtojca: kthehen të preferuarat dhe shënimet (kjo kopje nuk ka listë shtojcash)</string>
 </resources>

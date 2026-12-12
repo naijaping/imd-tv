@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Δεν υπάρχει τίποτα εδώ</string>
     <string name="set_b_addon_favourites">Αγαπημένα για τίτλους πρόσθετων</string>
     <string name="set_b_addon_favourites_expl">Αγαπημένο και Σήμανση ως προβληθέν και για τίτλους από πρόσθετα (Stremio, Nuvio). Τα αγαπημένα τους εμφανίζονται στη σειρά Αγαπημένα</string>
+    <string name="set_b_addon_pass_expl">Οι διευθύνσεις των πρόσθετων μπορεί να περιέχουν προσωπικό token, γι\' αυτό το αντίγραφο τις κλειδώνει με φράση πρόσβασης. Θα τη χρειαστείτε για επαναφορά.</string>
+    <string name="set_b_addon_pass">Φράση πρόσβασης πρόσθετων</string>
+    <string name="set_b_addon_pass_min">Τουλάχιστον %1$d χαρακτήρες</string>
+    <string name="set_b_addon_save_with">Αποθήκευση αντιγράφου</string>
+    <string name="set_b_addon_save_with_expl">Με τα πρόσθετά σας, κλειδωμένα με αυτή τη φράση</string>
+    <string name="set_b_addon_save_without">Αποθήκευση χωρίς λίστα πρόσθετων</string>
+    <string name="set_b_addon_save_without_expl">Λίστες, ρυθμίσεις, αγαπημένα και σημάνσεις προβολής πρόσθετων· τα πρόσθετα τα προσθέτετε ξανά εσείς</string>
+    <string name="set_b_addon_unlock_title">Τα πρόσθετά σας</string>
+    <string name="set_b_addon_unlock_expl">Η φράση που ορίσατε στο αντίγραφο</string>
+    <string name="set_b_addon_wrong_pass">Λάθος φράση. Δοκιμάστε ξανά ή κάντε επαναφορά χωρίς τη λίστα πρόσθετων.</string>
+    <string name="set_b_addon_unlock">Ξεκλείδωμα πρόσθετων</string>
+    <string name="set_b_addon_unlock_go">Έλεγχος φράσης</string>
+    <string name="set_b_addon_restore_without">Επαναφορά χωρίς λίστα πρόσθετων</string>
+    <string name="set_b_addon_restore_without_expl">Τα αγαπημένα και οι σημάνσεις προβολής επιστρέφουν κανονικά</string>
+    <string name="set_b_addon_will_restore">Πρόσθετα: θα επιστρέψουν %1$d, με αγαπημένα και σημάνσεις προβολής</string>
+    <string name="set_b_addon_list_left_out">Πρόσθετα: η λίστα παραλείπεται· αγαπημένα και σημάνσεις επιστρέφουν</string>
+    <string name="set_b_addon_marks_only">Πρόσθετα: επιστρέφουν αγαπημένα και σημάνσεις (το αντίγραφο δεν έχει λίστα πρόσθετων)</string>
 </resources>

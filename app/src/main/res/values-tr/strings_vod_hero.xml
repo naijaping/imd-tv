@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Burada bir şey yok</string>
     <string name="set_b_addon_favourites">Eklenti başlıkları için favoriler</string>
     <string name="set_b_addon_favourites_expl">Favori ve İzlendi olarak işaretle, eklentilerden (Stremio, Nuvio) gelen başlıklar için de. Favorileri Favoriler satırında görünür</string>
+    <string name="set_b_addon_pass_expl">Eklenti adresleri kişisel bir token içerebilir; bu yüzden yedek onları bir parola ifadesiyle kilitler. Geri yüklemek için gerekecek.</string>
+    <string name="set_b_addon_pass">Eklenti parola ifadesi</string>
+    <string name="set_b_addon_pass_min">En az %1$d karakter</string>
+    <string name="set_b_addon_save_with">Yedeği kaydet</string>
+    <string name="set_b_addon_save_with_expl">Eklentilerinizle, bu ifadeyle kilitli</string>
+    <string name="set_b_addon_save_without">Eklenti listesi olmadan kaydet</string>
+    <string name="set_b_addon_save_without_expl">Listeler, ayarlar, eklenti favorileri ve izlendi işaretleri; eklentileri kendiniz yeniden eklersiniz</string>
+    <string name="set_b_addon_unlock_title">Eklentileriniz</string>
+    <string name="set_b_addon_unlock_expl">Yedeklerken belirlediğiniz ifade</string>
+    <string name="set_b_addon_wrong_pass">Yanlış ifade. Yeniden deneyin ya da eklenti listesi olmadan geri yükleyin.</string>
+    <string name="set_b_addon_unlock">Eklentilerin kilidini aç</string>
+    <string name="set_b_addon_unlock_go">İfadeyi kontrol et</string>
+    <string name="set_b_addon_restore_without">Eklenti listesi olmadan geri yükle</string>
+    <string name="set_b_addon_restore_without_expl">Favorileri ve izlendi işaretleri yine de geri gelir</string>
+    <string name="set_b_addon_will_restore">Eklentiler: %1$d tanesi favorileri ve izlendi işaretleriyle geri gelecek</string>
+    <string name="set_b_addon_list_left_out">Eklentiler: liste dışarıda kalır; favoriler ve izlendi işaretleri geri gelir</string>
+    <string name="set_b_addon_marks_only">Eklentiler: favoriler ve izlendi işaretleri geri gelir (bu yedekte eklenti listesi yok)</string>
 </resources>

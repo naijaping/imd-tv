@@ -418,8 +418,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** First run only (cancelling removes every playlist): restores [b] with the loading screen. */
-    fun restoreBackup(b: org.imdtv.iptvtv.data.backup.Backup, logins: Map<Int, Pair<String, String>>, message: (Exception) -> String) = firstRunImport(FormJob.RESTORE) { onPlaylist, onStage ->
+    /** [addons]: the backup's add-on list, unlocked with its passphrase (null: left out). */
+    fun restoreBackup(b: org.imdtv.iptvtv.data.backup.Backup, logins: Map<Int, Pair<String, String>>, message: (Exception) -> String,
+                      addons: List<org.imdtv.iptvtv.data.addons.InstalledAddon>? = null) = firstRunImport(FormJob.RESTORE) { onPlaylist, onStage ->
         val r = c.backup.restore(b, logins, { false }, message, onPlaylist, onStage, after = { c.epgMatcher.rematch(it) })
+        b.addons?.let { c.backup.applyAddons(it, addons, mirror = false) }
         EpgRefreshWorker.runNow(getApplication())
         val failed = r.failed.takeIf { it.isNotEmpty() }?.let { str(R.string.set_b_not_copied, it.joinToString()) }
         listOfNotNull(failed, str(R.string.pl_media_servers)).joinToString("\n") to failed

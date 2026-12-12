@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Inget här</string>
     <string name="set_b_addon_favourites">Favoriter för tilläggstitlar</string>
     <string name="set_b_addon_favourites_expl">Favorit och Markera som sedd även för titlar från tillägg (Stremio, Nuvio). Deras favoriter visas i raden Favoriter</string>
+    <string name="set_b_addon_pass_expl">Tilläggens adresser kan innehålla en personlig token, så säkerhetskopian låser dem med en lösenfras. Du behöver den för att återställa dem.</string>
+    <string name="set_b_addon_pass">Lösenfras för tillägg</string>
+    <string name="set_b_addon_pass_min">Minst %1$d tecken</string>
+    <string name="set_b_addon_save_with">Spara säkerhetskopia</string>
+    <string name="set_b_addon_save_with_expl">Med dina tillägg, låsta med lösenfrasen</string>
+    <string name="set_b_addon_save_without">Spara utan tilläggslistan</string>
+    <string name="set_b_addon_save_without_expl">Spellistor, inställningar, tilläggens favoriter och sedda; tilläggen lägger du till själv igen</string>
+    <string name="set_b_addon_unlock_title">Dina tillägg</string>
+    <string name="set_b_addon_unlock_expl">Lösenfrasen du valde vid säkerhetskopieringen</string>
+    <string name="set_b_addon_wrong_pass">Fel lösenfras. Försök igen eller återställ utan tilläggslistan.</string>
+    <string name="set_b_addon_unlock">Lås upp tillägg</string>
+    <string name="set_b_addon_unlock_go">Kontrollera lösenfrasen</string>
+    <string name="set_b_addon_restore_without">Återställ utan tilläggslistan</string>
+    <string name="set_b_addon_restore_without_expl">Favoriter och sedda kommer tillbaka ändå</string>
+    <string name="set_b_addon_will_restore">Tillägg: %1$d kommer tillbaka, med favoriter och sedda</string>
+    <string name="set_b_addon_list_left_out">Tillägg: listan lämnas ute; favoriter och sedda kommer tillbaka</string>
+    <string name="set_b_addon_marks_only">Tillägg: favoriter och sedda kommer tillbaka (säkerhetskopian har ingen tilläggslista)</string>
 </resources>

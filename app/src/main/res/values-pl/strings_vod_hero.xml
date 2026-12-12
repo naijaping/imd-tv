@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Nic tu nie ma</string>
     <string name="set_b_addon_favourites">Ulubione dla tytułów z dodatków</string>
     <string name="set_b_addon_favourites_expl">Ulubione i Oznacz jako obejrzane także dla tytułów z dodatków (Stremio, Nuvio). Ich ulubione są w rzędzie Ulubione</string>
+    <string name="set_b_addon_pass_expl">Adresy dodatków mogą zawierać osobisty token, więc kopia blokuje je hasłem. Będzie potrzebne do ich przywrócenia.</string>
+    <string name="set_b_addon_pass">Hasło dodatków</string>
+    <string name="set_b_addon_pass_min">Co najmniej %1$d znaki</string>
+    <string name="set_b_addon_save_with">Zapisz kopię</string>
+    <string name="set_b_addon_save_with_expl">Z dodatkami, zablokowanymi tym hasłem</string>
+    <string name="set_b_addon_save_without">Zapisz bez listy dodatków</string>
+    <string name="set_b_addon_save_without_expl">Playlisty, ustawienia, ulubione i obejrzane z dodatków; dodatki dodasz ponownie sam</string>
+    <string name="set_b_addon_unlock_title">Twoje dodatki</string>
+    <string name="set_b_addon_unlock_expl">Hasło ustawione przy tworzeniu kopii</string>
+    <string name="set_b_addon_wrong_pass">Złe hasło. Spróbuj ponownie lub przywróć bez listy dodatków.</string>
+    <string name="set_b_addon_unlock">Odblokuj dodatki</string>
+    <string name="set_b_addon_unlock_go">Sprawdź hasło</string>
+    <string name="set_b_addon_restore_without">Przywróć bez listy dodatków</string>
+    <string name="set_b_addon_restore_without_expl">Ulubione i obejrzane i tak wrócą</string>
+    <string name="set_b_addon_will_restore">Dodatki: wróci %1$d, z ulubionymi i obejrzanymi</string>
+    <string name="set_b_addon_list_left_out">Dodatki: lista pominięta; ulubione i obejrzane wrócą</string>
+    <string name="set_b_addon_marks_only">Dodatki: wrócą ulubione i obejrzane (ta kopia nie ma listy dodatków)</string>
 </resources>

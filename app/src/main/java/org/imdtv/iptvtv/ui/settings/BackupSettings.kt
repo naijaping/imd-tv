@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.launch
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -51,7 +52,24 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier) {
     LaunchedEffect(refocusRestore) { if (refocusRestore) { withFrameNanos { }; backToRestore(); refocusRestore = false } }
 
     status?.let { Text(it, fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(bottom = 8.dp)) }
-    SettingRow(stringResource(R.string.set_b_backup_now), stringResource(R.string.set_b_backup_now_expl), null, first) { vm.backUpNow() }
+    // With add-ons: a passphrase first (their addresses may hold personal tokens), or a backup without their list.
+    val hasAddons by vm.hasAddons.collectAsState()
+    var askPass by remember { mutableStateOf(false) }
+    var pass by remember { mutableStateOf("") }
+    SettingRow(stringResource(R.string.set_b_backup_now), stringResource(R.string.set_b_backup_now_expl), null, first) {
+        if (hasAddons) { pass = ""; askPass = !askPass } else vm.backUpNow()
+    }
+    if (askPass) {
+        BackHandler { askPass = false }
+        Text(stringResource(R.string.set_b_addon_pass_expl), fontSize = 13.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(top = 4.dp))
+        EditRow(stringResource(R.string.set_b_addon_pass), stringResource(R.string.set_b_addon_pass_min, org.imdtv.iptvtv.data.backup.AddonSeal.MIN_LENGTH),
+            if (pass.isEmpty()) stringResource(R.string.set_b_not_set) else "••••••", pass, keyboard = androidx.compose.ui.text.input.KeyboardType.Password, secret = true) { pass = it }
+        val ok = pass.length >= org.imdtv.iptvtv.data.backup.AddonSeal.MIN_LENGTH
+        SettingRow(stringResource(R.string.set_b_addon_save_with), if (ok) stringResource(R.string.set_b_addon_save_with_expl) else stringResource(R.string.set_b_addon_pass_min, org.imdtv.iptvtv.data.backup.AddonSeal.MIN_LENGTH), null) {
+            if (ok) { askPass = false; park(); vm.backUpNow(pass) }
+        }
+        SettingRow(stringResource(R.string.set_b_addon_save_without), stringResource(R.string.set_b_addon_save_without_expl), null) { askPass = false; park(); vm.backUpNow(null) }
+    }
     SettingRow(stringResource(R.string.set_b_backup_folder), stringResource(R.string.set_b_backup_folder_expl), settings.backupFolder?.substringAfterLast('/') ?: stringResource(R.string.set_b_downloads),
         Modifier.focusRequester(folderRow)) { listing = false; browsing = BrowseMode.SAVE }
     browsing?.let { mode ->
@@ -92,6 +110,8 @@ internal fun RestoreForm(b: Backup, vm: SettingsViewModel, park: () -> Unit, onR
     BackHandler(onBack = onCancel)
     val asks = remember(b) { b.playlists.indices.filter { needsLogin(b.playlists[it]) && !vm.hasSavedLogin(b.playlists[it]) } }
     var step by remember(b) { mutableStateOf(0) }
+    // The add-on list's passphrase step, done (unlocked, or left out).
+    var addonsDone by remember(b) { mutableStateOf(false) }
     val logins = vm.restoreLogins
     val firstRow = remember { FocusRequester() }
     val next = remember { FocusRequester() }
@@ -133,10 +153,35 @@ internal fun RestoreForm(b: Backup, vm: SettingsViewModel, park: () -> Unit, onR
             }, modifier = Modifier.padding(top = 8.dp).width(240.dp), done = stringResource(R.string.set_b_phone_done_login))
         }
         }
+    } else if (b.addons?.sealed != null && !addonsDone) {
+        // The add-ons' list is sealed with the passphrase set when backing up.
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        var pass by remember { mutableStateOf("") }
+        var wrong by remember { mutableStateOf(false) }
+        var opening by remember { mutableStateOf(false) }
+        Text(stringResource(R.string.set_b_addon_unlock_title), fontSize = 16.sp, color = Color.White, modifier = Modifier.padding(top = 8.dp))
+        EditRow(stringResource(R.string.set_b_addon_pass), stringResource(R.string.set_b_addon_unlock_expl), if (pass.isEmpty()) stringResource(R.string.set_b_not_set) else "••••••", pass,
+            Modifier.focusRequester(firstRow), keyboard = androidx.compose.ui.text.input.KeyboardType.Password, secret = true) { pass = it; wrong = false }
+        if (wrong) Text(stringResource(R.string.set_b_addon_wrong_pass), fontSize = 13.sp, color = Color(0xFFFF8A80))
+        SettingRow(stringResource(R.string.set_b_addon_unlock), if (opening) stringResource(R.string.live_looking) else stringResource(R.string.set_b_addon_unlock_go), null, busy = opening) {
+            if (opening || pass.isEmpty()) return@SettingRow
+            opening = true
+            scope.launch { val ok = vm.unlockAddons(b.addons, pass); opening = false; if (ok) { park(); addonsDone = true } else wrong = true }
+        }
+        SettingRow(stringResource(R.string.set_b_addon_restore_without), stringResource(R.string.set_b_addon_restore_without_expl), null) { park(); addonsDone = true }
     } else {
         val left = asks.filter { it !in logins }.map { b.playlists[it].name }
         SettingRow(stringResource(R.string.set_b_restore_now), if (left.isEmpty()) stringResource(R.string.set_b_restore_now_expl)
             else stringResource(R.string.set_b_leaving_out, left.joinToString()), null, Modifier.focusRequester(firstRow)) { park(); onRestore(logins.toMap()) }
+        // What comes back of the add-ons.
+        b.addons?.let { a ->
+            val list = vm.restoreAddons.collectAsState().value
+            Text(when {
+                list != null -> stringResource(R.string.set_b_addon_will_restore, list.size)
+                a.sealed != null -> stringResource(R.string.set_b_addon_list_left_out)
+                else -> stringResource(R.string.set_b_addon_marks_only)
+            }, fontSize = 13.sp, color = LocalTheme.current.colors.muted)
+        }
         SettingRow(stringResource(R.string.set_b_cancel), stringResource(R.string.set_b_change_nothing), null) { onCancel() }
     }
 }

@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Rien ici</string>
     <string name="set_b_addon_favourites">Favoris pour les titres des add-ons</string>
     <string name="set_b_addon_favourites_expl">Favori et Marquer comme vu aussi pour les titres des add-ons (Stremio, Nuvio). Leurs favoris s\'affichent dans la rangée Favoris</string>
+    <string name="set_b_addon_pass_expl">Les adresses des add-ons peuvent contenir un jeton personnel : la sauvegarde les verrouille avec une phrase secrète. Il vous la faudra pour les restaurer.</string>
+    <string name="set_b_addon_pass">Phrase secrète des add-ons</string>
+    <string name="set_b_addon_pass_min">Au moins %1$d caractères</string>
+    <string name="set_b_addon_save_with">Enregistrer la sauvegarde</string>
+    <string name="set_b_addon_save_with_expl">Avec vos add-ons, verrouillés par cette phrase</string>
+    <string name="set_b_addon_save_without">Enregistrer sans la liste des add-ons</string>
+    <string name="set_b_addon_save_without_expl">Playlists, réglages, favoris et vus des add-ons ; vous rajoutez les add-ons vous-même</string>
+    <string name="set_b_addon_unlock_title">Vos add-ons</string>
+    <string name="set_b_addon_unlock_expl">La phrase choisie lors de la sauvegarde</string>
+    <string name="set_b_addon_wrong_pass">Phrase incorrecte. Réessayez ou restaurez sans la liste des add-ons.</string>
+    <string name="set_b_addon_unlock">Déverrouiller les add-ons</string>
+    <string name="set_b_addon_unlock_go">Vérifier la phrase</string>
+    <string name="set_b_addon_restore_without">Restaurer sans la liste des add-ons</string>
+    <string name="set_b_addon_restore_without_expl">Leurs favoris et vus reviennent quand même</string>
+    <string name="set_b_addon_will_restore">Add-ons : %1$d reviendront, avec leurs favoris et vus</string>
+    <string name="set_b_addon_list_left_out">Add-ons : la liste est laissée de côté ; favoris et vus reviennent</string>
+    <string name="set_b_addon_marks_only">Add-ons : leurs favoris et vus reviennent (cette sauvegarde n\'a pas de liste d\'add-ons)</string>
 </resources>

@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Nothing here</string>
     <string name="set_b_addon_favourites">Favourites for add-on titles</string>
     <string name="set_b_addon_favourites_expl">Favourite and Mark watched on titles from add-ons (Stremio, Nuvio) too. Their favourites show in the Favourites row</string>
+    <string name="set_b_addon_pass_expl">Your add-on addresses can hold a personal token, so the backup keeps them locked with a passphrase. You\'ll need it to restore them.</string>
+    <string name="set_b_addon_pass">Add-on passphrase</string>
+    <string name="set_b_addon_pass_min">At least %1$d characters</string>
+    <string name="set_b_addon_save_with">Save backup</string>
+    <string name="set_b_addon_save_with_expl">With your add-ons, locked with this passphrase</string>
+    <string name="set_b_addon_save_without">Save without add-on list</string>
+    <string name="set_b_addon_save_without_expl">Playlists, settings, add-on favourites and watched marks; you add the add-ons again yourself</string>
+    <string name="set_b_addon_unlock_title">Your add-ons</string>
+    <string name="set_b_addon_unlock_expl">The passphrase you set when you backed up</string>
+    <string name="set_b_addon_wrong_pass">Wrong passphrase. Try again, or restore without the add-on list.</string>
+    <string name="set_b_addon_unlock">Unlock add-ons</string>
+    <string name="set_b_addon_unlock_go">Check the passphrase</string>
+    <string name="set_b_addon_restore_without">Restore without add-on list</string>
+    <string name="set_b_addon_restore_without_expl">Their favourites and watched marks still come back</string>
+    <string name="set_b_addon_will_restore">Add-ons: %1$d will come back, with their favourites and watched marks</string>
+    <string name="set_b_addon_list_left_out">Add-ons: the list is left out; their favourites and watched marks come back</string>
+    <string name="set_b_addon_marks_only">Add-ons: their favourites and watched marks come back (this backup has no add-on list)</string>
 </resources>

@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Nimic aici</string>
     <string name="set_b_addon_favourites">Favorite pentru titlurile din addonuri</string>
     <string name="set_b_addon_favourites_expl">Favorit și Marchează ca vizionat și pentru titlurile din addonuri (Stremio, Nuvio). Favoritele lor apar pe rândul Favorite</string>
+    <string name="set_b_addon_pass_expl">Adresele addonurilor pot conține un token personal, așa că backupul le blochează cu o frază de acces. Îți trebuie la restaurare.</string>
+    <string name="set_b_addon_pass">Fraza de acces a addonurilor</string>
+    <string name="set_b_addon_pass_min">Cel puțin %1$d caractere</string>
+    <string name="set_b_addon_save_with">Salvează backupul</string>
+    <string name="set_b_addon_save_with_expl">Cu addonurile tale, blocate cu această frază</string>
+    <string name="set_b_addon_save_without">Salvează fără lista de addonuri</string>
+    <string name="set_b_addon_save_without_expl">Liste, setări, favorite și vizionări din addonuri; addonurile le adaugi din nou tu</string>
+    <string name="set_b_addon_unlock_title">Addonurile tale</string>
+    <string name="set_b_addon_unlock_expl">Fraza setată la backup</string>
+    <string name="set_b_addon_wrong_pass">Frază greșită. Încearcă din nou sau restaurează fără lista de addonuri.</string>
+    <string name="set_b_addon_unlock">Deblochează addonurile</string>
+    <string name="set_b_addon_unlock_go">Verifică fraza</string>
+    <string name="set_b_addon_restore_without">Restaurează fără lista de addonuri</string>
+    <string name="set_b_addon_restore_without_expl">Favoritele și vizionările revin oricum</string>
+    <string name="set_b_addon_will_restore">Addonuri: revin %1$d, cu favorite și vizionări</string>
+    <string name="set_b_addon_list_left_out">Addonuri: lista rămâne deoparte; favoritele și vizionările revin</string>
+    <string name="set_b_addon_marks_only">Addonuri: revin favoritele și vizionările (backupul nu are listă de addonuri)</string>
 </resources>

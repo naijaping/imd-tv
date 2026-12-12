@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -26,6 +27,14 @@ class AddonFavourites(private val prefs: DataStore<Preferences>, private val jso
     private fun decode(s: String?) = s?.let { runCatching { json.decodeFromString(ser, it) }.getOrNull() }.orEmpty()
 
     val all: Flow<List<AddonFavourite>> = prefs.data.map { decode(it[key]) }
+
+    suspend fun list(): List<AddonFavourite> = decode(prefs.data.first()[key])
+    /** Sync follower: exactly the master's. */
+    suspend fun replaceAll(l: List<AddonFavourite>) { prefs.edit { it[key] = json.encodeToString(ser, l) } }
+    /** Restore: the backup's added to those here (one per title). */
+    suspend fun merge(l: List<AddonFavourite>) {
+        prefs.edit { p -> val here = decode(p[key]); p[key] = json.encodeToString(ser, here + l.filter { n -> here.none { it.kind == n.kind && it.remoteId == n.remoteId } }) }
+    }
 
     /** Adds [f] (or, already there, removes it): true = it's a favourite now. */
     suspend fun toggle(f: AddonFavourite): Boolean {

@@ -11,4 +11,21 @@
     <string name="vod_addon_empty">Hier ist nichts</string>
     <string name="set_b_addon_favourites">Favoriten für Add-on-Titel</string>
     <string name="set_b_addon_favourites_expl">Favorit und Als gesehen markieren auch für Titel aus Add-ons (Stremio, Nuvio). Ihre Favoriten erscheinen in der Favoriten-Zeile</string>
+    <string name="set_b_addon_pass_expl">Add-on-Adressen können einen persönlichen Token enthalten, daher sperrt die Sicherung sie mit einer Passphrase. Du brauchst sie zum Wiederherstellen.</string>
+    <string name="set_b_addon_pass">Add-on-Passphrase</string>
+    <string name="set_b_addon_pass_min">Mindestens %1$d Zeichen</string>
+    <string name="set_b_addon_save_with">Sicherung speichern</string>
+    <string name="set_b_addon_save_with_expl">Mit deinen Add-ons, gesperrt mit dieser Passphrase</string>
+    <string name="set_b_addon_save_without">Ohne Add-on-Liste speichern</string>
+    <string name="set_b_addon_save_without_expl">Playlists, Einstellungen, Add-on-Favoriten und Gesehen-Markierungen; die Add-ons fügst du selbst wieder hinzu</string>
+    <string name="set_b_addon_unlock_title">Deine Add-ons</string>
+    <string name="set_b_addon_unlock_expl">Die Passphrase, die du beim Sichern festgelegt hast</string>
+    <string name="set_b_addon_wrong_pass">Falsche Passphrase. Versuche es erneut oder stelle ohne Add-on-Liste wieder her.</string>
+    <string name="set_b_addon_unlock">Add-ons entsperren</string>
+    <string name="set_b_addon_unlock_go">Passphrase prüfen</string>
+    <string name="set_b_addon_restore_without">Ohne Add-on-Liste wiederherstellen</string>
+    <string name="set_b_addon_restore_without_expl">Ihre Favoriten und Gesehen-Markierungen kommen trotzdem zurück</string>
+    <string name="set_b_addon_will_restore">Add-ons: %1$d kommen zurück, mit Favoriten und Gesehen-Markierungen</string>
+    <string name="set_b_addon_list_left_out">Add-ons: Die Liste bleibt weg; Favoriten und Gesehen-Markierungen kommen zurück</string>
+    <string name="set_b_addon_marks_only">Add-ons: Favoriten und Gesehen-Markierungen kommen zurück (diese Sicherung hat keine Add-on-Liste)</string>
 </resources>
