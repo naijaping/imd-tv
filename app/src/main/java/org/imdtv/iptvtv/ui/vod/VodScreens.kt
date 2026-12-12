@@ -389,9 +389,7 @@ private fun HeroPlaceholder() {
 
 /** Poster grids put the focused row at the top, whole; Android TV's default pivot left half a row above it. [padPx]: room for the focus scale. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun rowToTop(padPx: Float) = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = offset - padPx
-}
+private fun rowToTop(padPx: Float) = org.imdtv.iptvtv.ui.restAtStart(padPx)
 
 private val ROW_TITLE = 18.dp
 /** Title + gap + the LazyRow's 6dp focus padding top and bottom + poster with its 3dp frame + [gap] below. */
@@ -755,7 +753,7 @@ internal fun Btn(text: String, modifier: Modifier = Modifier, onClick: () -> Uni
 
 /** Movie detail (mockup 02 screen 3) and series detail with season tabs and episode cards (screen 2). */
 @Composable
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title: String, episode: String, startMs: Long) -> Unit, onOpen: (VodItem) -> Unit) {
     val details by vm.details.collectAsState()
     val favs by vm.favourites.collectAsState()
@@ -826,15 +824,20 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                     if (own && ne != null) Btn(stringResource(R.string.vod_btn_mark_episode_watched, ne.number)) { vm.setWatched(item, true, ne.remoteId) }
                 }
             }
-            Column(Modifier.padding(start = 50.dp, top = 300.dp)) {
-                if (d == null) Text(stringResource(R.string.vod_loading_episodes), fontSize = 12.sp, color = LocalTheme.current.colors.muted)
+            // The rows' left space is their content padding (not a margin), so a focused card's zoom and frame show in full
+            // at the first card too, and it lines up with the title above; the focused card rests there as the row scrolls.
+            val rowStart = 50.dp
+            val restSpec = with(androidx.compose.ui.platform.LocalDensity.current) { remember(this) { org.imdtv.iptvtv.ui.restAtStart(rowStart.toPx()) } }
+            Column(Modifier.padding(top = 300.dp)) {
+                if (d == null) Text(stringResource(R.string.vod_loading_episodes), fontSize = 12.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(start = rowStart))
                 // Scrolls (#73): in a plain Row the chips past the edge were squeezed to a sliver, whose tall wrapped text pushed the episodes off the screen.
                 val seasonState = androidx.compose.foundation.lazy.rememberLazyListState()
                 val selFocus = remember { FocusRequester() }
                 // Up from an episode and Down from Play land on the season shown, not the nearest chip (focusing one picks it).
                 LaunchedEffect(seasons, season == null, next?.episode?.season) { if (season == null && sel != null) seasonState.scrollToItem(seasons.indexOf(sel).coerceAtLeast(0)) }
-                LazyRow(state = seasonState, horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(end = 50.dp),
-                    modifier = Modifier.padding(bottom = 13.dp).focusProperties { enter = { selFocus } }.focusGroup()) {
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides restSpec) {
+                LazyRow(state = seasonState, horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = rowStart, end = rowStart),
+                    modifier = Modifier.padding(bottom = 5.dp).focusProperties { enter = { selFocus } }.focusGroup()) {
                     items(seasons, key = { it }) { s ->
                         FocusBox(onClick = { season = s }, onFocused = { season = s }, modifier = if (s == sel) Modifier.focusRequester(selFocus) else Modifier) { f ->
                             Text(stringResource(R.string.vod_season_tab, s), fontSize = 11.5.sp, fontWeight = FontWeight.Medium, maxLines = 1,
@@ -845,7 +848,9 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                         }
                     }
                 }
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(13.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(end = 50.dp)) {
+                // Room above and below for the zoomed card (it doesn't reach the season pills or the text under it).
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(13.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = rowStart, end = rowStart, top = org.imdtv.iptvtv.ui.CardZoomRoom, bottom = org.imdtv.iptvtv.ui.CardZoomRoom)) {
                     items(eps.filter { it.season == sel }, key = { it.remoteId }) { ep ->
                         val r = seriesRows.find { it.episode == ep.remoteId }
                         FocusBox(onClick = { onPlay(ep.streamUrl, episodeTitle(ep), ep.remoteId, resumeAt(r)) },
@@ -870,6 +875,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                             }
                         }
                     }
+                }
                 }
             }
             menuFor?.let { ep ->

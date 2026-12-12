@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -220,7 +221,9 @@ private fun <T> ResultRow(
     if (s.items.isEmpty()) { Text(stringResource(none), fontSize = 13.sp, color = LocalTheme.current.colors.muted); return }
     val start = returnTo?.takeIf { it.first == section }?.second?.coerceIn(0, s.items.size - 1)
     val state = rememberLazyListState(initialFirstVisibleItemIndex = start ?: 0)
-    LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Room in the row (content padding) for a focused card's zoom and frame, the row shifted back so cards stay on the line.
+    LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(
+        horizontal = org.imdtv.iptvtv.ui.CardZoomRoom, vertical = org.imdtv.iptvtv.ui.CardZoomRoom), modifier = Modifier.offset(x = -org.imdtv.iptvtv.ui.CardZoomRoom)) {
         itemsIndexed(s.items) { i, item ->
             val m = if (i == start) Modifier.focusRequester(back) else Modifier
             tile(i, item, if (i == 0 && first != null) m.focusRequester(first) else m)

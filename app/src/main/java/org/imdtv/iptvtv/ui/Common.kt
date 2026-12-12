@@ -84,6 +84,18 @@ fun Modifier.keepsFocus(): Modifier = focusProperties { exit = { FocusRequester.
  */
 val screenStartPadding = 24.dp
 
+/**
+ * Room a focused card needs around it inside a scrolling row (lazy rows clip what's drawn outside them): its 1.05–1.06×
+ * zoom (up to ~7 dp a side on a 216 dp card) and its 2 dp frame. Put it in the row's content padding, never a margin.
+ */
+val CardZoomRoom = 8.dp
+
+/** A row's scroll that rests the focused card [startPx] from the row's start (its content padding), as Home's rows do. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+fun restAtStart(startPx: Float) = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = offset - startPx
+}
+
 /** Home's cards: corner radius of the card, its focus border, its progress bar's clipping and the loading placeholders. */
 val cardCornerRadius = 5.dp
 
