@@ -55,7 +55,8 @@ const val SUPPORT_URL = "https://ko-fi.com/majorleeevil"
 const val SUPPORT_LABEL = "ko-fi.com/majorleeevil"
 const val WEBSITE_LABEL = "imd-tv.com"
 const val WEBSITE_URL = "https://$WEBSITE_LABEL/"
-const val SITE_LABEL = "majorleeevil.github.io/imd-tv"
+/** Source code: this fork's repository (its QR code, drawable/site_qr.png, is this address). */
+const val SITE_LABEL = "github.com/naijaping/imd-tv"
 const val SITE_URL = "https://$SITE_LABEL/"
 const val CONTACT_EMAIL = "support@imd-tv.com"
 
