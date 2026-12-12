@@ -20,8 +20,10 @@ android {
         // 25: Fire Stick 4K 1st gen (Fire OS 6 = Android 7.1) said "problem parsing the package" at 26 (#30).
         minSdk = 25
         targetSdk = 35
-        versionCode = 18
-        versionName = "1.0.0-fork.1" // upstream 1.0.0 plus this fork's features; Updater.isNewer ignores the suffix
+        // A release build from a version tag (.github/workflows/release.yml) passes -PappVersionName=1.0.1 and
+        // -PappVersionCode=10001 (major*10000 + minor*100 + patch); local builds keep these.
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 18
+        versionName = (findProperty("appVersionName") as String?) ?: "1.0.0-fork.1" // Updater.isNewer ignores the suffix
     }
 
     // Release key, kept outside the repo: ~/.config/iptv-tv/keystore.properties (storeFile, storePassword, keyAlias,
