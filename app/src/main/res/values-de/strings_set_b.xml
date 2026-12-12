@@ -183,16 +183,10 @@
     <string name="set_b_open_folder">Ordner öffnen</string>
     <string name="set_b_no_folders">Keine Ordner hier</string>
     <string name="set_b_no_folders_files">Keine Ordner oder Backup-Dateien hier</string>
-    <string name="set_b_website">Website</string>
-    <string name="set_b_website_expl">Neuigkeiten und Hilfe</string>
     <string name="set_b_source">Quellcode</string>
     <string name="set_b_source_expl">Der Quellcode</string>
     <string name="set_b_licence">Lizenz</string>
     <string name="set_b_licence_expl">Freie Open-Source-Software</string>
-    <string name="set_b_contact">Kontakt</string>
-    <string name="set_b_contact_expl">Fragen und Feedback</string>
-    <string name="set_b_support">IMD TV unterstützen</string>
-    <string name="set_b_support_expl">Frei und Open Source. Spendier mir gern einen Kaffee</string>
     <string name="set_b_version">Version</string>
     <string name="set_b_version_available">Version %1$s ist verfügbar. Mit OK aktualisieren</string>
     <string name="set_b_version_check">IMD TV für Android TV. Mit OK nach Updates suchen</string>
@@ -204,7 +198,7 @@
     <string name="set_b_send_logs">Logs senden</string>
     <string name="set_b_send_logs_expl">Das Protokoll dieser App vom Handy an den Support senden</string>
     <string name="set_b_qr_log">QR-Code für die Logdatei</string>
-    <string name="set_b_log_ready">%1$s\n\nMit dem Handy im selben WLAN scannen, dann die Datei per E-Mail an %2$s senden</string>
+    <string name="set_b_log_ready">%1$s\n\nMit dem Handy im selben WLAN scannen, um die Logdatei zu speichern</string>
     <string name="set_b_log_no_net">Keine WLAN- oder Ethernet-Adresse gefunden. Verbinde den Fernseher mit deinem Heimnetz und versuche es erneut</string>
     <string name="set_b_log_preparing">Protokoll wird vorbereitet...</string>
     <string name="set_b_enter_full_url">Gib eine vollständige URL ein, z. B. http://example.com:8080</string>

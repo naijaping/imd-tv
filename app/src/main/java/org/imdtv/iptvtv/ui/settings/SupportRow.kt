@@ -51,25 +51,17 @@ import org.imdtv.iptvtv.R
 import org.imdtv.iptvtv.ui.MenuFrame
 import org.imdtv.iptvtv.ui.MenuItem
 
-const val SUPPORT_URL = "https://ko-fi.com/majorleeevil"
-const val SUPPORT_LABEL = "ko-fi.com/majorleeevil"
-const val WEBSITE_LABEL = "imd-tv.com"
-const val WEBSITE_URL = "https://$WEBSITE_LABEL/"
 /** Source code: this fork's repository (its QR code, drawable/site_qr.png, is this address). */
 const val SITE_LABEL = "github.com/naijaping/imd-tv"
 const val SITE_URL = "https://$SITE_LABEL/"
-const val CONTACT_EMAIL = "support@imd-tv.com"
 
-/** Settings › About: version, website, source, licence, contact, and the quiet Support IMD TV entry. */
+/** Settings › About: version, source, licence, and Send logs. */
 @Composable
 fun AboutRows(first: Modifier) {
     VersionRow(first)
-    QrRow(stringResource(R.string.set_b_website), stringResource(R.string.set_b_website_expl), WEBSITE_LABEL, R.drawable.website_qr, WEBSITE_LABEL)
     QrRow(stringResource(R.string.set_b_source), stringResource(R.string.set_b_source_expl), SITE_LABEL, R.drawable.site_qr, SITE_LABEL)
     SettingRow(stringResource(R.string.set_b_licence), stringResource(R.string.set_b_licence_expl), "GPL-3.0") {}
-    SettingRow(stringResource(R.string.set_b_contact), stringResource(R.string.set_b_contact_expl), CONTACT_EMAIL) {}
     SendLogsRow()
-    QrRow(stringResource(R.string.set_b_support), stringResource(R.string.set_b_support_expl), null, R.drawable.support_qr, SUPPORT_LABEL)
 }
 
 /** Version: OK opens the update prompt when there is one, else checks GitHub now. */
@@ -206,7 +198,7 @@ fun SendLogsPage(extraSecrets: List<String> = emptyList(), onClose: () -> Unit) 
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White).padding(12.dp).size(200.dp))
         }
         Text(when {
-            img != null -> stringResource(R.string.set_b_log_ready, server?.url ?: "", CONTACT_EMAIL)
+            img != null -> stringResource(R.string.set_b_log_ready, server?.url ?: "")
             failed -> stringResource(R.string.set_b_log_no_net)
             else -> stringResource(R.string.set_b_log_preparing)
         }, fontSize = 15.sp, color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))

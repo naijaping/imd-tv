@@ -183,16 +183,10 @@
     <string name="set_b_open_folder">Abrir carpeta</string>
     <string name="set_b_no_folders">No hay carpetas aquí</string>
     <string name="set_b_no_folders_files">No hay carpetas ni archivos de copia aquí</string>
-    <string name="set_b_website">Sitio web</string>
-    <string name="set_b_website_expl">Novedades y ayuda</string>
     <string name="set_b_source">Código</string>
     <string name="set_b_source_expl">El código fuente</string>
     <string name="set_b_licence">Licencia</string>
     <string name="set_b_licence_expl">Software libre y de código abierto</string>
-    <string name="set_b_contact">Contacto</string>
-    <string name="set_b_contact_expl">Preguntas y comentarios</string>
-    <string name="set_b_support">Apoyar IMD TV</string>
-    <string name="set_b_support_expl">Libre y de código abierto. Invítame a un café si quieres</string>
     <string name="set_b_version">Versión</string>
     <string name="set_b_version_available">La versión %1$s está disponible. Pulsa OK para actualizar</string>
     <string name="set_b_version_check">IMD TV para Android TV. Pulsa OK para buscar actualizaciones</string>
@@ -204,7 +198,7 @@
     <string name="set_b_send_logs">Enviar registros</string>
     <string name="set_b_send_logs_expl">Envía el registro de esta aplicación al soporte desde tu teléfono</string>
     <string name="set_b_qr_log">Código QR del archivo de registro</string>
-    <string name="set_b_log_ready">%1$s\n\nEscanea con tu teléfono en la misma red Wi-Fi y envía el archivo por correo a %2$s</string>
+    <string name="set_b_log_ready">%1$s\n\nEscanéalo con el móvil en la misma Wi-Fi para guardar el archivo de registro</string>
     <string name="set_b_log_no_net">No se encontró dirección Wi-Fi ni Ethernet. Conecta la TV a tu red doméstica e inténtalo de nuevo</string>
     <string name="set_b_log_preparing">Preparando el registro...</string>
     <string name="set_b_enter_full_url">Introduce una URL completa, p. ej. http://example.com:8080</string>

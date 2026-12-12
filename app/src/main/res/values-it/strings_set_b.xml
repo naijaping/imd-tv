@@ -183,16 +183,10 @@
     <string name="set_b_open_folder">Apri cartella</string>
     <string name="set_b_no_folders">Nessuna cartella qui</string>
     <string name="set_b_no_folders_files">Nessuna cartella o file di backup qui</string>
-    <string name="set_b_website">Sito web</string>
-    <string name="set_b_website_expl">Novità e assistenza</string>
     <string name="set_b_source">Codice</string>
     <string name="set_b_source_expl">Il codice sorgente</string>
     <string name="set_b_licence">Licenza</string>
     <string name="set_b_licence_expl">Software libero e open source</string>
-    <string name="set_b_contact">Contatti</string>
-    <string name="set_b_contact_expl">Domande e suggerimenti</string>
-    <string name="set_b_support">Sostieni IMD TV</string>
-    <string name="set_b_support_expl">Libero e open source. Offrimi un caffè, se ti va</string>
     <string name="set_b_version">Versione</string>
     <string name="set_b_version_available">È disponibile la versione %1$s. Premi OK per aggiornare</string>
     <string name="set_b_version_check">IMD TV per Android TV. Premi OK per cercare aggiornamenti</string>
@@ -204,7 +198,7 @@
     <string name="set_b_send_logs">Invia log</string>
     <string name="set_b_send_logs_expl">Invia dal telefono il log di questa app all\'assistenza</string>
     <string name="set_b_qr_log">Codice QR per il file di log</string>
-    <string name="set_b_log_ready">%1$s\n\nInquadra con il telefono sulla stessa rete Wi-Fi, poi invia il file per e-mail a %2$s</string>
+    <string name="set_b_log_ready">%1$s\n\nInquadra con il telefono sulla stessa rete Wi-Fi per salvare il file di log</string>
     <string name="set_b_log_no_net">Nessun indirizzo Wi-Fi o Ethernet trovato. Collega la TV alla rete di casa e riprova</string>
     <string name="set_b_log_preparing">Preparazione del log...</string>
     <string name="set_b_enter_full_url">Inserisci un URL completo, ad es. http://example.com:8080</string>

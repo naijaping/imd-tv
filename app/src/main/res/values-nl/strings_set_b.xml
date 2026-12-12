@@ -183,16 +183,10 @@
     <string name="set_b_open_folder">Map openen</string>
     <string name="set_b_no_folders">Hier zijn geen mappen</string>
     <string name="set_b_no_folders_files">Hier zijn geen mappen of back-upbestanden</string>
-    <string name="set_b_website">Website</string>
-    <string name="set_b_website_expl">Nieuws en hulp</string>
     <string name="set_b_source">Broncode</string>
     <string name="set_b_source_expl">De broncode</string>
     <string name="set_b_licence">Licentie</string>
     <string name="set_b_licence_expl">Vrije en open-sourcesoftware</string>
-    <string name="set_b_contact">Contact</string>
-    <string name="set_b_contact_expl">Vragen en feedback</string>
-    <string name="set_b_support">IMD TV steunen</string>
-    <string name="set_b_support_expl">Gratis en open source. Trakteer me gerust op een kop koffie</string>
     <string name="set_b_version">Versie</string>
     <string name="set_b_version_available">Versie %1$s is beschikbaar. Druk op OK om bij te werken</string>
     <string name="set_b_version_check">IMD TV voor Android TV. Druk op OK om te controleren op updates</string>
@@ -204,7 +198,7 @@
     <string name="set_b_send_logs">Logs versturen</string>
     <string name="set_b_send_logs_expl">Stuur het logbestand van deze app vanaf je telefoon naar support</string>
     <string name="set_b_qr_log">QR-code voor het logbestand</string>
-    <string name="set_b_log_ready">%1$s\n\nScan met je telefoon op hetzelfde wifi-netwerk en mail het bestand daarna naar %2$s</string>
+    <string name="set_b_log_ready">%1$s\n\nScan met je telefoon op hetzelfde wifi-netwerk om het logbestand op te slaan</string>
     <string name="set_b_log_no_net">Geen wifi- of ethernetadres gevonden. Verbind de TV met je thuisnetwerk en probeer het opnieuw</string>
     <string name="set_b_log_preparing">Log voorbereiden...</string>
     <string name="set_b_enter_full_url">Voer een volledige URL in, bijv. http://example.com:8080</string>

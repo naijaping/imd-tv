@@ -183,16 +183,10 @@
     <string name="set_b_open_folder">Öppna mapp</string>
     <string name="set_b_no_folders">Inga mappar här</string>
     <string name="set_b_no_folders_files">Inga mappar eller säkerhetskopior här</string>
-    <string name="set_b_website">Webbplats</string>
-    <string name="set_b_website_expl">Nyheter och hjälp</string>
     <string name="set_b_source">Källkod</string>
     <string name="set_b_source_expl">Källkoden</string>
     <string name="set_b_licence">Licens</string>
     <string name="set_b_licence_expl">Fri programvara med öppen källkod</string>
-    <string name="set_b_contact">Kontakt</string>
-    <string name="set_b_contact_expl">Frågor och feedback</string>
-    <string name="set_b_support">Stöd IMD TV</string>
-    <string name="set_b_support_expl">Gratis och med öppen källkod. Bjud mig på en kaffe om du vill</string>
     <string name="set_b_version">Version</string>
     <string name="set_b_version_available">Version %1$s finns. Tryck på OK för att uppdatera</string>
     <string name="set_b_version_check">IMD TV för Android TV. Tryck på OK för att söka efter uppdateringar</string>
@@ -204,7 +198,7 @@
     <string name="set_b_send_logs">Skicka loggar</string>
     <string name="set_b_send_logs_expl">Skicka appens logg till support från mobilen</string>
     <string name="set_b_qr_log">QR-kod för loggfilen</string>
-    <string name="set_b_log_ready">%1$s\n\nSkanna med mobilen på samma Wi-Fi och mejla sedan filen till %2$s</string>
+    <string name="set_b_log_ready">%1$s\n\nSkanna med telefonen på samma wifi för att spara loggfilen</string>
     <string name="set_b_log_no_net">Ingen Wi-Fi- eller Ethernet-adress hittades. Anslut tv:n till ditt hemnätverk och försök igen</string>
     <string name="set_b_log_preparing">Förbereder loggen...</string>
     <string name="set_b_enter_full_url">Ange en fullständig URL, t.ex. http://example.com:8080</string>

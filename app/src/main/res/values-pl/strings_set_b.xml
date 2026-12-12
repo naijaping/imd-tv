@@ -183,16 +183,10 @@
     <string name="set_b_open_folder">Otwórz folder</string>
     <string name="set_b_no_folders">Brak folderów</string>
     <string name="set_b_no_folders_files">Brak folderów ani plików kopii</string>
-    <string name="set_b_website">Strona internetowa</string>
-    <string name="set_b_website_expl">Aktualności i pomoc</string>
     <string name="set_b_source">Kod źródłowy</string>
     <string name="set_b_source_expl">Kod źródłowy aplikacji</string>
     <string name="set_b_licence">Licencja</string>
     <string name="set_b_licence_expl">Wolne oprogramowanie open source</string>
-    <string name="set_b_contact">Kontakt</string>
-    <string name="set_b_contact_expl">Pytania i opinie</string>
-    <string name="set_b_support">Wesprzyj IMD TV</string>
-    <string name="set_b_support_expl">Darmowa i open source. Możesz postawić mi kawę</string>
     <string name="set_b_version">Wersja</string>
     <string name="set_b_version_available">Dostępna jest wersja %1$s. Naciśnij OK, aby zaktualizować</string>
     <string name="set_b_version_check">IMD TV na Android TV. Naciśnij OK, aby sprawdzić aktualizacje</string>
@@ -204,7 +198,7 @@
     <string name="set_b_send_logs">Wyślij logi</string>
     <string name="set_b_send_logs_expl">Wyślij log aplikacji do wsparcia z telefonu</string>
     <string name="set_b_qr_log">Kod QR pliku logu</string>
-    <string name="set_b_log_ready">%1$s\n\nZeskanuj telefonem w tej samej sieci Wi-Fi, a potem wyślij plik e-mailem na adres %2$s</string>
+    <string name="set_b_log_ready">%1$s\n\nZeskanuj telefonem w tej samej sieci Wi-Fi, aby zapisać plik dziennika</string>
     <string name="set_b_log_no_net">Nie znaleziono adresu Wi-Fi ani Ethernet. Połącz telewizor z siecią domową i spróbuj ponownie</string>
     <string name="set_b_log_preparing">Przygotowywanie logu...</string>
     <string name="set_b_enter_full_url">Wpisz pełny URL, np. http://example.com:8080</string>

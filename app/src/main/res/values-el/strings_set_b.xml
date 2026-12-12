@@ -183,16 +183,10 @@
     <string name="set_b_open_folder">Άνοιγμα φακέλου</string>
     <string name="set_b_no_folders">Κανένας φάκελος εδώ</string>
     <string name="set_b_no_folders_files">Κανένας φάκελος ή αρχείο αντιγράφου εδώ</string>
-    <string name="set_b_website">Ιστότοπος</string>
-    <string name="set_b_website_expl">Νέα και βοήθεια</string>
     <string name="set_b_source">Πηγαίος κώδικας</string>
     <string name="set_b_source_expl">Ο πηγαίος κώδικας</string>
     <string name="set_b_licence">Άδεια</string>
     <string name="set_b_licence_expl">Ελεύθερο λογισμικό ανοιχτού κώδικα</string>
-    <string name="set_b_contact">Επικοινωνία</string>
-    <string name="set_b_contact_expl">Ερωτήσεις και σχόλια</string>
-    <string name="set_b_support">Υποστήριξη του IMD TV</string>
-    <string name="set_b_support_expl">Δωρεάν και ανοιχτού κώδικα. Κεράστε μου έναν καφέ αν θέλετε</string>
     <string name="set_b_version">Έκδοση</string>
     <string name="set_b_version_available">Διαθέσιμη η έκδοση %1$s. Πατήστε OK για ενημέρωση</string>
     <string name="set_b_version_check">IMD TV για Android TV. Πατήστε OK για έλεγχο ενημερώσεων</string>
@@ -204,7 +198,7 @@
     <string name="set_b_send_logs">Αποστολή αρχείων καταγραφής</string>
     <string name="set_b_send_logs_expl">Αποστολή του αρχείου καταγραφής της εφαρμογής στην υποστήριξη από το κινητό</string>
     <string name="set_b_qr_log">Κωδικός QR για το αρχείο καταγραφής</string>
-    <string name="set_b_log_ready">%1$s\n\nΣαρώστε με το κινητό στο ίδιο Wi-Fi και στείλτε το αρχείο με email στο %2$s</string>
+    <string name="set_b_log_ready">%1$s\n\nΣαρώστε με το κινητό σας στο ίδιο Wi-Fi για να αποθηκεύσετε το αρχείο καταγραφής</string>
     <string name="set_b_log_no_net">Δεν βρέθηκε διεύθυνση Wi-Fi ή Ethernet. Συνδέστε την τηλεόραση στο οικιακό δίκτυο και δοκιμάστε ξανά</string>
     <string name="set_b_log_preparing">Προετοιμασία του αρχείου καταγραφής...</string>
     <string name="set_b_enter_full_url">Εισαγάγετε πλήρες URL, π.χ. http://example.com:8080</string>

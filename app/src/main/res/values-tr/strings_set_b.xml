@@ -183,16 +183,10 @@
     <string name="set_b_open_folder">Klasörü aç</string>
     <string name="set_b_no_folders">Burada klasör yok</string>
     <string name="set_b_no_folders_files">Burada klasör veya yedek dosyası yok</string>
-    <string name="set_b_website">Web sitesi</string>
-    <string name="set_b_website_expl">Haberler ve yardım</string>
     <string name="set_b_source">Kaynak</string>
     <string name="set_b_source_expl">Kaynak kodu</string>
     <string name="set_b_licence">Lisans</string>
     <string name="set_b_licence_expl">Özgür ve açık kaynaklı yazılım</string>
-    <string name="set_b_contact">İletişim</string>
-    <string name="set_b_contact_expl">Sorular ve geri bildirim</string>
-    <string name="set_b_support">IMD TV\'yi destekleyin</string>
-    <string name="set_b_support_expl">Özgür ve açık kaynaklı. İsterseniz bana bir kahve ısmarlayın</string>
     <string name="set_b_version">Sürüm</string>
     <string name="set_b_version_available">%1$s sürümü mevcut. Güncellemek için OK\'a basın</string>
     <string name="set_b_version_check">Android TV için IMD TV. Güncellemeleri denetlemek için OK\'a basın</string>
@@ -204,7 +198,7 @@
     <string name="set_b_send_logs">Günlükleri gönder</string>
     <string name="set_b_send_logs_expl">Bu uygulamanın günlüğünü telefonunuzdan destek ekibine gönderin</string>
     <string name="set_b_qr_log">Günlük dosyası için QR kodu</string>
-    <string name="set_b_log_ready">%1$s\n\nAynı Wi-Fi ağındaki telefonunuzla tarayın, sonra dosyayı %2$s adresine e-postayla gönderin</string>
+    <string name="set_b_log_ready">%1$s\n\nGünlük dosyasını kaydetmek için aynı Wi-Fi ağındaki telefonunuzla tarayın</string>
     <string name="set_b_log_no_net">Wi-Fi veya Ethernet adresi bulunamadı. TV\'yi ev ağınıza bağlayıp yeniden deneyin</string>
     <string name="set_b_log_preparing">Günlük hazırlanıyor...</string>
     <string name="set_b_enter_full_url">Tam bir URL girin, örn. http://example.com:8080</string>
