@@ -767,7 +767,8 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
     androidx.compose.runtime.DisposableEffect(item.id) { onDispose { vm.cancelStreams() } }
     StreamPicker(vm) // the page's own, as it always was (MainActivity draws it only over the other screens)
     // An add-on title (Settings › Addons) belongs to no playlist: no favourite or watched mark to keep.
-    val own = !item.isAddon
+    // With Settings › Movies & Series › Favourites for add-on titles on, they get them too (kept apart from the playlists').
+    val own = !item.isAddon || vm.addonFavouritesOn.collectAsState().value
     val fav = favs.any { it.id == item.id }
     vm.learnedHeights.collectAsState().value // recompose when a height is learned
     val resolution = (d?.height ?: vm.learnedHeight(item))?.let { org.imdtv.iptvtv.player.resolutionLabel(it) }

@@ -9,4 +9,6 @@
     <string name="vod_genres_all">Géneros (todas las fuentes)</string>
     <string name="vod_addon_failed">No se pudo cargar</string>
     <string name="vod_addon_empty">No hay nada aquí</string>
+    <string name="set_b_addon_favourites">Favoritos para títulos de complementos</string>
+    <string name="set_b_addon_favourites_expl">Favorito y Marcar como visto también en títulos de complementos (Stremio, Nuvio). Sus favoritos aparecen en la fila Favoritos</string>
 </resources>

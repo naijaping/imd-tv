@@ -9,4 +9,6 @@
     <string name="vod_genres_all">Genres (toutes les sources)</string>
     <string name="vod_addon_failed">Chargement impossible</string>
     <string name="vod_addon_empty">Rien ici</string>
+    <string name="set_b_addon_favourites">Favoris pour les titres des add-ons</string>
+    <string name="set_b_addon_favourites_expl">Favori et Marquer comme vu aussi pour les titres des add-ons (Stremio, Nuvio). Leurs favoris s\'affichent dans la rangée Favoris</string>
 </resources>

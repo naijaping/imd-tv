@@ -63,6 +63,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val mergeAcross = booleanPreferencesKey("merge_across")
     private val mergeBy = stringPreferencesKey("merge_by")
     private val vodTwoRows = booleanPreferencesKey("vod_two_rows")
+    private val addonFavourites = booleanPreferencesKey("addon_favourites_on")
     private val logoSize = stringPreferencesKey("logo_size")
     private val titleSize = stringPreferencesKey("title_size")
     private val cardCorners = stringPreferencesKey("card_corners")
@@ -202,6 +203,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             mergeAcross = this[mergeAcross] ?: d.mergeAcross,
             mergeBy = MergeBy.entries.find { it.name == this[mergeBy] } ?: d.mergeBy,
             vodTwoRows = this[vodTwoRows] ?: d.vodTwoRows,
+            addonFavourites = this[addonFavourites] ?: d.addonFavourites,
             logoSize = LogoSize.entries.find { it.name == this[logoSize] } ?: d.logoSize,
             titleSize = TitleSize.entries.find { it.name == this[titleSize] } ?: d.titleSize,
             cardCorners = CardCorners.entries.find { it.name == this[cardCorners] } ?: d.cardCorners,
@@ -318,6 +320,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[mergeAcross] = s.mergeAcross
         this[mergeBy] = s.mergeBy.name
         this[vodTwoRows] = s.vodTwoRows
+        this[addonFavourites] = s.addonFavourites
         this[titleSize] = s.titleSize.name
         this[cardCorners] = s.cardCorners.name
         this[remindBeforeMin] = s.remindBeforeMin

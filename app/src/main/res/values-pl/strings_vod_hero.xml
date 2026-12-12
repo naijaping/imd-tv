@@ -9,4 +9,6 @@
     <string name="vod_genres_all">Gatunki (wszystkie źródła)</string>
     <string name="vod_addon_failed">Nie udało się wczytać</string>
     <string name="vod_addon_empty">Nic tu nie ma</string>
+    <string name="set_b_addon_favourites">Ulubione dla tytułów z dodatków</string>
+    <string name="set_b_addon_favourites_expl">Ulubione i Oznacz jako obejrzane także dla tytułów z dodatków (Stremio, Nuvio). Ich ulubione są w rzędzie Ulubione</string>
 </resources>

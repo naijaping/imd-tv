@@ -9,4 +9,6 @@
     <string name="vod_genres_all">Türler (tüm kaynaklar)</string>
     <string name="vod_addon_failed">Yüklenemedi</string>
     <string name="vod_addon_empty">Burada bir şey yok</string>
+    <string name="set_b_addon_favourites">Eklenti başlıkları için favoriler</string>
+    <string name="set_b_addon_favourites_expl">Favori ve İzlendi olarak işaretle, eklentilerden (Stremio, Nuvio) gelen başlıklar için de. Favorileri Favoriler satırında görünür</string>
 </resources>

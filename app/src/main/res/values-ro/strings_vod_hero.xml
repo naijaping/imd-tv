@@ -9,4 +9,6 @@
     <string name="vod_genres_all">Genuri (toate sursele)</string>
     <string name="vod_addon_failed">Nu s-a putut încărca</string>
     <string name="vod_addon_empty">Nimic aici</string>
+    <string name="set_b_addon_favourites">Favorite pentru titlurile din addonuri</string>
+    <string name="set_b_addon_favourites_expl">Favorit și Marchează ca vizionat și pentru titlurile din addonuri (Stremio, Nuvio). Favoritele lor apar pe rândul Favorite</string>
 </resources>

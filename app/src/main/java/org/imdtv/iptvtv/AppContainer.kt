@@ -48,6 +48,7 @@ class AppContainer(context: Context) {
     /** The installed add-ons as one VOD source (details, streams, subtitles); never a playlist, so never the one in use. */
     val addonSource by lazy { org.imdtv.iptvtv.data.source.StremioSource(null, emptySet(), addonClient) { addons.enabledNow() } }
     val dispatcharr by lazy { org.imdtv.iptvtv.data.source.DispatcharrAuth(http, json) }
+    val addonFavourites by lazy { org.imdtv.iptvtv.data.addons.AddonFavourites(prefs, json) }
     val dispatcharrDvr by lazy { org.imdtv.iptvtv.data.source.DispatcharrDvr(http, json) }
     val serverRecordings by lazy {
         org.imdtv.iptvtv.recording.ServerRecordings(db, dispatcharrDvr) { settings.settings.first().recordTo == org.imdtv.iptvtv.recording.RecStorage.SERVER }

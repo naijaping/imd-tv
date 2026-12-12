@@ -274,6 +274,8 @@ data class AppSettings(
     val mergeAcross: Boolean = false,
     val mergeBy: MergeBy = MergeBy.RESOLUTION,
     val vodTwoRows: Boolean = false,
+    /** Movies & Series: Favourite and Mark watched for add-on (Stremio/Nuvio) titles too (they belong to no playlist). */
+    val addonFavourites: Boolean = false,
     val titleSize: TitleSize = TitleSize.LARGE,
     val vodTitleSize: TitleSize = TitleSize.LARGE,
     val epgTextSize: EpgTextSize = EpgTextSize.MEDIUM,

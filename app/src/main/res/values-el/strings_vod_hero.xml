@@ -9,4 +9,6 @@
     <string name="vod_genres_all">Είδη (όλες οι πηγές)</string>
     <string name="vod_addon_failed">Δεν φορτώθηκε</string>
     <string name="vod_addon_empty">Δεν υπάρχει τίποτα εδώ</string>
+    <string name="set_b_addon_favourites">Αγαπημένα για τίτλους πρόσθετων</string>
+    <string name="set_b_addon_favourites_expl">Αγαπημένο και Σήμανση ως προβληθέν και για τίτλους από πρόσθετα (Stremio, Nuvio). Τα αγαπημένα τους εμφανίζονται στη σειρά Αγαπημένα</string>
 </resources>

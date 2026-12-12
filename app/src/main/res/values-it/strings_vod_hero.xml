@@ -9,4 +9,6 @@
     <string name="vod_genres_all">Generi (tutte le fonti)</string>
     <string name="vod_addon_failed">Impossibile caricare</string>
     <string name="vod_addon_empty">Non c\'è niente qui</string>
+    <string name="set_b_addon_favourites">Preferiti per i titoli degli addon</string>
+    <string name="set_b_addon_favourites_expl">Preferito e Segna come visto anche per i titoli degli addon (Stremio, Nuvio). I loro preferiti compaiono nella riga Preferiti</string>
 </resources>

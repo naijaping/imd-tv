@@ -9,4 +9,6 @@
     <string name="vod_genres_all">Genrer (alla källor)</string>
     <string name="vod_addon_failed">Kunde inte laddas</string>
     <string name="vod_addon_empty">Inget här</string>
+    <string name="set_b_addon_favourites">Favoriter för tilläggstitlar</string>
+    <string name="set_b_addon_favourites_expl">Favorit och Markera som sedd även för titlar från tillägg (Stremio, Nuvio). Deras favoriter visas i raden Favoriter</string>
 </resources>

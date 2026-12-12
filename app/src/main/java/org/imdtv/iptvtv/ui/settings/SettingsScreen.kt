@@ -238,8 +238,13 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     SettingsGroup.ADDONS -> AddonRows(vm, first, reopenAddon, { reopenAddon = null }) { park(); addonOpen = it }
                     SettingsGroup.EPG -> EpgGroupRows(vm, first, Modifier.focusRequester(sourcesOpener)) { park(); sourcesOpen = true }
                     SettingsGroup.CHANNELS -> ChannelGroupRows(vm, first, openers) { park(); page = it }
-                    SettingsGroup.VOD -> ChoiceRow(stringResource(R.string.set_b_vod_sort), stringResource(R.string.set_b_vod_sort_expl), org.imdtv.iptvtv.data.settings.VodSort.entries, s.vodSort,
-                        { stringResource(it.labelRes) }, first, default = AppSettings().vodSort) { v -> vm.update { it.copy(vodSort = v) } }
+                    SettingsGroup.VOD -> {
+                        ChoiceRow(stringResource(R.string.set_b_vod_sort), stringResource(R.string.set_b_vod_sort_expl), org.imdtv.iptvtv.data.settings.VodSort.entries, s.vodSort,
+                            { stringResource(it.labelRes) }, first, default = AppSettings().vodSort) { v -> vm.update { it.copy(vodSort = v) } }
+                        SwitchRow(stringResource(R.string.set_b_addon_favourites), stringResource(R.string.set_b_addon_favourites_expl), s.addonFavourites) { on ->
+                            vm.update { it.copy(addonFavourites = on) }
+                        }
+                    }
                     SettingsGroup.PLAYBACK -> {
                         SwitchRow(stringResource(R.string.set_b_autoplay_title), stringResource(R.string.set_b_autoplay_expl),
                             s.autoplayOnScroll, first) { on -> vm.update { it.copy(autoplayOnScroll = on) } }

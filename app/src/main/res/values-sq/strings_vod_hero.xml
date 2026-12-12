@@ -9,4 +9,6 @@
     <string name="vod_genres_all">Zhanret (të gjitha burimet)</string>
     <string name="vod_addon_failed">Nuk u ngarkua</string>
     <string name="vod_addon_empty">Asgjë këtu</string>
+    <string name="set_b_addon_favourites">Të preferuarat për titujt e shtojcave</string>
+    <string name="set_b_addon_favourites_expl">I preferuar dhe Shëno si të parë edhe për titujt nga shtojcat (Stremio, Nuvio). Të preferuarat e tyre shfaqen në rreshtin Të preferuarat</string>
 </resources>

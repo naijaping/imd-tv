@@ -9,4 +9,6 @@
     <string name="vod_genres_all">Genres (all sources)</string>
     <string name="vod_addon_failed">Couldn\'t load</string>
     <string name="vod_addon_empty">Nothing here</string>
+    <string name="set_b_addon_favourites">Favourites for add-on titles</string>
+    <string name="set_b_addon_favourites_expl">Favourite and Mark watched on titles from add-ons (Stremio, Nuvio) too. Their favourites show in the Favourites row</string>
 </resources>

@@ -110,8 +110,10 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Every progress row of the playlists in use (movies and episodes; small), newest first. Item ids are unique across playlists. */
-    val progress: StateFlow<List<ProgressEntity>> = providerId.flatMapLatest { c.db.progressDao().observeShown(it) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    // The playlists' rows and the add-on titles' (no playlist row for the join): a title's page shows Resume and Watched for both.
+    val progress: StateFlow<List<ProgressEntity>> = providerId.flatMapLatest { p ->
+        combine(c.db.progressDao().observeShown(p), c.db.progressDao().observe(ADDONS_PROVIDER)) { own, addon -> (own + addon).sortedByDescending { it.updatedAt } }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Movies left part-way, and series with an episode in progress or one watched in the last 30 days (the next is due). */
     val continueWatching: StateFlow<List<VodItem>> = combine(progress, kind) { rows, k -> rows to k }
@@ -132,10 +134,19 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
             }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val favourites: StateFlow<List<VodItem>> = combine(providerId, kind) { p, k -> p to k }
+    /** Settings › Movies & Series › Favourites for add-on titles: Favourite and Mark watched on add-on titles too. */
+    val addonFavouritesOn: StateFlow<Boolean> = c.settings.settings.map { it.addonFavourites }.distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    private val playlistFavourites = combine(providerId, kind) { p, k -> p to k }
         .flatMapLatest { (p, k) -> c.db.favouriteDao().observeShown(p, k) }
         .mapLatest { favs -> items(kind.value, favs.map(FavouriteEntity::itemId)) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    /** The playlist's favourites, then (switched on) the add-on titles' (newest first). */
+    val favourites: StateFlow<List<VodItem>> = combine(playlistFavourites, c.addonFavourites.all, addonFavouritesOn, kind) { own, addon, on, k ->
+        own + if (on) addon.filter { it.kind == k }.map { f ->
+            VodItem(addonItemId(k, f.remoteId), k, f.remoteId, f.name, f.poster, f.year, f.rating, null,
+                if (k == Kind.MOVIE) "${org.imdtv.iptvtv.data.source.STREMIO_PLAY}movie/${f.remoteId}" else null, ADDONS_PROVIDER)
+        } else emptyList()
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Category shown as a full poster grid (picked from the rail); null = home rows. */
     val gridCategory = MutableStateFlow<CategoryEntity?>(null)
@@ -270,7 +281,13 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         provider.value?.takeIf { it.id == item.providerId } ?: c.db.providerDao().get(item.providerId)
 
     fun toggleFavourite(item: VodItem) {
-        if (item.isAddon) return // no playlist to keep it under; the detail page hides the button
+        // An add-on title: kept apart (no playlist to keep it under), only with the setting on (the page hides the button otherwise).
+        if (item.isAddon) {
+            if (addonFavouritesOn.value) viewModelScope.launch {
+                c.addonFavourites.toggle(org.imdtv.iptvtv.data.addons.AddonFavourite(item.kind, item.remoteId, item.name, item.poster, item.year, item.rating, System.currentTimeMillis()))
+            }
+            return
+        }
         viewModelScope.launch {
             if (favourites.value.any { it.id == item.id }) c.db.favouriteDao().remove(item.providerId, item.kind, item.id)
             else c.db.favouriteDao().add(FavouriteEntity(item.providerId, item.kind, item.id, System.currentTimeMillis()))
@@ -283,7 +300,17 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** Mark watched (Play then starts over) or unwatched (forgets the position too). */
     fun setWatched(item: VodItem, watched: Boolean, episode: String = "") {
-        if (item.isAddon) return
+        if (item.isAddon) {
+            // An add-on title: its progress row (as Continue watching keeps), with what Home needs to show it.
+            if (!addonFavouritesOn.value) return
+            viewModelScope.launch {
+                val label = if (episode.isEmpty()) null else details.value[item.id]?.episodes?.find { it.remoteId == episode }?.let { "S${it.season}:E${it.number}" }
+                val row = ProgressEntity(ADDONS_PROVIDER, item.kind, item.id, 0, progressOf(item, episode)?.durationMs ?: 0, System.currentTimeMillis(),
+                    completed = watched, episode = episode, title = item.name, poster = item.poster, label = label, remoteId = item.remoteId)
+                if (watched) c.db.progressDao().upsert(row) else c.db.progressDao().delete(ADDONS_PROVIDER, item.kind, item.id, episode)
+            }
+            return
+        }
         viewModelScope.launch {
             val row = ProgressEntity(item.providerId, item.kind, item.id, 0, progressOf(item, episode)?.durationMs ?: 0,
                 System.currentTimeMillis(), completed = watched, episode = episode)
