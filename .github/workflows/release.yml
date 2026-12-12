@@ -1,5 +1,7 @@
-# A version tag (v1.0.1) builds the release APK signed with the release key and publishes it as a GitHub release with
-# imd-tv.apk attached: the app's updater (data/update/Updater.kt) offers the latest release to every box.
+# A release: the APK signed with the release key, published as a GitHub release with imd-tv.apk attached; the app's
+# updater (data/update/Updater.kt) offers the latest release to every box. Start one either way:
+#   - Actions › Release › Run workflow, version "1.0.1": tags the chosen branch v1.0.1 and releases it;
+#   - or push a tag v1.0.1.
 #
 # Repository secrets (Settings › Secrets and variables › Actions):
 #   RELEASE_KEYSTORE_B64   the release keystore (.jks), base64
@@ -11,6 +13,11 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, e.g. 1.0.1 (tagged v1.0.1 on the branch chosen above)'
+        required: true
 
 permissions:
   contents: write
@@ -28,11 +35,16 @@ jobs:
 
       - name: Version from the tag
         id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          name="${GITHUB_REF_NAME#v}"
+          # From the Run workflow form, else from the pushed tag.
+          if [ -n "$INPUT_VERSION" ]; then name="${INPUT_VERSION#v}"; else name="${GITHUB_REF_NAME#v}"; fi
+          if ! [[ "$name" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then echo "::error::Version must look like 1.0.1 (got '$name')"; exit 1; fi
           IFS=. read -r major minor patch <<< "${name%%-*}"
           code=$(( ${major:-0} * 10000 + ${minor:-0} * 100 + ${patch:-0} ))
           echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "tag=v$name" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "Version $name ($code)"
 
@@ -70,4 +82,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk imd-tv.apk
-          gh release create "$GITHUB_REF_NAME" imd-tv.apk --title "IMD TV ${{ steps.version.outputs.name }}" --generate-notes
+          # Run from the form: the tag is made here, on the commit just built.
+          gh release create "${{ steps.version.outputs.tag }}" imd-tv.apk --target "$GITHUB_SHA" --title "IMD TV ${{ steps.version.outputs.name }}" --generate-notes
