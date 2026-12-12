@@ -534,7 +534,7 @@ private fun Meta(item: VodItem, d: VodDetail?, extra: String? = null, resolution
 @Composable
 private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String? = null, titleLines: Int = 2, resolution: String? = null) {
     Column(modifier) {
-        Text(item.name, fontSize = 40.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 42.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
+        Text(item.name, fontSize = 40.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 42.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = titleLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("vodDetailTitle"))
         Meta(item, d, extra, resolution)
         d?.plot?.let {
             Text(it, fontSize = 12.5.sp, lineHeight = 18.sp, color = Color(0xFFD6D6D6), maxLines = 3, overflow = TextOverflow.Ellipsis,
@@ -775,7 +775,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
     Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
         Backdrop(d?.backdrop ?: item.poster)
         if (item.kind == Kind.MOVIE) {
-            Column(Modifier.padding(start = 50.dp, top = 55.dp).width(430.dp)) {
+            Column(Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 55.dp).width(430.dp)) {
                 Hero(item, d, Modifier, resolution = resolution)
                 listOfNotNull(d?.director?.let { stringResource(R.string.vod_director, it) }, d?.cast?.let { stringResource(R.string.vod_cast, it) }).takeIf { it.isNotEmpty() }?.let {
                     Text(it.joinToString("  ·  "), fontSize = 10.5.sp, color = LocalTheme.current.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 9.dp))
@@ -792,9 +792,9 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
             item.categoryId?.let { catId ->
                 val more by produceState(emptyList<VodItem>(), catId) { value = vm.inCategory(catId).filter { it.id != item.id } }
                 // Bottom-anchored inside the TV-safe area; padding leaves room for the focused poster's scale and outline.
-                Column(Modifier.align(Alignment.BottomStart).padding(start = 50.dp, bottom = 20.dp)) {
+                Column(Modifier.align(Alignment.BottomStart).padding(start = org.imdtv.iptvtv.ui.screenStartPadding, bottom = 20.dp)) {
                     Text(stringResource(R.string.vod_more_like_this), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(bottom = 2.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(11.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, end = 50.dp, top = 6.dp, bottom = 6.dp),
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(11.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, end = org.imdtv.iptvtv.ui.screenStartPadding, top = 6.dp, bottom = 6.dp),
                         modifier = Modifier.offset(x = (-8).dp)) {
                         items(more, key = { it.id }) { m -> Poster(m, onFocused = {}, onClick = { onOpen(m) }) }
                     }
@@ -808,7 +808,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
             val next = nextEpisode(eps, seriesRows)
             val sel = season ?: next?.episode?.season ?: seasons.firstOrNull()
             var menuFor by remember(item.id) { mutableStateOf<Episode?>(null) }
-            Column(Modifier.padding(start = 50.dp, top = 55.dp).width(430.dp)) {
+            Column(Modifier.padding(start = org.imdtv.iptvtv.ui.screenStartPadding, top = 55.dp).width(430.dp)) {
                 Hero(item, d, Modifier, extra = seasons.size.takeIf { it > 0 }?.let { androidx.compose.ui.res.pluralStringResource(R.plurals.vod_seasons, it, it) }, resolution = resolution)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 16.dp).wrapContentWidth(Alignment.Start, unbounded = true)) { // four buttons may run past the column
                     val ne = next?.episode
@@ -826,7 +826,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
             }
             // The rows' left space is their content padding (not a margin), so a focused card's zoom and frame show in full
             // at the first card too, and it lines up with the title above; the focused card rests there as the row scrolls.
-            val rowStart = 50.dp
+            val rowStart = org.imdtv.iptvtv.ui.screenStartPadding
             val restSpec = with(androidx.compose.ui.platform.LocalDensity.current) { remember(this) { org.imdtv.iptvtv.ui.restAtStart(rowStart.toPx()) } }
             Column(Modifier.padding(top = 300.dp)) {
                 if (d == null) Text(stringResource(R.string.vod_loading_episodes), fontSize = 12.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(start = rowStart))

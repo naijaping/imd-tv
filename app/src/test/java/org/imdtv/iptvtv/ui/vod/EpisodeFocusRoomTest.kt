@@ -134,7 +134,8 @@ class EpisodeFocusRoomTest {
         screenshot("episode-first")
         val first = focusedBounds()
         // The card (with its zoom) starts right of the screen's edge at the title's line, with room for the frame.
-        assertTrue("left ${first.left}", first.left.value >= 49f)
+        assertEquals("left ${first.left}", 24f, first.left.value, .6f) // screenStartPadding, as Home
+        assertEquals(24f, bounds("vodDetailTitle").left.value, .6f)
         // (Episode 3: far enough from the end of eight that the row can scroll it all the way to the line.)
         press(Key.DirectionRight, 2)
         waitFor(10_000) { focused().contains("Episode 3") }
